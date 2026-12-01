@@ -1,0 +1,48 @@
+# Reference: docking in `simpler`
+
+The `simpler` video editor (local checkout `~/source/simpler`, commit
+`e22c405`) docks Broky GUI windows. Read it before tasks 040–054. It is a
+reference, not a design decision for this library.
+
+## Where it lives
+
+Docking is implemented entirely in the application. Its vendored GUI copy
+(`lib/broky`, Broky `75258da`) has no docking changes.
+
+- `src/layout.h`, `src/layout.c`: pure geometry, no raylib, tested with
+  synthetic monitor setups (negative coordinates, stacked monitors, a window
+  smaller than requested).
+- `src/gui.c`, section `// > DOCKING`: drag detection, drop, swap and preview.
+- `docs/monitor-layouts.md`, `docs/workspace.md`, `docs/workspace-format.md`.
+
+## Model
+
+- Coordinates: *desktop* (OS, can be negative), *canvas* (the raylib window)
+  and *normalized* (0..1 of a monitor region, used for saved rectangles and
+  slots).
+- A layout is a flat list of named slots, each a normalized rectangle; at most
+  16 slots and 16 monitors. Built-in layouts: `free`, `single`, `two_columns`,
+  `two_rows`, `grid_2x2`, `three_columns`, `left_main`, `top_main`. Custom
+  layouts are `.ini` files.
+- Per-window state kept by the application: `docked`, `slot`, `monitor`,
+  `maximized` and the floating rectangle. The shape is chosen as maximized,
+  else the slot, else the floating rectangle.
+
+## Interaction
+
+- A drag is detected from
+  `GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving` on the
+  front window; the drop is the frame it stops moving.
+- Only a drop on a small target in the middle of a slot docks
+  (at most 260×160 px), so ordinary moves never snap. Shift disables docking.
+- A drop elsewhere floats the window and keeps it inside its monitor.
+- A drop on an occupied slot swaps the windows: the other one takes the
+  dragged window's previous slot or floating rectangle.
+- Moving or resizing a docked window undocks it.
+- "Dock windows" fills free slots with floating windows, front window first.
+- While dragging, slot outlines and targets are drawn.
+
+## Differences with this backlog
+
+Task 046 plans a binary split tree in `_dock.h`; `simpler` uses flat slot
+layouts per monitor. Decide which model to follow before starting 046.
