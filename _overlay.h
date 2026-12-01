@@ -43,7 +43,7 @@ void GUI_DrawOverlay(void)
         overlay->function = NULL;
 
         #if GUI_DEBUG_OVERLAY == 1
-        DrawDebugRect(overlay->final_shape, RED);
+        GUI_InternalDrawDebugRect(overlay->final_shape, RED);
         #endif
     }
 }
@@ -70,7 +70,7 @@ void GUI_OverlayClose(void)
 
 void GUI_OverlayOpenFor(const void* id)
 {
-    Assert(id != NULL);
+    GUI_InternalAssert(id != NULL);
     GUI_CTX.temp->overlay.id_ptr            = id;
 }
 
@@ -84,7 +84,7 @@ void GUI_OverlaySetDrawCall(bool just_enabled, EGUI_ThemeColor colors, void (*dr
 
 void GUI_OverlaySetFinalShape(Rectangle shape)
 {
-    Assert(GUI_CTX.temp->overlay.id_ptr != NULL);
+    GUI_InternalAssert(GUI_CTX.temp->overlay.id_ptr != NULL);
     Rectangle final_shape = (Rectangle) {
         .x      = shape.x,
         .y      = shape.y,
@@ -124,7 +124,7 @@ void GUI_EndOverlay(Rectangle final_shape)
     } else {
         GUI_OverlaySetFinalShape(final_shape);
         #if GUI_DEBUG_OVERLAY
-            DrawDebugRect(final_shape, RED);
+            GUI_InternalDrawDebugRect(final_shape, RED);
         #endif
     }
     // End drawing

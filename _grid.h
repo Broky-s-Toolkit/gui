@@ -76,7 +76,7 @@ Rectangle GUI_GridRelative(Rectangle shape)
     bool overflow   = GUI_CTX.temp->grid.force_overflow;
     // Vertical scroll
     shape.y += GUI_CTX.temp->grid.current_scroll;
-    Rectangle shape_relative = RelativeToRect(shape, GUI_CTX.temp->grid.current_workspace);
+    Rectangle shape_relative = GUI_InternalRelativeToRect(shape, GUI_CTX.temp->grid.current_workspace);
     if (overflow) {
         // Keep dimensions
         shape_relative.width        = shape.width;
@@ -98,7 +98,7 @@ Rectangle GUI_GridRelativePositionOnly(Rectangle shape)
 // > GRID STARTERS
 void GUI_GridResetForScreen(void)
 {
-    GUI_GridReset(GetScreenRect());
+    GUI_GridReset(GUI_InternalGetScreenRect());
 }
 void GUI_GridReset(Rectangle workspace)
 {
@@ -141,7 +141,7 @@ void GUI_GridForXY(float w, float h, float h_keep)
     if (w > 0.0) {
         GUI_GridForX(w);
     } else if (w < 0.0) {
-        w = FloatAbs(w);
+        w = GUI_InternalFloatAbs(w);
         GUI_GridForX(GUI_CTX.temp->grid.current_workspace.width - w);
     } else {
         GUI_GridForX(GUI_CTX.temp->grid.current_workspace.width);
@@ -157,7 +157,7 @@ void GUI_GridForXY(float w, float h, float h_keep)
         GUI_GridForY(h);
     } else if (h < 0.0) {
         // Vertical Responsiveness
-        h = FloatAbs(h);
+        h = GUI_InternalFloatAbs(h);
         float available = GUI_CTX.temp->grid.current_workspace.height - h_keep;
         if (available > h) {
             GUI_GridForY(available);
@@ -210,8 +210,8 @@ Rectangle GUI_GridBetween(int x, int y, int x_end, int y_end)
     Rectangle result    = {
         .x      = begin.x,
         .y      = begin.y,
-        .width  = FloatAbs(end.x + end.width) - (begin.x),
-        .height = FloatAbs(end.y + end.height) - (begin.y)
+        .width  = GUI_InternalFloatAbs(end.x + end.width) - (begin.x),
+        .height = GUI_InternalFloatAbs(end.y + end.height) - (begin.y)
     };
     return result;
 }
@@ -237,7 +237,7 @@ Rectangle GUI_GridNextY(void)
 
 Rectangle GUI_GridNextXn(int n)
 {
-    Assert(n > 1);
+    GUI_InternalAssert(n > 1);
 
     // Push value for next element
     Rectangle first = GUI_GridNextX();
@@ -257,7 +257,7 @@ Rectangle GUI_GridNextXn(int n)
 
 Rectangle GUI_GridNextYn(int n)
 {
-    Assert(n > 1);
+    GUI_InternalAssert(n > 1);
 
     // Push value for next element
     Rectangle first = GUI_GridNextY();

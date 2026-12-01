@@ -130,8 +130,8 @@ void GUI_DrawAdjustedTextEx(const char* text, Vector2 position, Color tint, floa
     float font_scaled       = (float)font_asset.baseSize * setup->scale * scale;
     Vector2 delta_scaled    = Vector2Scale(setup->delta, state->scale);
     Vector2 position_final  = Vector2Add(position, delta_scaled);
-    position_final.x        = SnapFloat(position_final.x);
-    position_final.y        = SnapFloat(position_final.y);
+    position_final.x        = GUI_InternalSnapFloat(position_final.x);
+    position_final.y        = GUI_InternalSnapFloat(position_final.y);
 
     if (setup->atlas.ready) {
         GUI_DrawFontAtlasText(&setup->atlas, text, position_final, tint, setup->scale * scale, setup->spacing);
@@ -259,15 +259,15 @@ float GUI_DrawIcon(Rectangle shape, Texture2D* texture2d, Color tint)
 
 float GUI_Icon(Texture2D* texture2d, GUI_Pin pin, Color tint)
 {
-    Assert(pin.height > 0);
+    GUI_InternalAssert(pin.height > 0);
     if (texture2d == NULL) return 0;
-    Rectangle shape = RectFromVector2(pin.position, pin.height, pin.height);
+    Rectangle shape = GUI_InternalRectFromVector2(pin.position, pin.height, pin.height);
     return GUI_DrawIcon(shape, texture2d, tint);
 }
 
 bool GUI_IconButton(Texture2D* texture2d, GUI_Pin pin, Color tint)
 {
-    Rectangle shape = RectFromVector2(pin.position, pin.height, pin.height);
+    Rectangle shape = GUI_InternalRectFromVector2(pin.position, pin.height, pin.height);
     GUI_BASE_CONTROL_ACTIVATED(shape);
 
     GUI_Theme *theme    = &GUI_CTX.setup->theme;
@@ -290,7 +290,7 @@ void GUI_Face(GUI_Pin pin)
 
     position.x = shape.x;
     position.y = shape.y;
-    Assert(height > 0);
+    GUI_InternalAssert(height > 0);
 
     GUI_Icons *icons = GUI_GetIcons();
     Vector2 mouse = GUI_CTX.temp->cursor_current;
@@ -421,7 +421,7 @@ bool GUI_Button(
     if (is_cursor_over)  status = EGUI_ControlStatus_Collide;
     if (cursor_active)   status = EGUI_ControlStatus_Focused;
     GUI_DrawButton(box, text, icon, status);
-    // TODO@dc: improve colors DrawDebugRect(shape, ColorAlpha(is_cursor_over? RED : BLUE, 0.2));
+    // TODO@dc: improve colors GUI_InternalDrawDebugRect(shape, ColorAlpha(is_cursor_over? RED : BLUE, 0.2));
     return is_active;
 }
 
@@ -460,10 +460,10 @@ bool GUI_ButtonMenu(
 
 bool GUI_ButtonMenuContents(int x, int x_end, int start_row, EGUI_ThemeColor colors, GUI_MenuItems *items, Rectangle *final_shape)
 {
-    Assert(items != NULL);
-    Assert(items->count > 0);
-    Assert(items->selected_value != NULL);
-    Assert(final_shape != NULL);
+    GUI_InternalAssert(items != NULL);
+    GUI_InternalAssert(items->count > 0);
+    GUI_InternalAssert(items->selected_value != NULL);
+    GUI_InternalAssert(final_shape != NULL);
 
     int visible_rows = items->count - 1;
     if (visible_rows <= 0) {
@@ -563,7 +563,7 @@ void GUI_DrawInput(
     if (status == EGUI_ControlStatus_Focused) {
         float auto_scroll_right = 0.9f;
         float auto_scroll_left = 0.1f;
-        int text_size = StringSize(buffer);
+        int text_size = GUI_InternalStringSize(buffer);
         int cursor_idx = Clamp(blink_cursor, 0, text_size);
         Vector2 cursor_pos = GUI_MeasureAdjustedText(TextSubtext(buffer, 0, cursor_idx), font);
 
@@ -589,7 +589,7 @@ void GUI_DrawInput(
 
 
         if (status == EGUI_ControlStatus_Focused && blink) {
-            int current_text_size = StringSize(buffer);
+            int current_text_size = GUI_InternalStringSize(buffer);
             int cursor_idx = Clamp(blink_cursor, 0, current_text_size);
             Vector2 text_size = GUI_MeasureAdjustedText(TextSubtext(buffer, 0, cursor_idx), font);
             DrawRectangleRec((Rectangle){
@@ -607,8 +607,8 @@ void GUI_Input(
     EGUI_InputType type)
 {
     Rectangle shape = box.shape;
-    Assert(buffer != NULL);
-    Assert(buffer_size > 0);
+    GUI_InternalAssert(buffer != NULL);
+    GUI_InternalAssert(buffer_size > 0);
     int max_text_size = buffer_size - 1;
 
     GUI_BASE_CONTROL_FOCUSED(owner, shape)
@@ -645,7 +645,7 @@ void GUI_Input(
         last_control_focus_ptr = buffer;
 
         float mouse_x   = GUI_CTX.temp->cursor_current.x - shape.x;
-        int text_size   = StringSize(buffer);
+        int text_size   = GUI_InternalStringSize(buffer);
         bool right_test = mouse_x > GUI_MeasureAdjustedText(buffer, font).x;
         if (right_test) {
             blink_cursor = text_size;
@@ -655,13 +655,13 @@ void GUI_Input(
                 if (mouse_x < w) break;
             }
             // Move one position to the left for a more accurate mouse-to-text alignment
-            blink_cursor = IntMax(0, --blink_cursor);
+            blink_cursor = GUI_InternalIntMax(0, --blink_cursor);
         }
     }
 
     // Focused
     if (is_focused) {
-        int text_size = StringSize(buffer);
+        int text_size = GUI_InternalStringSize(buffer);
         blink_cursor = Clamp(blink_cursor, 0, text_size);
 
         // Handle text input
@@ -673,14 +673,14 @@ void GUI_Input(
                 if (key == '-') {
                     // Remove minus
                     if (buffer[0] == '-') {
-                        int len = StringSize(buffer);
+                        int len = GUI_InternalStringSize(buffer);
                         for (int i = 0; i < len; i++)
                             buffer[i] = buffer[i + 1];
                         blink_cursor--;
                         if (blink_cursor < 0) blink_cursor = 0;
                     // Add minus
                     } else {
-                        int len = StringSize(buffer);
+                        int len = GUI_InternalStringSize(buffer);
                         if (len < max_text_size) {
                             for (int i = len; i >= 0; i--)
                                 buffer[i + 1] = buffer[i];
@@ -790,7 +790,7 @@ void GUI_Float(GUI_Box box, float *value, float min, float max)
 
     if (is_focused) {
         float parsed;
-        if (ParseFloatStrict(buf, &parsed)) {
+        if (GUI_InternalParseFloatStrict(buf, &parsed)) {
             *value = Clamp(parsed, min, max);
         }
     }

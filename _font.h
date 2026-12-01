@@ -166,8 +166,8 @@ void GUI_DrawFontAtlasText(const GUI_FontAtlas *atlas, const char *text, Vector2
         if (glyph_w > 0.0f && glyph_h > 0.0f) {
             Rectangle src = glyph.src;
             Rectangle dst = {
-                SnapFloat(pen_x + glyph.bearing_x * scale),
-                SnapFloat(baseline_y + glyph.bearing_y * scale),
+                GUI_InternalSnapFloat(pen_x + glyph.bearing_x * scale),
+                GUI_InternalSnapFloat(baseline_y + glyph.bearing_y * scale),
                 glyph_w,
                 glyph_h
             };

@@ -133,12 +133,12 @@ GUI_Setup* GUI_GetSetup(void)
 // > WINDOW RUNTIME EVENTS
 void GUI_ProcessWindow(GUI_Window* window, Rectangle limits)
 {
-    Assert(window->id > 0);
-    Assert(window->contents != NULL);
+    GUI_InternalAssert(window->id > 0);
+    GUI_InternalAssert(window->contents != NULL);
     // Grant min dimensions
     Rectangle min_size      = GUI_MIN_WIN_RECT;
-    window->shape.width     = FloatMax(min_size.width, window->shape.width);
-    window->shape.height    = FloatMax(min_size.height, window->shape.height);
+    window->shape.width     = GUI_InternalFloatMax(min_size.width, window->shape.width);
+    window->shape.height    = GUI_InternalFloatMax(min_size.height, window->shape.height);
 
     GUI_UpdateAndDrawWindow(window, limits);
 
@@ -169,7 +169,7 @@ void GUI_AfterWindowContents(GUI_Window* window)
 // GUI_IsCursorOverGui() is meant to be called after EndDraw
 bool GUI_IsCursorOverGui(void)
 {
-    Assert(GUI_CTX.temp->status == EGUI_Status_Ready);
+    GUI_InternalAssert(GUI_CTX.temp->status == EGUI_Status_Ready);
     return GUI_CTX.temp->cursor_over_gui;
 }
 
@@ -194,12 +194,12 @@ bool GUI_IsCursorOverOverlay(void)
 // > FRAME PIPELINE
 void GUI_BeginDraw(EGUI_Cursor cursor_style)
 {
-    Assert(GUI_CTX.temp->status == EGUI_Status_Ready);
+    GUI_InternalAssert(GUI_CTX.temp->status == EGUI_Status_Ready);
     GUI_CTX.temp->status = EGUI_Status_Drawing;
 
     GUI_CTX.temp->cursor            = cursor_style;
     GUI_CTX.temp->cursor_over_gui   = false;
-    GUI_CTX.temp->cursor_current    = LimitVector2Rect(GetMousePosition(), GetScreenRect());
+    GUI_CTX.temp->cursor_current    = GUI_InternalLimitVector2Rect(GetMousePosition(), GUI_InternalGetScreenRect());
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         GUI_CTX.temp->control_focus_ptr = NULL;
@@ -208,7 +208,7 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
 
 void GUI_ResetStyleDefaults(void)
 {
-    GUI_GridReset(GetScreenRect());
+    GUI_GridReset(GUI_InternalGetScreenRect());
     GUI_SetFont(EGUI_Font_Default);
     GUI_SetThemeColors(EGUI_ThemeColor_Gray);
 }
@@ -218,7 +218,7 @@ void GUI_EndDraw(void)
     GUI_CTX.temp->cursor_last = GUI_CTX.temp->cursor_current;
     GUI_DrawOverlay();
 
-    Assert(GUI_CTX.temp->status == EGUI_Status_Drawing);
+    GUI_InternalAssert(GUI_CTX.temp->status == EGUI_Status_Drawing);
     GUI_CTX.temp->status = EGUI_Status_Ready;
 }
 // < FRAME PIPELINE

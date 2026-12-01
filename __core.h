@@ -340,10 +340,10 @@ const GUI_MenuItem *GUI_MenuItemGetSelected(GUI_MenuItems *items);
 #ifdef GUI_IMPLEMENTATION
 const GUI_MenuItem *GUI_MenuItemGetSelected(GUI_MenuItems *items)
 {
-    Assert(items != NULL);
-    Assert(items->selected_value != NULL);
-    Assert(items->count > 0);
-    Assert(items->elements != NULL);
+    GUI_InternalAssert(items != NULL);
+    GUI_InternalAssert(items->selected_value != NULL);
+    GUI_InternalAssert(items->count > 0);
+    GUI_InternalAssert(items->elements != NULL);
 
     for (int i = 0; i < items->count; i++) {
         if (items->elements[i].value == *items->selected_value) {
@@ -463,7 +463,7 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
     }
 
     // Inside a window
-    Assert(window != NULL);
+    GUI_InternalAssert(window != NULL);
     bool current_target = GUI_IsCurrentWindowTarget(window->id);
     if (current_target == false) {
         return false;
@@ -486,18 +486,18 @@ bool GUI_CheckCollisionCursorControlWin(Rectangle shape)
 }
 
 Rectangle GUI_ControlShapeCut(Rectangle shape, float border, float scale, bool intersect_window) {
-    Rectangle result = AddRect(shape, border * scale, border * scale, -border * scale * 2, -border * scale * 2);
+    Rectangle result = GUI_InternalAddRect(shape, border * scale, border * scale, -border * scale * 2, -border * scale * 2);
     //TODO@dc: result.y += GUI_CTX.temp->grid.current_scroll;
 
     int window_id = GUI_CTX.temp->window_current_id;
     if (intersect_window && window_id != GUI_NO_WIN) {
         GUI_Window *window          = GUI_GetWindow(window_id);
-        Rectangle intersection      = RectIntersection(result, window->workspace);
+        Rectangle intersection      = GUI_InternalRectIntersection(result, window->workspace);
 #if GUI_DEBUG_SCROLL == 1
         if (GUI_CTX.temp->window_current_id == GUI_CTX.state->z_index[0]) {
             GUI_DrawBorders(window->workspace, RED, RED, 1, false);
-            DrawDebugRect(result, ColorAlpha(GREEN, 0.1f));
-            DrawDebugRect(intersection, ColorAlpha(ORANGE, 0.9f));
+            GUI_InternalDrawDebugRect(result, ColorAlpha(GREEN, 0.1f));
+            GUI_InternalDrawDebugRect(intersection, ColorAlpha(ORANGE, 0.9f));
         }
 #endif
         result = intersection;
@@ -515,7 +515,7 @@ void GUI_BeginControlScissor(void)
         if (window == NULL) {
             return;
         }
-        BeginScissorModeRect(window->workspace);
+        GUI_InternalBeginScissorModeRect(window->workspace);
     }
 }
 
@@ -525,7 +525,7 @@ void GUI_BeginInnerControlScissor(Rectangle shape, float border, float scale)
 {
     bool not_overflow   = GUI_CTX.temp->grid.force_overflow == false;
     bool inside_window  = GUI_CTX.temp->window_current_id != GUI_NO_WIN;
-    BeginScissorModeRect(GUI_ControlShapeCut(shape, border, scale, inside_window && not_overflow));
+    GUI_InternalBeginScissorModeRect(GUI_ControlShapeCut(shape, border, scale, inside_window && not_overflow));
 }
 // < END CONTROL HELPERS
 #endif

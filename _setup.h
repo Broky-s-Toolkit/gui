@@ -82,7 +82,7 @@ GUI_CursorSetup GUI_LoadCursorSetupForType(EGUI_Cursor cursor)
 GUI_CursorSetup GUI_LoadCursorSetupForTypeFromRoot(EGUI_Cursor cursor, const char *icon_root)
 {
     GUI_CursorSetup setup = { 0 };
-    StaticAssert(EGUI_Cursor_Count == 5, update_cursors_here);
+    GUI_InternalStaticAssert(EGUI_Cursor_Count == 5, update_cursors_here);
 
     switch (cursor)
     {
@@ -169,7 +169,7 @@ GUI_FontSetup GUI_LoadFontSetupDefault(EGUI_Font font)
 
 GUI_FontSetup GUI_LoadFontSetupDefaultFromRoot(EGUI_Font font, const char *font_root)
 {
-    StaticAssert(EGUI_Font_Count == 3, update_fonts_here);
+    GUI_InternalStaticAssert(EGUI_Font_Count == 3, update_fonts_here);
     char asset_path[GUI_ASSET_PATH_MAX] = { 0 };
     bool has_asset = GUI_GetFontAssetPath(asset_path, sizeof(asset_path), font, font_root);
 
@@ -242,7 +242,7 @@ GUI_FontSetup GUI_LoadFontSetupDefaultFromRoot(EGUI_Font font, const char *font_
 }
 GUI_FontSetup* GUI_GetFontSetup(EGUI_Font font)
 {
-    Assert(font >= 0 && font < EGUI_Font_Count);
+    GUI_InternalAssert(font >= 0 && font < EGUI_Font_Count);
     return &GUI_CTX.setup->fonts[font];
 }
 
@@ -363,7 +363,7 @@ float GUI_CalcDefaultHeightScaled(EGUI_Font font)
 // > THEME
 GUI_ThemeColors GUI_LoadThemeColorsDefault(EGUI_ThemeColor color)
 {
-    StaticAssert(EGUI_ThemeColor_Count == 4, update_theme_colors_here);
+    GUI_InternalStaticAssert(EGUI_ThemeColor_Count == 4, update_theme_colors_here);
 
     switch (color) {
     case EGUI_ThemeColor_Red:
@@ -372,8 +372,8 @@ GUI_ThemeColors GUI_LoadThemeColorsDefault(EGUI_ThemeColor color)
         return GUI_GenerateThemeColors(97.0f);
     case EGUI_ThemeColor_Abstractica:
         return GUI_MakeThemeColors(
-            MakeColor(153, 155, 163), MakeColor(150, 149, 150),
-            MakeColor(65,67,72), MakeColor(43,45,48), MakeColor(25,26,28), MakeColor(29,25,30));
+            GUI_InternalMakeColor(153, 155, 163), GUI_InternalMakeColor(150, 149, 150),
+            GUI_InternalMakeColor(65,67,72), GUI_InternalMakeColor(43,45,48), GUI_InternalMakeColor(25,26,28), GUI_InternalMakeColor(29,25,30));
     case EGUI_ThemeColor_Gray:
     default:
         return GUI_GenerateThemeColors(180.0f);
@@ -448,7 +448,7 @@ GUI_Theme GUI_GetTheme(void)
 }
 GUI_ThemeColors GUI_GetThemeColors(EGUI_ThemeColor color)
 {
-    Assert(color >= 0 && color < EGUI_ThemeColor_Count);
+    GUI_InternalAssert(color >= 0 && color < EGUI_ThemeColor_Count);
     return GUI_CTX.setup->theme.colors[color];
 }
 

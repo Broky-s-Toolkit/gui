@@ -77,7 +77,7 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
         GUI_RemoveWindow(window->id);
     }
 
-    GUI_Icon(&icons->MinimizeSmall, GUI_MakePin(AddVector2(position_button, 0, icon_sm_width + border * scale), icon_sm_width), WHITE);
+    GUI_Icon(&icons->MinimizeSmall, GUI_MakePin(GUI_InternalAddVector2(position_button, 0, icon_sm_width + border * scale), icon_sm_width), WHITE);
 }
 
 void GUI_WindowEndingPanel(GUI_Window* window, EGUI_Font font)
@@ -175,10 +175,10 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     }
 
     #if GUI_DEBUG == 1
-    DrawDebugRect(shape_bottom, ColorAlpha(YELLOW, 0.85f));
-    DrawDebugRect(shape_title, ColorAlpha(WHITE, 0.75f));
-    DrawDebugRect(shape_panel, ColorAlpha(RED, 0.85f));
-    DrawDebugRect(GUI_GetWindowWorkspace(window), ColorAlpha(GREEN, 0.25f));
+    GUI_InternalDrawDebugRect(shape_bottom, ColorAlpha(YELLOW, 0.85f));
+    GUI_InternalDrawDebugRect(shape_title, ColorAlpha(WHITE, 0.75f));
+    GUI_InternalDrawDebugRect(shape_panel, ColorAlpha(RED, 0.85f));
+    GUI_InternalDrawDebugRect(GUI_GetWindowWorkspace(window), ColorAlpha(GREEN, 0.25f));
     #endif
 }
 
@@ -224,8 +224,8 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
         } else {
             // Movement
             if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving) {
-                Vector2 mouse_current_valid     = LimitVector2Rect(GUI_CTX.temp->cursor_current, limits);
-                Vector2 mouse_last_valid        = LimitVector2Rect(GUI_CTX.temp->cursor_last, limits);
+                Vector2 mouse_current_valid     = GUI_InternalLimitVector2Rect(GUI_CTX.temp->cursor_current, limits);
+                Vector2 mouse_last_valid        = GUI_InternalLimitVector2Rect(GUI_CTX.temp->cursor_last, limits);
                 Vector2 displacement            = Vector2Subtract(mouse_current_valid, mouse_last_valid);
 
                 window->shape.x += displacement.x;
@@ -233,17 +233,17 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
             }
             // Resizing
             if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Resizing) {
-                Vector2 mouse_valid     = LimitVector2Rect(GUI_CTX.temp->cursor_current, limits);
+                Vector2 mouse_valid     = GUI_InternalLimitVector2Rect(GUI_CTX.temp->cursor_current, limits);
                 Rectangle min_size      = GUI_MIN_WIN_RECT;
-                window->shape.width     = FloatMax(mouse_valid.x - window->shape.x, min_size.width);
-                window->shape.height    = FloatMax(mouse_valid.y - window->shape.y, min_size.height);
+                window->shape.width     = GUI_InternalFloatMax(mouse_valid.x - window->shape.x, min_size.width);
+                window->shape.height    = GUI_InternalFloatMax(mouse_valid.y - window->shape.y, min_size.height);
             }
             GUI_CTX.temp->cursor_over_gui = GUI_CTX.temp->window_current_action != EGUI_WindowAction_None;
         }
     }
 
     // Limit / update shapes
-    window->shape   = LimitRect(window->shape, limits);
+    window->shape   = GUI_InternalLimitRect(window->shape, limits);
     shape_title     = GUI_GetWindowTitle(window->shape);
     shape_panel     = GUI_GetWindowPanel(window->shape);
     shape_bottom    = GUI_GetWindowBottom(window->shape);
@@ -509,8 +509,8 @@ Rectangle GUI_GetWindowPanel(Rectangle shape)
         shape_title.x + shape_title.width - icon_sm_width - border * scale,
         shape_title.y
     };
-    Rectangle panel_position    = RectFromVector2(close_position, icon_sm_width + border * scale * 2, shape_title.height);
-    panel_position              = AddRect(panel_position, - border * scale, 0.f, 0.f, 0.f);
+    Rectangle panel_position    = GUI_InternalRectFromVector2(close_position, icon_sm_width + border * scale * 2, shape_title.height);
+    panel_position              = GUI_InternalAddRect(panel_position, - border * scale, 0.f, 0.f, 0.f);
 
     // Review last pixels right
     return panel_position;
