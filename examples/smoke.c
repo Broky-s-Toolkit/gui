@@ -12,6 +12,7 @@ int main(void)
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(800, 450, "GUI smoke");
     SetTargetFPS(60);
+    HideCursor();
 
     Vector2 screen_max = { (float)GetMonitorWidth(0), (float)GetMonitorHeight(0) };
 
