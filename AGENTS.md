@@ -6,3 +6,5 @@
   sh run/run-linux.sh
   ```
 - Commit and push progress.
+- Keep code changes in dedicated commits, separate from documentation,
+  configuration, and repository-management changes, so they are easy to review.
