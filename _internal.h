@@ -89,11 +89,6 @@ static Rectangle GUI_InternalAddRect(Rectangle shape, float dx, float dy, float 
     return (Rectangle){ shape.x + dx, shape.y + dy, shape.width + dw, shape.height + dh };
 }
 
-static Vector2 GUI_InternalAddVector2(Vector2 value, float dx, float dy)
-{
-    return (Vector2){ value.x + dx, value.y + dy };
-}
-
 static Rectangle GUI_InternalRectFromVector2(Vector2 position, float width, float height)
 {
     return (Rectangle){ position.x, position.y, width, height };
