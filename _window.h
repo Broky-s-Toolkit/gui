@@ -7,6 +7,7 @@ Rectangle       GUI_MakeWorkspace(void);
 GUI_Window      GUI_MakeEmptyWindow(void);
 
 // > WINDOW CONTROLS
+void GUI_WindowMenuOverlay(void);
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font);
 void GUI_WindowEndingPanel(GUI_Window* window, EGUI_Font font);
 void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font font);
@@ -20,6 +21,12 @@ GUI_Window*     GUI_OpenWindow(
                     int id, const char *title, EGUI_ThemeColor colors,
                     Texture2D *icon, bool focused_face, void (*contents)(GUI_Window*));
 void            GUI_RemoveWindow(int id);
+void            GUI_WindowRestore(GUI_Window *window);
+void            GUI_WindowMinimize(GUI_Window *window);
+void            GUI_WindowMaximize(GUI_Window *window);
+void            GUI_WindowDock(GUI_Window *window, EGUI_WindowPlacement placement);
+void            GUI_WindowFloat(GUI_Window *window);
+void            GUI_WindowApplyPlacement(GUI_Window *window, Rectangle limits);
 
 GUI_Window*     GUI_GetWindow(int id);
 GUI_Window*     GUI_GetWindowByZindex(int z);
@@ -47,7 +54,10 @@ GUI_Window GUI_MakeEmptyWindow(void)
     GUI_Window window = {
         .id             = 0,
         .shape          = (Rectangle){ 0, 0, 0, 0 },
+        .floating_shape = (Rectangle){ 0, 0, 0, 0 },
         .colors         = EGUI_ThemeColor_Gray,
+        .placement      = EGUI_WindowPlacement_Floating,
+        .placement_before_minimize = EGUI_WindowPlacement_Floating,
         .title          = NULL,
         .icon           = NULL,
         .scroll_offset  = 0.0f,
@@ -61,6 +71,120 @@ GUI_Window GUI_MakeEmptyWindow(void)
 // < END CONSTRUCTORS
 
 // > WINDOW CONTROLS
+static bool GUI_WindowPanelButton(
+    GUI_Window *window, Rectangle shape, Texture2D *icon, EGUI_ThemeColor colors)
+{
+    bool is_target = GUI_CTX.state->z_index[0] == window->id
+        && GUI_IsCurrentWindowTarget(window->id)
+        && !GUI_IsCursorOverOverlay();
+    bool is_cursor_over = is_target
+        && CheckCollisionPointRec(GUI_CTX.temp->cursor_current, shape);
+    bool is_active = is_cursor_over && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    EGUI_ControlStatus status = is_cursor_over
+        ? (IsMouseButtonDown(MOUSE_BUTTON_LEFT)
+            ? EGUI_ControlStatus_Focused
+            : EGUI_ControlStatus_Collide)
+        : EGUI_ControlStatus_Default;
+
+    GUI_DrawButton(GUI_MakeBoxColor(shape, colors), "", icon, status);
+    if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;
+    return is_active;
+}
+
+static void GUI_WindowMenuActionButton(
+    GUI_Window *window, Rectangle shape, const char *label, EGUI_WindowPlacement placement)
+{
+    if (!GUI_Button(GUI_MakeBoxColor(shape, GUI_OverlayColors()), label, NULL)) return;
+
+    switch (placement) {
+    case EGUI_WindowPlacement_Minimized:
+        GUI_WindowMinimize(window);
+        break;
+    case EGUI_WindowPlacement_Maximized:
+        GUI_WindowMaximize(window);
+        break;
+    case EGUI_WindowPlacement_Floating:
+        GUI_WindowFloat(window);
+        break;
+    default:
+        GUI_WindowDock(window, placement);
+        break;
+    }
+}
+
+void GUI_WindowMenuOverlay(void)
+{
+    GUI_Window *window = (GUI_Window *)GUI_CTX.temp->overlay.id_ptr;
+    if (window == NULL || window->id == GUI_NO_WIN) {
+        GUI_OverlayClose();
+        return;
+    }
+
+    float scale = GUI_CTX.state->scale;
+    float row_height = GUI_CalcDefaultHeightScaled(EGUI_Font_Default);
+    float menu_width = 180.0f * scale;
+    Rectangle panel = GUI_GetWindowPanel(window->shape);
+    Rectangle screen = GUI_InternalGetScreenRect();
+    int rows = window->placement == EGUI_WindowPlacement_Floating ? 7 : 8;
+    Rectangle menu = {
+        Clamp(panel.x + panel.width - menu_width, screen.x,
+            screen.x + screen.width - menu_width),
+        panel.y + panel.height,
+        menu_width,
+        row_height * (float)rows
+    };
+    if (menu.y + menu.height > screen.y + screen.height) {
+        menu.y = panel.y - menu.height;
+    }
+
+    GUI_BeginOverlay(true, false);
+    GUI_SetFont(EGUI_Font_Default);
+    GUI_DrawShadow(menu);
+
+    int row = 0;
+    Rectangle item = { menu.x, menu.y, menu.width, row_height };
+    if (window->placement == EGUI_WindowPlacement_Minimized) {
+        if (GUI_Button(GUI_MakeBoxColor(item, GUI_OverlayColors()), "Restore", NULL)) {
+            GUI_WindowRestore(window);
+        }
+    } else {
+        GUI_WindowMenuActionButton(window, item, "Minimize", EGUI_WindowPlacement_Minimized);
+    }
+    row++;
+
+    item.y = menu.y + row_height * (float)row++;
+    if (window->placement == EGUI_WindowPlacement_Maximized) {
+        if (GUI_Button(GUI_MakeBoxColor(item, GUI_OverlayColors()), "Restore", NULL)) {
+            GUI_WindowRestore(window);
+        }
+    } else {
+        GUI_WindowMenuActionButton(window, item, "Maximize", EGUI_WindowPlacement_Maximized);
+    }
+
+    if (window->placement != EGUI_WindowPlacement_Floating) {
+        item.y = menu.y + row_height * (float)row++;
+        GUI_WindowMenuActionButton(window, item, "Float", EGUI_WindowPlacement_Floating);
+    }
+
+    static const struct {
+        const char *label;
+        EGUI_WindowPlacement placement;
+    } dock_items[] = {
+        { "Dock left",   EGUI_WindowPlacement_DockLeft },
+        { "Dock right",  EGUI_WindowPlacement_DockRight },
+        { "Dock top",    EGUI_WindowPlacement_DockTop },
+        { "Dock bottom", EGUI_WindowPlacement_DockBottom },
+        { "Dock fill",   EGUI_WindowPlacement_DockFill }
+    };
+    for (size_t i = 0; i < sizeof(dock_items) / sizeof(dock_items[0]); i++) {
+        item.y = menu.y + row_height * (float)row++;
+        GUI_WindowMenuActionButton(
+            window, item, dock_items[i].label, dock_items[i].placement);
+    }
+
+    GUI_EndOverlay(menu);
+}
+
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
 {
     GUI_Icons *icons            = GUI_GetIcons();
@@ -73,11 +197,26 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     Rectangle shape_panel       = GUI_GetWindowPanel(window->shape);
     Vector2 position_button     = (Vector2) { shape_panel.x + border * scale, shape_panel.y };
 
-    if (GUI_IconButton(&icons->CloseSmall, GUI_MakePin(position_button, icon_sm_width), WHITE)) {
-        GUI_RemoveWindow(window->id);
+    Rectangle menu_shape = {
+        position_button.x, position_button.y, icon_sm_width, icon_sm_width
+    };
+    Rectangle close_shape = menu_shape;
+    close_shape.x += icon_sm_width + border * scale;
+
+    bool menu_open = GUI_OverlayOpenedBy(window);
+    bool menu_clicked = GUI_WindowPanelButton(
+        window, menu_shape, &icons->MinimizeSmall, window->colors);
+    if (menu_clicked) {
+        if (menu_open) GUI_OverlayClose();
+        else GUI_OverlayOpenFor(window);
+    }
+    if (GUI_OverlayOpenedBy(window)) {
+        GUI_OverlaySetDrawCall(menu_clicked, window->colors, GUI_WindowMenuOverlay);
     }
 
-    GUI_Icon(&icons->MinimizeSmall, GUI_MakePin(GUI_InternalAddVector2(position_button, 0, icon_sm_width + border * scale), icon_sm_width), WHITE);
+    if (GUI_WindowPanelButton(window, close_shape, &icons->CloseSmall, window->colors)) {
+        GUI_RemoveWindow(window->id);
+    }
 }
 
 void GUI_WindowEndingPanel(GUI_Window* window, EGUI_Font font)
@@ -110,6 +249,7 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
 
     Rectangle        shape          = window->shape;
     Rectangle        shape_title    = GUI_GetWindowTitle(window->shape);
+    Rectangle        shape_panel    = GUI_GetWindowPanel(window->shape);
     GUI_ThemeColors  colors         = GUI_GetThemeColors(window->colors);
     GUI_Theme        *theme         = &GUI_CTX.setup->theme;
 
@@ -138,7 +278,10 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     bool reserve_icon_space = window->icon != NULL || (status == EGUI_ControlStatus_Focused && window->focused_face);
     float icon_w = reserve_icon_space ? GUI_GetIconWidth() : 0;
 
-    GUI_BeginInnerControlScissor(shape_title, border, scale);
+    Rectangle title_text_shape = shape_title;
+    title_text_shape.width = GUI_InternalFloatMax(
+        0.0f, title_text_shape.width - shape_panel.width);
+    GUI_BeginInnerControlScissor(title_text_shape, border, scale);
         GUI_DrawAdjustedTextEx(window->title,
             (Vector2) { shape_title.x + icon_w + (border) * scale, shape_title.y + (border) * scale },
             colors.tx_color_0, scale, EGUI_Font_GUI);
@@ -155,7 +298,8 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     // Vertical scroll
     // Scrollbar
     Rectangle workspace = window->workspace;
-    if (workspace.height < window->content_height) {
+    if (window->placement != EGUI_WindowPlacement_Minimized
+        && workspace.height < window->content_height) {
         float ratio = workspace.height / window->content_height;
         float bar_h = ratio * workspace.height;
         float bar_y = workspace.y + (window->scroll_offset / window->content_height) * workspace.height;
@@ -184,6 +328,8 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
 
 void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
 {
+    GUI_WindowApplyPlacement(window, limits);
+
     EGUI_Font font          = EGUI_Font_GUI;
     Rectangle shape_title   = GUI_GetWindowTitle(window->shape);
     Rectangle shape_panel   = GUI_GetWindowPanel(window->shape);
@@ -198,7 +344,11 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     bool is_cursor_over         = CheckCollisionPointRec(mouse, window->shape);
     bool is_cursor_over_panel   = is_focusable && CheckCollisionPointRec(mouse, shape_panel);
     bool is_cursor_over_title   = is_focusable && CheckCollisionPointRec(mouse, shape_title) && !is_cursor_over_panel;
-    bool is_cursor_over_bottom  = is_focusable && CheckCollisionPointRec(mouse, shape_bottom);
+    bool can_move               = window->placement == EGUI_WindowPlacement_Floating
+                                || window->placement == EGUI_WindowPlacement_Minimized;
+    bool can_resize             = window->placement == EGUI_WindowPlacement_Floating;
+    bool is_cursor_over_bottom  = can_resize && is_focusable
+                                && CheckCollisionPointRec(mouse, shape_bottom);
     bool just_interacted        = is_cursor_over && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     bool is_z_priority          = GUI_CTX.state->z_index[0] == window->id;
 
@@ -207,7 +357,8 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
 
     // Focus?
     if (is_focusable && just_interacted && is_z_priority) {
-        GUI_CTX.temp->window_current_action =   is_cursor_over_title    ? EGUI_WindowAction_Moving      :
+        GUI_CTX.temp->window_current_action =   can_move && is_cursor_over_title
+                                                                            ? EGUI_WindowAction_Moving :
                                                 is_cursor_over_bottom   ? EGUI_WindowAction_Resizing
                                                                         : EGUI_WindowAction_None;
     }
@@ -244,6 +395,9 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
 
     // Limit / update shapes
     window->shape   = GUI_InternalLimitRect(window->shape, limits);
+    if (window->placement == EGUI_WindowPlacement_Floating) {
+        window->floating_shape = window->shape;
+    }
     shape_title     = GUI_GetWindowTitle(window->shape);
     shape_panel     = GUI_GetWindowPanel(window->shape);
     shape_bottom    = GUI_GetWindowBottom(window->shape);
@@ -261,7 +415,8 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     };
     // Vertical scroll
     // Scrollbar
-    bool vertical_scroll  = workspace.height < window->content_height;
+    bool vertical_scroll  = window->placement != EGUI_WindowPlacement_Minimized
+                          && workspace.height < window->content_height;
     if (vertical_scroll == false) {
         window->scroll_offset = 0;
     } else {
@@ -281,7 +436,9 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
 
     // Window panels
     GUI_WindowButtonPanel(window, font);
-    GUI_WindowEndingPanel(window, font);
+    if (window->placement != EGUI_WindowPlacement_Minimized) {
+        GUI_WindowEndingPanel(window, font);
+    }
 }
 // < END WINDOW CONTROLS
 
@@ -410,8 +567,13 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
             if (window->id != id) continue;
 
             GUI_ProcessWindow(window, limits);
-            window->contents(window);
-            GUI_AfterWindowContents(window);
+            if (window->placement != EGUI_WindowPlacement_Minimized) {
+                window->contents(window);
+                GUI_AfterWindowContents(window);
+            } else {
+                GUI_CTX.temp->window_current_id = GUI_NO_WIN;
+                GUI_DrawOverlay();
+            }
         }
     }
 }
@@ -459,7 +621,10 @@ GUI_Window* GUI_OpenWindow(
         if (window->id == 0) {
             window->id              = id;
             window->shape           = GUI_MIN_WIN_RECT;
+            window->floating_shape  = GUI_MIN_WIN_RECT;
             window->colors          = colors;
+            window->placement       = EGUI_WindowPlacement_Floating;
+            window->placement_before_minimize = EGUI_WindowPlacement_Floating;
             window->title           = title;
             window->icon            = icon;
             window->focused_face    = focused_face;
@@ -475,9 +640,109 @@ void GUI_RemoveWindow(int id)
     for (int i = 0; i < GUI_MAX_OPEN_WINS; ++i) {
         GUI_Window* window = &GUI_CTX.state->window_s[i];
         if (window->id == id) {
+            if (GUI_OverlayOpenedBy(window)) GUI_OverlayClose();
             window->id = 0;
             return;
         }
+    }
+}
+
+static void GUI_WindowRememberFloatingShape(GUI_Window *window)
+{
+    if (window->placement == EGUI_WindowPlacement_Floating) {
+        window->floating_shape = window->shape;
+    }
+}
+
+void GUI_WindowRestore(GUI_Window *window)
+{
+    if (window == NULL || window->id == GUI_NO_WIN) return;
+
+    if (window->placement == EGUI_WindowPlacement_Minimized) {
+        window->placement = window->placement_before_minimize;
+    } else {
+        window->placement = EGUI_WindowPlacement_Floating;
+    }
+    if (window->placement == EGUI_WindowPlacement_Floating) {
+        window->shape = window->floating_shape;
+    }
+    GUI_ForceZindex(window->id);
+}
+
+void GUI_WindowMinimize(GUI_Window *window)
+{
+    if (window == NULL || window->id == GUI_NO_WIN
+        || window->placement == EGUI_WindowPlacement_Minimized) return;
+
+    GUI_WindowRememberFloatingShape(window);
+    window->placement_before_minimize = window->placement;
+    window->placement = EGUI_WindowPlacement_Minimized;
+}
+
+void GUI_WindowMaximize(GUI_Window *window)
+{
+    if (window == NULL || window->id == GUI_NO_WIN) return;
+    GUI_WindowRememberFloatingShape(window);
+    window->placement = EGUI_WindowPlacement_Maximized;
+    GUI_ForceZindex(window->id);
+}
+
+void GUI_WindowDock(GUI_Window *window, EGUI_WindowPlacement placement)
+{
+    if (window == NULL || window->id == GUI_NO_WIN) return;
+    if (placement < EGUI_WindowPlacement_DockLeft
+        || placement > EGUI_WindowPlacement_DockFill) return;
+
+    GUI_WindowRememberFloatingShape(window);
+    window->placement = placement;
+    GUI_ForceZindex(window->id);
+}
+
+void GUI_WindowFloat(GUI_Window *window)
+{
+    if (window == NULL || window->id == GUI_NO_WIN) return;
+    window->placement = EGUI_WindowPlacement_Floating;
+    window->shape = window->floating_shape;
+    GUI_ForceZindex(window->id);
+}
+
+void GUI_WindowApplyPlacement(GUI_Window *window, Rectangle limits)
+{
+    if (window == NULL) return;
+
+    switch (window->placement) {
+    case EGUI_WindowPlacement_Minimized: {
+        float border = GUI_GetFontSetup(EGUI_Font_GUI)->border * GUI_CTX.state->scale;
+        float height = GUI_CalcDefaultHeightScaled(EGUI_Font_GUI) + border * 2.0f;
+        window->shape.width = GUI_InternalFloatMax(GUI_MIN_WIN_RECT.width, 220.0f * GUI_CTX.state->scale);
+        window->shape.height = height;
+        break;
+    }
+    case EGUI_WindowPlacement_Maximized:
+    case EGUI_WindowPlacement_DockFill:
+        window->shape = limits;
+        break;
+    case EGUI_WindowPlacement_DockLeft:
+        window->shape = (Rectangle){ limits.x, limits.y, limits.width * 0.5f, limits.height };
+        break;
+    case EGUI_WindowPlacement_DockRight:
+        window->shape = (Rectangle){
+            limits.x + limits.width * 0.5f, limits.y,
+            limits.width * 0.5f, limits.height
+        };
+        break;
+    case EGUI_WindowPlacement_DockTop:
+        window->shape = (Rectangle){ limits.x, limits.y, limits.width, limits.height * 0.5f };
+        break;
+    case EGUI_WindowPlacement_DockBottom:
+        window->shape = (Rectangle){
+            limits.x, limits.y + limits.height * 0.5f,
+            limits.width, limits.height * 0.5f
+        };
+        break;
+    case EGUI_WindowPlacement_Floating:
+    default:
+        break;
     }
 }
 // < END WINDOW STATE
@@ -505,15 +770,13 @@ Rectangle GUI_GetWindowPanel(Rectangle shape)
     float scale             = GUI_CTX.state->scale;
     float icon_sm_width     = GUI_GetIconSmallWidth();
 
-    Vector2 close_position      = {
-        shape_title.x + shape_title.width - icon_sm_width - border * scale,
+    float panel_width = icon_sm_width * 2.0f + border * scale * 3.0f;
+    Vector2 panel_position = {
+        shape_title.x + shape_title.width - panel_width,
         shape_title.y
     };
-    Rectangle panel_position    = GUI_InternalRectFromVector2(close_position, icon_sm_width + border * scale * 2, shape_title.height);
-    panel_position              = GUI_InternalAddRect(panel_position, - border * scale, 0.f, 0.f, 0.f);
-
-    // Review last pixels right
-    return panel_position;
+    return GUI_InternalRectFromVector2(
+        panel_position, panel_width, shape_title.height);
 }
 
 Rectangle GUI_GetWindowBottom(Rectangle shape)

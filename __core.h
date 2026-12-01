@@ -275,10 +275,24 @@ typedef enum {
     EGUI_WindowAction_Resizing
 } EGUI_WindowAction;
 
+typedef enum {
+    EGUI_WindowPlacement_Floating,
+    EGUI_WindowPlacement_Minimized,
+    EGUI_WindowPlacement_Maximized,
+    EGUI_WindowPlacement_DockLeft,
+    EGUI_WindowPlacement_DockRight,
+    EGUI_WindowPlacement_DockTop,
+    EGUI_WindowPlacement_DockBottom,
+    EGUI_WindowPlacement_DockFill
+} EGUI_WindowPlacement;
+
 typedef struct GUI_Window {
     int             id;
     Rectangle       shape;
+    Rectangle       floating_shape;
     EGUI_ThemeColor colors;
+    EGUI_WindowPlacement placement;
+    EGUI_WindowPlacement placement_before_minimize;
     const char      *title;
     Texture2D       *icon;
     float           scroll_offset;
