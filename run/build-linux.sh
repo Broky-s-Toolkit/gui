@@ -8,7 +8,7 @@ cd "${ROOT_DIR}"
 mkdir -p bin/dbg-linux
 rm -f bin/dbg-linux/run
 
-RAYLIB_DIR="${RAYLIB_DIR:-${ROOT_DIR}/lib/3rd/raylib}"
+RAYLIB_DIR="${RAYLIB_DIR:-${ROOT_DIR}/3rd/raylib}"
 if [ -f "${RAYLIB_DIR}/src/raylib.h" ] && [ -f "${RAYLIB_DIR}/src/libraylib.so" ]; then
     RAYLIB_CFLAGS="-I${RAYLIB_DIR}/src"
     RAYLIB_LIBS="-L${RAYLIB_DIR}/src -Wl,-rpath,${RAYLIB_DIR}/src -lraylib"
@@ -25,5 +25,5 @@ fi
 gcc -Wall -Wextra -Wunused-variable -Wunused-parameter -Wno-unused-value \
     examples/smoke.c \
     -g -ggdb -o bin/dbg-linux/run -std=c17 -pedantic \
-    ${RAYLIB_CFLAGS} -Ilib \
+    ${RAYLIB_CFLAGS} -I. \
     ${RAYLIB_LIBS} -lm -pthread
