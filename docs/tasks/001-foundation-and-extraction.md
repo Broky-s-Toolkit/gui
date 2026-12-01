@@ -4,7 +4,7 @@
 
 - Scope: document the current public calls, state ownership and frame order.
 - Accept: the note distinguishes working behavior from missing behavior and
-  links each claim to the relevant `lib/gui/` file.
+  links each claim to the relevant GUI header.
 - Verify: review the note against the demo without changing runtime code.
 
 ## 002 — Add a minimal standalone GUI smoke demo
@@ -17,19 +17,21 @@
 ## 003 — Inventory non-raylib GUI dependencies
 
 - Depends on: 002.
-- Scope: list every symbol and macro used by `lib/gui/` that comes from
+- Scope: list every symbol and macro used by the GUI headers that comes from
   `global.h`, `rayext` or Broky game configuration.
 - Accept: each dependency is classified as copy-small-helper, public option,
   raylib replacement or demo-only dependency.
 - Verify: compare the inventory with compiler errors from an isolated include.
 
-## 004 — Isolate geometry and assertion helpers
+## 004 — Keep the GUI helpers in `rayext`
 
 - Depends on: 003.
-- Scope: move only the small helpers required by the GUI into a GUI-owned
-  internal header; preserve their behavior and names where practical.
-- Accept: `lib/gui/` no longer needs `rayext/rayext.h` for those helpers.
-- Verify: build the Broky application and standalone smoke demo.
+- Scope: keep `rayext/rayext.h` as the helper header the GUI uses. Do not
+  copy, move, rename or remove helpers (unused ones included), so each helper
+  keeps its history in that file.
+- Accept: the GUI builds with raylib plus `global.h`, `rayext/rayext.h` and
+  `3rd/stb_truetype.h` from this repository only.
+- Verify: build and run the smoke example with the scripts in `run/`.
 
 ## 005 — Make asset paths configurable
 
@@ -66,8 +68,8 @@
 ## 009 — Make the standalone target C99
 
 - Depends on: 004, 008.
-- Scope: compile the reusable library and demo using `-std=c99` without
-  changing the game target's unrelated Box2D requirements.
+- Scope: compile the reusable library and the smoke example using
+  `-std=c99`.
 - Accept: no C11/C17 language feature remains in the reusable GUI path.
 - Verify: the dedicated Linux script completes with pedantic warnings enabled.
 

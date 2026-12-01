@@ -1,6 +1,4 @@
--I/home/dacanizares/source/broky/src
--I/home/dacanizares/source/broky/lib
--I/home/dacanizares/source/broky/lib/3rd/box2d/include
+-I.
 -I/usr/local/include
 -I/usr/include/libpng16
 -I/usr/include/harfbuzz

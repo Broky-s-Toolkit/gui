@@ -42,6 +42,37 @@ Docking is implemented entirely in the application. Its vendored GUI copy
 - "Dock windows" fills free slots with floating windows, front window first.
 - While dragging, slot outlines and targets are drawn.
 
+## Missing: undocking a docked window
+
+`simpler` has no way to undock a window that is already docked:
+
+- There is no undock or float action (no button, menu entry or CLI command);
+  the Workspace panel only docks floating windows.
+- Dragging a docked window clears `docked`, but its floating rectangle is
+  overwritten with the slot geometry (`state->rect` is recomputed from the
+  current shape), so the size and position it had before docking are lost.
+
+This library should provide an explicit undock that restores the window's
+previous floating rectangle (see tasks 043–047).
+
+## Missing: Broky's contextual mouse cursors
+
+Not docking, but noted from the same review: `simpler` shows the operating
+system's mouse cursor instead of Broky's. It calls
+`GUI_BeginDraw(EGUI_Cursor_Default)` but never `HideCursor()` nor
+`GUI_DrawCursor()` / `GUI_DrawCursorTrail()`, so the contextual cursors the GUI
+already selects are never drawn:
+
+- `EGUI_Cursor_Default` (`pointer.png`) in general;
+- `EGUI_Cursor_Text` (`pointer_txt.png`) over text inputs (`_controls.h`);
+- `EGUI_Cursor_Resize` (`pointer_resize.png`) over a window's resize area
+  (`_window.h`).
+
+Task for `simpler`: do what Broky's original `src/main.c` did (removed in
+#2, see commit `591fa3b`): call `HideCursor()` once after `InitWindow()`, and
+call `GUI_DrawCursorTrail()` and `GUI_DrawCursor()` last in each frame, inside
+`BeginDrawing()` / `EndDrawing()`.
+
 ## Differences with this backlog
 
 Task 046 plans a binary split tree in `_dock.h`; `simpler` uses flat slot

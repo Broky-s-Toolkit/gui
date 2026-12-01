@@ -10,7 +10,7 @@ The repository starts from Broky commit `75258da` and preserves its history.
 The current GUI already provides:
 
 - the `GUI_` API and `GUI_MakeStateDefault()` / `GUI_SetContext()` model;
-- unity-build headers under `lib/gui/`;
+- unity-build headers at the repository root;
 - grid layout, overlays and themed controls;
 - floating windows with move, resize, close, focus and z-order;
 - basic wheel scrolling and a drawn vertical scrollbar;
