@@ -4,7 +4,7 @@
 
 - Scope: document the current public calls, state ownership and frame order.
 - Accept: the note distinguishes working behavior from missing behavior and
-  links each claim to the relevant `lib/gui/` file.
+  links each claim to the relevant GUI header.
 - Verify: review the note against the demo without changing runtime code.
 
 ## 002 — Add a minimal standalone GUI smoke demo
@@ -17,7 +17,7 @@
 ## 003 — Inventory non-raylib GUI dependencies
 
 - Depends on: 002.
-- Scope: list every symbol and macro used by `lib/gui/` that comes from
+- Scope: list every symbol and macro used by the GUI headers that comes from
   `global.h`, `rayext` or Broky game configuration.
 - Accept: each dependency is classified as copy-small-helper, public option,
   raylib replacement or demo-only dependency.
@@ -28,7 +28,7 @@
 - Depends on: 003.
 - Scope: move only the small helpers required by the GUI into a GUI-owned
   internal header; preserve their behavior and names where practical.
-- Accept: `lib/gui/` no longer needs `rayext/rayext.h` for those helpers.
+- Accept: the GUI headers no longer need `rayext/rayext.h` for those helpers.
 - Verify: build the Broky application and standalone smoke demo.
 
 ## 005 — Make asset paths configurable

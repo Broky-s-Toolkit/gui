@@ -10,7 +10,6 @@ ES: [Guía de instalacion](https://thescienceofcode.com/es/raylib-vscode-c-cpp-d
   * dev/dc/settings.json contains some experimental settings for the IDE.
 * CLion:
   * Build/run uses the scripts in `run/`.
-  * `CMakeLists.txt` is only there for editor support and indexing.
   * Debugger files.
   * Tasks.
   * .idea/settings contain a settings backup ready to set yor env.
