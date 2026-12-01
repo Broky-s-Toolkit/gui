@@ -87,7 +87,8 @@ GUI_CursorSetup GUI_LoadCursorSetupForTypeFromRoot(EGUI_Cursor cursor, const cha
     switch (cursor)
     {
         case EGUI_Cursor_AGS:
-            setup.texture                   = GUI_LoadTextureFromRoot(icon_root, "cursor.png");
+            // The AGS cursor is a legacy hook configured by Broky or another caller.
+            setup.texture                   = (Texture2D){ 0 };
             setup.delta_normalized          = (Vector2){ 0.5f, 0.5f };
             setup.scale                     = 2.0f;
             setup.alpha                     = 1.0f;
@@ -251,7 +252,7 @@ GUI_MenuItems GUI_GetFontMenuItems(int *selected_value)
     static GUI_MenuItem elements[] = {
         { EGUI_Font_Default,   "Default",   EGUI_Icon_None },
         { EGUI_Font_GUI,       "GUI",       EGUI_Icon_None },
-        { EGUI_Font_ShareTech, "ShareTech", EGUI_Icon_Dog },
+        { EGUI_Font_ShareTech, "ShareTech", EGUI_Icon_None },
     };
 
     return (GUI_MenuItems) {
@@ -478,8 +479,9 @@ GUI_Icons GUI_LoadIconsFromRoot(const char *icon_root)
         .Save           = GUI_LoadTextureFromRoot(icon_root, "save.png"),
         .Setup          = GUI_LoadTextureFromRoot(icon_root, "setup.png"),
         .Error          = GUI_LoadTextureFromRoot(icon_root, "error.png"),
-        .Face           = GUI_LoadTextureFromRoot(icon_root, "face.png"),
-        .Dog            = GUI_LoadTextureFromRoot(icon_root, "dog.png"),
+        // Face and Dog remain compatibility hooks and are caller-configured.
+        .Face           = (Texture2D){ 0 },
+        .Dog            = (Texture2D){ 0 },
         .Close          = GUI_LoadTextureFromRoot(icon_root, "close.png"),
         .CloseSmall     = GUI_LoadTextureFromRoot(icon_root, "close-sm.png"),
         .MinimizeSmall  = GUI_LoadTextureFromRoot(icon_root, "minimize-sm.png"),
