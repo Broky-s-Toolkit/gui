@@ -1,5 +1,43 @@
 # Foundation and extraction
 
+## Completion record
+
+**Status:** complete
+
+**Completed:** 2026-12-01
+
+| Task | Status | Evidence |
+| --- | --- | --- |
+| 001 | Complete | [`docs/behavior.md`](../behavior.md) records the public context, ownership and frame order. |
+| 002 | Complete | `examples/smoke.c` builds and opens a real X11/OpenGL window through the scripts in `run/`. |
+| 003 | Complete | [`docs/dependencies.md`](../dependencies.md) records raylib, stb_truetype and the removed Broky dependencies. |
+| 004 | Complete | `_internal.h` owns the extracted helpers; both GUI and Broky build without `rayext` GUI includes. |
+| 005 | Complete | A temporary consumer loaded fonts and icons through alternate symlinked roots passed in `GUI_AssetPaths`. |
+| 006 | Complete | The same consumer verified GUI-owned resources are unloaded and a caller-owned texture remains valid after `GUI_UnloadSetup`. |
+| 007 | Complete | Normal window close unloaded the framebuffer, GUI textures/fonts/cursors and raylib defaults before exit. |
+| 008 | Complete | Commit `b90a3d7` moved Face, Dog and AGS cursor choices to Broky; the standalone smoke built and ran before the art submodule was added. |
+| 009 | Complete | `sh run/build-linux.sh` passed with C99, pedantic and warning flags. |
+| 010 | Complete | The build compiled `tests/implementation.c` and `tests/declaration.c` as separate translation units. |
+| 011 | Complete | A consumer recreated the documented integration in an otherwise empty temporary directory and exited successfully. |
+
+Additional repository checks:
+
+- `git merge-base --is-ancestor 75258da HEAD` returned success, confirming
+  that the original Broky baseline remains in this repository's ancestry.
+- `art/broky` is a submodule at
+  `df7671e219ca5e0ec159e9ab23e51539a5a85719`, the same art commit used by
+  Broky when the extraction was verified.
+- Broky built with the extracted GUI at `lib/gui`, opened on X11/OpenGL,
+  loaded its caller-configured Face, Dog and AGS cursor resources, and exited
+  normally after a window-manager close request.
+- Runtime verification used raylib 5.6-dev on Mesa/OpenGL 4.6 with an AMD
+  Radeon RX 6900 XT. Both the standalone smoke and the temporary integration
+  consumer exited with status 0.
+
+Implementation commits are kept separate from this completion record. The
+principal GUI code commits are `ab3674a`, `840c0ce`, `37a2210` and `b90a3d7`;
+the art submodule was added separately in `e284d90`.
+
 ## 001 — Record the current GUI behavior
 
 - Scope: document the current public calls, state ownership and frame order.

@@ -36,7 +36,7 @@ Every numbered task is one reviewable change:
 
 ## Ordered milestones
 
-1. [Foundation and extraction](001-foundation-and-extraction.md) — tasks 001–011
+1. [Foundation and extraction](001-foundation-and-extraction.md) — tasks 001–011 — **complete (2026-12-01)**
 2. [Text editing](012-text-editing.md) — tasks 012–025
 3. [Scrolling, dropdowns and focus](026-scrolling-dropdowns-focus.md) — tasks 026–034
 4. [Immediate-mode tabs](035-tabs.md) — tasks 035–039
