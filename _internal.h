@@ -57,11 +57,13 @@ static Vector2 GUI_InternalLimitVector2Rect(Vector2 point, Rectangle limits)
     return point;
 }
 
+#if GUI_DEBUG || GUI_DEBUG_SCROLL || GUI_DEBUG_OVERLAY
 static void GUI_InternalDrawDebugRect(Rectangle shape, Color color)
 {
     DrawRectangleRec(shape, ColorAlpha(color, 0.5f));
     DrawRectangleLinesEx(shape, 1.0f, color);
 }
+#endif
 
 static Rectangle GUI_InternalRelativeToRect(Rectangle shape, Rectangle relative_to)
 {
@@ -103,7 +105,6 @@ static float GUI_InternalSnapFloat(float value)
 }
 
 static float GUI_InternalFloatMax(float a, float b) { return a > b ? a : b; }
-static float GUI_InternalFloatMin(float a, float b) { return a < b ? a : b; }
 static float GUI_InternalFloatAbs(float value) { return value < 0.0f ? -value : value; }
 static int GUI_InternalIntMax(int a, int b) { return a > b ? a : b; }
 
