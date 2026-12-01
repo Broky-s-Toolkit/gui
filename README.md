@@ -3,6 +3,8 @@
 EN: [Installation guide](https://thescienceofcode.com/raylib-vscode-c-cpp-debug/).
 ES: [Guía de instalacion](https://thescienceofcode.com/es/raylib-vscode-c-cpp-debug/)
 
+Custom mouse cursors: see [docs/cursors.md](docs/cursors.md).
+
 ## IDE
 
 * VSCode:
