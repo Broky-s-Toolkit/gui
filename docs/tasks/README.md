@@ -27,8 +27,8 @@ paths, and the module imports helpers from the wider game repository.
 Every numbered task is one reviewable change:
 
 - Preserve public APIs unless the task explicitly introduces an additive API.
-- Prefer fewer than 250 changed implementation lines per task. Split the task
-  before coding if it is likely to exceed 400 changed lines.
+- Each pull request changes at most 200 lines (see `AGENTS.md`). Split the
+  task into several pull requests before coding if it is likely to exceed that.
 - Do not combine cleanup, renaming or formatting with feature work.
 - Keep C99, `GUI_` naming, explicit state and unity-build compatibility.
 - Build with the scripts in `run/`; add focused demo coverage when requested.

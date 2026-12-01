@@ -1,5 +1,8 @@
 # Window lifecycle and docking
 
+See [the docking reference from `simpler`](../references/simpler-docking.md)
+before starting these tasks.
+
 ## 040 — Add an options-based window constructor
 
 - Depends on: 034.
