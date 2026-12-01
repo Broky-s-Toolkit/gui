@@ -3,7 +3,7 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "3rd/stb_truetype.h"
 #include "global.h"
-#include "gui/gui.h"
+#include "gui.h"
 
 int main(void)
 {
