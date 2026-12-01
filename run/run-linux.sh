@@ -1,8 +1,8 @@
-#!/bin/bash
+#!/bin/sh
 
-set -e
+set -eu
 
 ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-cd "${ROOT_DIR}"
+cd "$ROOT_DIR"
 
-exec ./bin/dbg-linux/run
+exec ./bin/dbg-linux/gui-smoke

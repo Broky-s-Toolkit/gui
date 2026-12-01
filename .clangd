@@ -1,2 +1,4 @@
+CompileFlags:
+  Add: [-std=c99, -I.]
 Diagnostics:
-  Suppress: misc-definitions-in-headers
+  Suppress: [misc-definitions-in-headers]
