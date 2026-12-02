@@ -9,6 +9,7 @@
 
 ## 002 — Add a minimal standalone GUI smoke demo
 
+- Status: done (#1, `examples/smoke.c`).
 - Depends on: 001.
 - Scope: open raylib, create GUI state/setup/temp, draw one control and exit.
 - Accept: the demo imports `gui.h` and no `src/game/` header.
@@ -19,12 +20,13 @@
 - Depends on: 002.
 - Scope: list every symbol and macro used by the GUI headers that comes from
   `global.h`, `rayext` or Broky game configuration.
-- Accept: each dependency is classified as copy-small-helper, public option,
-  raylib replacement or demo-only dependency.
+- Accept: each dependency is classified as kept (`global.h`, `rayext`),
+  public option or demo-only dependency.
 - Verify: compare the inventory with compiler errors from an isolated include.
 
 ## 004 — Keep the GUI helpers in `rayext`
 
+- Status: done; the GUI already builds this way.
 - Depends on: 003.
 - Scope: keep `rayext/rayext.h` as the helper header the GUI uses. Do not
   copy, move, rename or remove helpers (unused ones included), so each helper
@@ -57,13 +59,14 @@
   assets.
 - Verify: close the demo under a graphics/resource diagnostic build.
 
-## 008 — Remove game-only choices from reusable setup
+## 008 — Keep Broky art as the overridable default
 
 - Depends on: 006.
-- Scope: move Broky-specific cursor, face, dog and menu choices to the demo or
-  caller configuration while retaining general icon/theme hooks.
-- Accept: reusable defaults do not require the Broky art repository.
-- Verify: build and run with the Broky art submodule absent.
+- Scope: Broky's art (icons, fonts and cursors, including Face, Dog and AGS)
+  stays the default setup; callers can replace any of it through 005/006.
+- Accept: the default setup loads Broky's art unchanged, and a caller can
+  replace one icon and one cursor without editing the library.
+- Verify: run the smoke example with the defaults and with replacements.
 
 ## 009 — Make the standalone target C99
 

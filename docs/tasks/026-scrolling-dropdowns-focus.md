@@ -41,9 +41,12 @@
 
 ## 031 — Position dropdown overlays from their owner
 
+The dropdown in tasks 031–033 is the existing `GUI_ButtonMenu` /
+`GUI_ButtonMenuContents`; extend it rather than adding a new control.
+
 - Depends on: 030.
-- Scope: add a select/dropdown control that records its owner rectangle and
-  places the overlay within the current GUI surface or window limits.
+- Scope: make `GUI_ButtonMenu` record its owner rectangle and place its
+  overlay within the current GUI surface or window limits.
 - Accept: it can flip above or shift horizontally when it would overflow.
 - Verify: open controls near every viewport edge and inside scrolled content.
 
