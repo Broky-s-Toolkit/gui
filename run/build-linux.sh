@@ -25,5 +25,5 @@ fi
 gcc -Wall -Wextra -Wunused-variable -Wunused-parameter -Wno-unused-value \
     examples/smoke.c \
     -g -ggdb -o bin/dbg-linux/run -std=c17 -pedantic \
-    ${RAYLIB_CFLAGS} -I. \
+    ${RAYLIB_CFLAGS} -Isrc -I. \
     ${RAYLIB_LIBS} -lm -pthread
