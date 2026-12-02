@@ -5,7 +5,8 @@ before starting these tasks.
 
 ## 040 — Add an options-based window constructor
 
-- Depends on: 034.
+- Depends on: 010. Can run in parallel with text editing (012–025) and
+  scrolling (026–033).
 - Scope: define defaults for ID, title, colors, icon, initial geometry and
   callback; keep `GUI_OpenWindow()` as a compatible wrapper.
 - Accept: old callers compile unchanged and new callers can omit optional data.
@@ -45,7 +46,7 @@ before starting these tasks.
 
 ## 045 — Harden window z-order and input handling
 
-- Depends on: 034, 043, 044.
+- Depends on: 043, 044.
 - Scope: ensure raise, close, minimize, overlays and active drags update target
   and z-order consistently during the same frame.
 - Accept: covered or minimized windows cannot consume pointer/control input.
@@ -94,23 +95,25 @@ before starting these tasks.
 
 ## 051 — Add dock tab groups
 
-- Depends on: 035, 050.
+- Depends on: 035, 052.
 - Scope: use immediate-mode tab visuals for windows sharing a center leaf and
-  invoke contents only for the selected dock tab.
+  invoke contents only for the selected dock tab; dragging a dock tab out of
+  its leaf undocks it through 052.
 - Accept: close/minimize/reorder behavior updates the group without stale IDs.
 - Verify: group at least three windows and switch/close the middle one.
 
 ## 052 — Undock and restore floating geometry
 
-- Depends on: 051.
-- Scope: drag a dock tab/title out of its leaf, normalize the tree and restore
+- Depends on: 050. Does not wait for dock tab groups (051).
+- Scope: undock a window by dragging its title out of its leaf and through an
+  explicit `GUI_` call (not only by dragging), normalize the tree and restore
   its last valid floating rectangle.
 - Accept: redocking does not overwrite the remembered floating geometry.
 - Verify: float → dock → undock → dock in a different leaf → undock.
 
 ## 053 — Reconcile docking focus, clipping and z-order
 
-- Depends on: 045, 052.
+- Depends on: 045, 051.
 - Scope: route input across floating/docked windows, splitters, dock tabs and
   overlays; clip each content callback to its dock leaf.
 - Accept: floating z-order never changes dock-tree order and hidden dock tabs
