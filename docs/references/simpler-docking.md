@@ -2,18 +2,20 @@
 
 The `simpler` video editor (local checkout `~/source/simpler`, commit
 `e22c405`) docks Broky GUI windows. Read it before tasks 040–054. It is a
-reference, not a design decision for this library.
+reference, not a design decision for this library. Paths starting with
+`simpler/` are in that repository, not in this one.
 
 ## Where it lives
 
 Docking is implemented entirely in the application. Its vendored GUI copy
-(`lib/broky`, Broky `75258da`) has no docking changes.
+(`simpler/lib/broky`, Broky `75258da`) has no docking changes.
 
-- `src/layout.h`, `src/layout.c`: pure geometry, no raylib, tested with
+- `simpler/src/layout.h`, `simpler/src/layout.c`: pure geometry, no raylib, tested with
   synthetic monitor setups (negative coordinates, stacked monitors, a window
   smaller than requested).
-- `src/gui.c`, section `// > DOCKING`: drag detection, drop, swap and preview.
-- `docs/monitor-layouts.md`, `docs/workspace.md`, `docs/workspace-format.md`.
+- `simpler/src/gui.c`, section `// > DOCKING`: drag detection, drop, swap and preview.
+- `simpler/docs/monitor-layouts.md`, `simpler/docs/workspace.md`,
+  `simpler/docs/workspace-format.md`.
 
 ## Model
 
@@ -64,9 +66,9 @@ system's mouse cursor instead of Broky's. It calls
 already selects are never drawn:
 
 - `EGUI_Cursor_Default` (`pointer.png`) in general;
-- `EGUI_Cursor_Text` (`pointer_txt.png`) over text inputs (`_controls.h`);
+- `EGUI_Cursor_Text` (`pointer_txt.png`) over text inputs (this repo, `src/_controls.h`);
 - `EGUI_Cursor_Resize` (`pointer_resize.png`) over a window's resize area
-  (`_window.h`).
+  (this repo, `src/_window.h`).
 
 Task for `simpler`: do what Broky's original `src/main.c` did (removed in
 #2, see commit `591fa3b`): call `HideCursor()` once after `InitWindow()`, and
@@ -75,5 +77,5 @@ call `GUI_DrawCursorTrail()` and `GUI_DrawCursor()` last in each frame, inside
 
 ## Differences with this backlog
 
-Task 046 plans a binary split tree in `_dock.h`; `simpler` uses flat slot
+Task 046 plans a binary split tree in a new `src/_dock.h` (not written yet); `simpler` uses flat slot
 layouts per monitor. Decide which model to follow before starting 046.

@@ -3,7 +3,7 @@
 ## 035 — Add the immediate-mode tab API
 
 - Depends on: 034.
-- Scope: create `_tabs.h` with tab descriptions, selected index pointer and one
+- Scope: create `src/_tabs.h` with tab descriptions, selected index pointer and one
   content callback per tab, following the overlay callback style.
 - Accept: only the selected callback executes in a frame; there is no retained
   widget tree or tab-manager allocation.

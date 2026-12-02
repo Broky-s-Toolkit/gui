@@ -1,3 +1,4 @@
+-Isrc
 -I.
 -I/usr/local/include
 -I/usr/include/libpng16
