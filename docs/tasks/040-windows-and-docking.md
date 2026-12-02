@@ -54,7 +54,7 @@ before starting these tasks.
 ## 046 — Define the docking data model
 
 - Depends on: 045.
-- Scope: create `_dock.h` types for floating entries, leaf/tab groups and a
+- Scope: create `src/_dock.h` types for floating entries, leaf/tab groups and a
   small binary split tree with stable window IDs.
 - Accept: types contain no OS-window concepts and require no generic layout
   engine or per-frame allocation.

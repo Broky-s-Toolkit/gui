@@ -26,10 +26,10 @@
 ## 004 — Keep the GUI helpers in `rayext`
 
 - Depends on: 003.
-- Scope: keep `rayext/rayext.h` as the helper header the GUI uses. Do not
+- Scope: keep `src/rayext/rayext.h` as the helper header the GUI uses. Do not
   copy, move, rename or remove helpers (unused ones included), so each helper
   keeps its history in that file.
-- Accept: the GUI builds with raylib plus `global.h`, `rayext/rayext.h` and
+- Accept: the GUI builds with raylib plus `src/global.h`, `src/rayext/rayext.h` and
   `3rd/stb_truetype.h` from this repository only.
 - Verify: build and run the smoke example with the scripts in `run/`.
 
@@ -76,7 +76,7 @@
 ## 010 — Stabilize the single public entrypoint
 
 - Depends on: 009.
-- Scope: keep `gui.h` as the only public include and mark the remaining headers
+- Scope: keep `src/gui.h` as the only public include and mark the remaining headers
   as internal unity-build modules.
 - Accept: a consumer includes one header and controls implementation emission
   with the established build convention.

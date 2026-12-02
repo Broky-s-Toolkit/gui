@@ -12,7 +12,7 @@
   similarity, check with `git show -M --summary`) and edit them in later
   commits. Never rewrite existing code into a new file.
 - Do not remove helpers because they are unused yet (for example in
-  `rayext/rayext.h`), and do not rename, namespace or reformat code unless the
+  `src/rayext/rayext.h`), and do not rename, namespace or reformat code unless the
   task asks for it.
 - Follow the backlog in `docs/tasks/` in order; do not implement later tasks
   early.

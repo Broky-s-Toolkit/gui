@@ -7,9 +7,9 @@ below.
 ## Enable them
 
 1. Load the setup as usual: `GUI_LoadSetupDefault()` loads every cursor
-   texture from `BROKY_ICO_ROOT` (`art/broky/ico`, see `global.h`). The
+   texture from `BROKY_ICO_ROOT` (`art/broky/ico`, see `src/global.h`). The
    working directory must contain `art/`; `InitArtWorkingDirectory()` (in
-   `rayext/rayext.h`) finds it next to or above the executable.
+   `src/rayext/rayext.h`) finds it next to or above the executable.
 2. Hide the system cursor once, after `InitWindow()`:
    `HideCursor();`
 3. Every frame, pass the base cursor to `GUI_BeginDraw()`.
@@ -44,8 +44,8 @@ while (!WindowShouldClose()) {
 | `EGUI_Cursor` | Texture | When |
 |---|---|---|
 | `EGUI_Cursor_Default` | `pointer.png` | Base cursor passed to `GUI_BeginDraw()`. |
-| `EGUI_Cursor_Text` | `pointer_txt.png` | Set by `GUI_Input` while the mouse is over it (`_controls.h`); the default pointer is drawn underneath. |
-| `EGUI_Cursor_Resize` | `pointer_resize.png` | Set over a window's bottom resize bar and while resizing (`_window.h`). |
+| `EGUI_Cursor_Text` | `pointer_txt.png` | Set by `GUI_Input` while the mouse is over it (`src/_controls.h`); the default pointer is drawn underneath. |
+| `EGUI_Cursor_Resize` | `pointer_resize.png` | Set over a window's bottom resize bar and while resizing (`src/_window.h`). |
 | `EGUI_Cursor_AGS` | `cursor.png` | Alternative base cursor; Broky toggled it with F10. |
 | `EGUI_Cursor_None` | none | Draws no custom cursor. |
 
@@ -56,7 +56,7 @@ run after the controls of the frame.
 ## Customize
 
 Each cursor is a `GUI_CursorSetup` in `setup.cursors[EGUI_Cursor_...]`, filled
-by `GUI_LoadCursorSetupForType()` (`_setup.h`). Change it after loading the
+by `GUI_LoadCursorSetupForType()` (`src/_setup.h`). Change it after loading the
 setup:
 
 | Field | Meaning |
