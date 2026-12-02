@@ -14,13 +14,15 @@ The current GUI already provides:
 - grid layout, overlays and themed controls;
 - floating windows with move, resize, close, focus and z-order;
 - basic wheel scrolling and a drawn vertical scrollbar;
-- single-line ASCII input with a caret, Backspace, Delete, Home and End.
+- single-line ASCII input with a caret, Backspace, Delete, Home and End;
+- contextual mouse cursors (see [`docs/cursors.md`](../cursors.md));
+- a standalone smoke example (`examples/smoke.c`).
 
 The current implementation does not yet provide persistent per-control text
 state, UTF-8 editing, selection, clipboard operations, multiline editing,
 general nested scroll regions, tabs, minimize/maximize, docking, layout
-persistence or a standalone GUI demo. Asset loading also depends on Broky
-paths, and the module imports helpers from the wider game repository.
+persistence. Asset paths are fixed to Broky's `art/broky` layout
+(`global.h`), which stays the default art.
 
 ## Review rules
 
@@ -41,7 +43,7 @@ Every numbered task is one reviewable change:
 3. [Scrolling, dropdowns and focus](026-scrolling-dropdowns-focus.md) — tasks 026–034
 4. [Immediate-mode tabs](035-tabs.md) — tasks 035–039
 5. [Window lifecycle and docking](040-windows-and-docking.md) — tasks 040–054
-6. [Demo, verification and documentation](055-demo-verification-docs.md) — tasks 055–059
+6. [Demo, verification and documentation](055-demo-verification-docs.md) — tasks 055–058
 
 Work in numerical order unless a task explicitly says it can be done in
 parallel. Later task files assume the APIs accepted in earlier reviews.

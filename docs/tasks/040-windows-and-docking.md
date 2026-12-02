@@ -120,6 +120,8 @@ before starting these tasks.
 ## 054 — Save and restore layouts
 
 - Depends on: 053.
+- Reference: the `.ini` workspace format in `simpler`
+  (see [the simpler reference](../references/simpler-docking.md)).
 - Scope: serialize versioned split ratios, stable IDs, tab selection, lifecycle
   state and floating/previous geometry; validate before applying loaded data.
 - Accept: unknown/missing IDs degrade to a usable normalized layout.
