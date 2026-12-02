@@ -2,6 +2,7 @@
 
 ## 001 — Record the current GUI behavior
 
+- Status: done ([`docs/current-behavior.md`](../current-behavior.md)).
 - Scope: document the current public calls, state ownership and frame order.
 - Accept: the note distinguishes working behavior from missing behavior and
   links each claim to the relevant GUI header.
