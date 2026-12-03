@@ -1,6 +1,6 @@
 # Task: Foundation and extraction (001–011)
 
-Status: in progress (3/11 done)
+Status: in progress (4/11 done, 1 not needed)
 
 ---
 
@@ -24,7 +24,7 @@ Status: done (#1, `examples/smoke.c`)
 
 ## Subtask 003 — Inventory non-raylib GUI dependencies
 
-Status: pending
+Status: done (#19, [`docs/dependencies.md`](../dependencies.md))
 
 - Depends on: 002.
 - Scope: list every symbol and macro used by the GUI headers that comes from
@@ -47,7 +47,7 @@ Status: done (no PR; the GUI already built this way)
 
 ## Subtask 005 — Make asset paths configurable
 
-Status: pending
+Status: not needed (#19; Broky's fixed `art/broky` paths stay)
 
 - Depends on: 003.
 - Scope: replace direct `BROKY_FNT_ROOT` and `BROKY_ICO_ROOT` use with setup

@@ -120,7 +120,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   Only a font reload unloads the previous font
   ([_setup.h:263-302](../src/_setup.h#L263-L302)). Tasks 006–007.
 - Asset paths are fixed at compile time ([global.h:3-7](../src/global.h#L3-L7)).
-  Task 005.
+  Subtask 005 (configurable paths) is not needed.
 - Text state is one caret per context, ASCII only, with no selection,
   clipboard, multiline or persistent horizontal scroll. Tasks 013–025.
 - No horizontal scroll, scrollbar drag or nested scroll regions; scrolling

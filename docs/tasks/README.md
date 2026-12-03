@@ -26,10 +26,11 @@ Status: pending
 - Verify: ...
 ```
 
-- Subtask status: `pending`, `in progress (#PR)` or `done (#PR, evidence)`.
+- Subtask status: `pending`, `in progress (#PR)`, `done (#PR, evidence)` or
+  `not needed (#PR, reason)`.
 - Task status: `pending`, `in progress (n/total done)` or `done`. Update it
   with every subtask status change.
-- When every subtask of a Task is done, move its file to `done/` with a pure
+- When every subtask of a Task is done or not needed, move its file to `done/` with a pure
   `git mv` commit (see `AGENTS.md`) and update the links below.
 
 ## Baseline
