@@ -55,6 +55,7 @@ GUI_Temp GUI_MakeTempDefault(void)
     GUI_Temp temp = {
         .status                     = EGUI_Status_Off,
         .control_focus_ptr          = NULL,
+        .control_focus_last         = NULL,
         .focus_status               = { 0 },
         .opt                        = {
             .font                   = EGUI_Font_Default,
@@ -172,6 +173,7 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->cursor_over_gui   = false;
     GUI_CTX.temp->cursor_current    = LimitVector2Rect(GetMousePosition(), GetScreenRect());
 
+    GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         GUI_CTX.temp->control_focus_ptr = NULL;
     }

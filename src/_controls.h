@@ -42,6 +42,7 @@ void GUI_Text(GUI_Box box, const char* text);
 // > INPUTS
 void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStatus status, bool blink);
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
+float GUI_InputScrollX(Rectangle shape, float caret_x, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
@@ -540,6 +541,27 @@ float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font)
         + GUI_MeasureAdjustedText(TextSubtext(buffer, 0, offset), font).x;
 }
 
+// Horizontal scroll of a focused input whose caret is at `caret_x`.
+// The text is drawn shifted left by this amount.
+float GUI_InputScrollX(Rectangle shape, float caret_x, EGUI_Font font)
+{
+    float auto_scroll_right = 0.9f;
+    float auto_scroll_left  = 0.1f;
+    float scale     = GUI_CTX.state->scale;
+    float visible_w = shape.width - (2.0f * GUI_GetFontSetup(font)->border * scale);
+    float scroll_x  = 0.0f;
+
+    // Right
+    if (caret_x - scroll_x > visible_w * auto_scroll_right)
+        scroll_x = caret_x - visible_w * auto_scroll_right;
+    // Left
+    else if (caret_x - scroll_x < visible_w * auto_scroll_left)
+        scroll_x = caret_x - visible_w * auto_scroll_left;
+
+    if (scroll_x < 0) scroll_x = 0;
+    return scroll_x;
+}
+
 // Codepoint boundary whose caret is nearest to `x` (relative like
 // GUI_InputCaretX). On a tie it keeps the left one.
 int GUI_InputHitTest(const char *buffer, float x, EGUI_Font font)
@@ -592,22 +614,10 @@ void GUI_DrawInput(
     float auto_scroll_x = 0.0f;
     float caret_x = 0.0f;
     if (status == EGUI_ControlStatus_Focused) {
-        float auto_scroll_right = 0.9f;
-        float auto_scroll_left = 0.1f;
         int text_size = StringSize(buffer);
         int cursor_idx = Clamp(blink_cursor, 0, text_size);
         caret_x = GUI_InputCaretX(buffer, cursor_idx, font);
-
-        float visible_w = shape.width - (2.0f * border * scale);
-
-        // Right
-        if (caret_x - auto_scroll_x > visible_w * auto_scroll_right)
-            auto_scroll_x = caret_x - visible_w * auto_scroll_right;
-        // Left
-        else if (caret_x - auto_scroll_x < visible_w * auto_scroll_left)
-            auto_scroll_x = caret_x - visible_w * auto_scroll_left;
-
-        if (auto_scroll_x < 0) auto_scroll_x = 0;
+        auto_scroll_x = GUI_InputScrollX(shape, caret_x, font);
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
@@ -637,6 +647,7 @@ void GUI_Input(
     Assert(buffer != NULL);
     Assert(buffer_size > 0);
 
+    bool was_focused = GUI_CTX.temp->control_focus_last == owner;
     GUI_BASE_CONTROL_FOCUSED(owner, shape)
 
     // Cursor
@@ -671,10 +682,15 @@ void GUI_Input(
         }
         last_buffer = buffer;
 
-        // The input was not focused, so it was drawn without scroll
+        // Only a focused input was drawn with scroll
+        float scroll_x  = 0.0f;
+        if (was_focused) {
+            int cursor_idx = Clamp(blink_cursor, 0, StringSize(buffer));
+            scroll_x = GUI_InputScrollX(shape, GUI_InputCaretX(buffer, cursor_idx, font), font);
+        }
         float border    = GUI_GetFontSetup(font)->border;
         float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + border * GUI_CTX.state->scale);
-        blink_cursor    = GUI_InputHitTest(buffer, mouse_x, font);
+        blink_cursor    = GUI_InputHitTest(buffer, mouse_x + scroll_x, font);
     }
 
     // Focused

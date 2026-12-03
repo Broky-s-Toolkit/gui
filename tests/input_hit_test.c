@@ -2,7 +2,8 @@
 // clicked glyph, on a codepoint boundary (task 015). Checked with the default
 // font (Unifont, multibyte text), raylib's built-in font (EGUI_Font_GUI) and
 // ShareTech (atlas), at GUI scale 1 and 2,
-// clicking before, inside and after the text.
+// clicking before, inside and after the text, also on an input already
+// focused and scrolled to the end of a long text.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -89,6 +90,44 @@ static void CheckClicks(const char *when, const char *value, EGUI_Font value_fon
     ExpectCaret(when, "after the text", ClickAt(EdgeX(size) + 20), size);
 }
 
+// Focuses the input, moves the caret to the end (so it scrolls), then clicks
+// it at `x` without unfocusing it and returns the caret.
+static int ClickScrolledAt(float x)
+{
+    TEST_Click((Vector2){ 10, 400 });                           Frame();
+    TEST_Click((Vector2){ shape.x + 1, shape.y + 1 });          Frame();
+    TEST_Key(KEY_END);                                          Frame();
+    TEST_Click((Vector2){ x, shape.y + shape.height / 2 });     Frame();
+    return gui_temp.focus_status.blink_cursor;
+}
+
+// Clicks every visible glyph of a text wider than the input while it is
+// scrolled to the end.
+static void CheckScrolledClicks(const char *when, EGUI_Font value_font, float scale)
+{
+    strcpy(text, "0123456789012345678901234567");
+    font            = value_font;
+    gui_state.scale = scale;
+    shape.width     = 120 * scale;
+    shape.height    = GUI_GetFontSetup(font)->default_height * scale;
+    int   size      = StringSize(text);
+    float scroll    = GUI_InputScrollX(shape, GUI_InputCaretX(text, size, font), font);
+    float inner_x   = shape.x + GUI_GetFontSetup(font)->border * scale;
+    TEST_Expect("text is scrolled", scroll > 0);
+
+    for (int start = 0; start < size; start++) {
+        float left  = EdgeX(start) - scroll;
+        float right = EdgeX(start + 1) - scroll;
+        if (left < inner_x) continue;
+        char  what[64];
+        snprintf(what, sizeof(what), "scrolled, left part of glyph at %d", start);
+        ExpectCaret(when, what, ClickScrolledAt(left + (right - left) * 0.25f), start);
+        snprintf(what, sizeof(what), "scrolled, right part of glyph at %d", start);
+        ExpectCaret(when, what, ClickScrolledAt(left + (right - left) * 0.75f), start + 1);
+    }
+    shape.width = 600;
+}
+
 int main(void)
 {
     InitArtWorkingDirectory();
@@ -109,6 +148,9 @@ int main(void)
     CheckClicks("raylib x2",    "WiWm", EGUI_Font_GUI,       2.0f);
     CheckClicks("ShareTech x1", "WiWm", EGUI_Font_ShareTech, 1.0f);
     CheckClicks("ShareTech x2", "WiWm", EGUI_Font_ShareTech, 2.0f);
+    CheckScrolledClicks("Unifont x1",   EGUI_Font_Default,   1.0f);
+    CheckScrolledClicks("Unifont x2",   EGUI_Font_Default,   2.0f);
+    CheckScrolledClicks("ShareTech x1", EGUI_Font_ShareTech, 1.0f);
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
