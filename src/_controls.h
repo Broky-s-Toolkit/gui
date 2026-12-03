@@ -763,15 +763,29 @@ void GUI_Input(
             text_size = StringSize(buffer);
         }
 
-        // Cursor movement
-        if (IsKeyPressed(KEY_LEFT) && blink_cursor > 0)
-            blink_cursor--;
-        if (IsKeyPressed(KEY_RIGHT) && blink_cursor < text_size)
-            blink_cursor++;
-        if (IsKeyPressed(KEY_HOME))
+        // Cursor movement, one codepoint at a time
+        bool moved = false;
+        if (IsKeyPressed(KEY_LEFT)) {
+            blink_cursor = GUI_Utf8Prev(buffer, text_size, blink_cursor);
+            moved = true;
+        }
+        if (IsKeyPressed(KEY_RIGHT)) {
+            blink_cursor = GUI_Utf8Next(buffer, text_size, blink_cursor);
+            moved = true;
+        }
+        if (IsKeyPressed(KEY_HOME)) {
             blink_cursor = 0;
-        if (IsKeyPressed(KEY_END))
+            moved = true;
+        }
+        if (IsKeyPressed(KEY_END)) {
             blink_cursor = text_size;
+            moved = true;
+        }
+        // Show the caret right after it moves
+        if (moved) {
+            blink_state = true;
+            blink_timer = 0;
+        }
 
         // Blink update
         if (blink_state)
