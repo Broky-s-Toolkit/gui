@@ -5,6 +5,15 @@
 #include "global.h"
 #include "gui.h"
 
+// Splash shown as a window when the example starts, until the first click
+#define SPLASH_WINDOW_ID 1
+static Texture2D splash_texture;
+
+static void SplashContents(GUI_Window *window)
+{
+    GUI_Image(splash_texture, window->workspace);
+}
+
 int main(void)
 {
     InitArtWorkingDirectory();
@@ -23,6 +32,10 @@ int main(void)
     gui_setup = GUI_LoadSetupDefault();
     gui_temp  = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
+
+    splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
+    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Gray, NULL, true, SplashContents);
+    splash->shape = (Rectangle){ 160, 20, 480, 410 };
 
     // Inputs to try by hand: focus, caret, typing, Backspace/Delete, capacity
     static char  text_empty[64]  = "";
@@ -61,6 +74,10 @@ int main(void)
             box_share.opt.font  = EGUI_Font_ShareTech;
             GUI_Text (GUI_MakeBox((Rectangle){ 40, 380, 160, 30 }), "Font ShareTech");
             GUI_Input(box_share, text_share, text_share, sizeof(text_share), EGUI_Input_Text);
+
+            GUI_UpdateAndDrawWindows(GetScreenRect());
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                GUI_RemoveWindow(SPLASH_WINDOW_ID);
         GUI_EndDraw();
         EndTextureMode();
 
@@ -73,6 +90,7 @@ int main(void)
         EndDrawing();
     }
 
+    UnloadTexture(splash_texture);
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
     CloseWindow();
