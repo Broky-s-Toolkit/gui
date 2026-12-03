@@ -79,7 +79,7 @@ Status: pending
 
 ## Subtask 015 — Correct caret hit testing
 
-Status: in progress
+Status: in progress (#33)
 
 - Depends on: 013.
 - Scope: map a mouse x-coordinate to the nearest codepoint boundary, including
