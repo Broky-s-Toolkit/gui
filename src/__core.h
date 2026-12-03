@@ -417,6 +417,7 @@ static struct {
 
 // > CONTEXT
 GUI_State       GUI_MakeStateDefault(Vector2 screen_max);
+void            GUI_UnloadState(GUI_State *state);
 GUI_Temp        GUI_MakeTempDefault(void);
 void            GUI_SetContext(GUI_State* state, GUI_Setup* setup, GUI_Temp* temp);
 GUI_State*      GUI_GetState(void);
