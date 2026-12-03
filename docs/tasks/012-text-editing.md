@@ -2,11 +2,22 @@
 
 ## 012 — Introduce explicit text editing state
 
-- Depends on: 010.
-- Scope: replace the function-static caret/blink variables in `GUI_Input()`
-  with a minimal state owned by `GUI_State` or an explicit context structure.
-- Accept: two contexts and multiple inputs do not share caret/blink state.
-- Verify: switch focus repeatedly between two inputs in two windows.
+- Depends on: 002. Can run in parallel with 003–011.
+- Scope: move the function-static variables of `GUI_Input()`
+  (`last_control_focus_ptr`, `blink_timer`, `blink_state`, `blink_cursor`,
+  `_controls.h`) into an explicit state, next to `control_focus_ptr` in
+  `GUI_Temp`. Do not delete or rename anything else.
+- Why: selection (017) and horizontal scrolling (022) need more per-editor
+  data (anchor, x offset), which cannot be kept in more statics. Today the
+  statics are harmless because only one input has focus, but they are shared
+  by every GUI context: with two contexts (`GUI_SetContext()` switching between
+  two `GUI_State`/`GUI_Temp` sets in one frame) each can have a focused input,
+  and the second one clamps the first one's caret (`Clamp(blink_cursor, ...)`)
+  and advances the blink timer twice per frame. Broky and `simpler` use a
+  single context.
+- Accept: behavior with one context is unchanged; two contexts keep separate
+  caret and blink state.
+- Verify: switch focus repeatedly between two inputs in the smoke example.
 
 ## 013 — Add UTF-8 boundary helpers
 

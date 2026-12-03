@@ -68,7 +68,7 @@ The dropdown in tasks 031–033 is the existing `GUI_ButtonMenu` /
 
 ## 034 — Centralize focus and input routing
 
-- Depends on: 025, 030, 033.
+- Depends on: 025, 030, 033, 045.
 - Scope: define precedence among overlay, active drag, focused control, selected
   tab content and focused window; clear invalid focus when owners disappear.
 - Accept: only one eligible target handles a keyboard or pointer event.
