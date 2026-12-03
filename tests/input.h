@@ -83,3 +83,9 @@ void TEST_ExpectString(const char *name, const char *actual, const char *expecte
     if (!ok) TEST_FAILURES++;
     printf("%s %s: \"%s\" (expected \"%s\")\n", ok ? "PASS" : "FAIL", name, actual, expected);
 }
+
+void TEST_Expect(const char *name, bool ok)
+{
+    if (!ok) TEST_FAILURES++;
+    printf("%s %s\n", ok ? "PASS" : "FAIL", name);
+}
