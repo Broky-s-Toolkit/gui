@@ -37,6 +37,13 @@ The caller owns three structs; the GUI keeps pointers to them in the static
   loads all of them from the fixed `BROKY_FNT_ROOT` / `BROKY_ICO_ROOT` paths
   ([_setup.h:495-513](../src/_setup.h#L495-L513),
   [global.h:3-7](../src/global.h#L3-L7)).
+- Asset ownership: the setup owns every texture and font it holds.
+  `GUI_LoadSetupDefault` loads them and `GUI_UnloadSetup` (subtask 007) will
+  unload them. A caller that puts its own asset in the setup (for example
+  `setup.icons.icons.Dog = texture;`) hands it over: the setup unloads it, so
+  the caller must not; the replaced asset is the caller's to unload.
+  `GUI_ReloadFontSetupAsset` follows the same rule: it unloads the font the
+  setup holds before loading the new one.
 - `GUI_Temp` (per-context, between frames): status, focused control pointer,
   text editing state of the focused input (`GUI_FocusStatus`: caret,
   blink, last focused buffer), current style, grid, overlay, cursor and

@@ -58,8 +58,9 @@ persistence. Asset paths are fixed to Broky's `art/broky` layout
 Every subtask is one reviewable change:
 
 - Preserve public APIs unless the task explicitly introduces an additive API.
-- Each pull request changes at most 200 lines (see `AGENTS.md`). Split the
-  task into several pull requests before coding if it is likely to exceed that.
+- Each pull request changes at most 200 lines of code; tests and docs do not
+  count (see `AGENTS.md`). Split the task into several pull requests before
+  coding if it is likely to exceed that.
 - Do not combine cleanup, renaming or formatting with feature work.
 - Keep C99, `GUI_` naming, explicit state and unity-build compatibility.
 - Build with the scripts in `run/`; add focused demo coverage when requested.
