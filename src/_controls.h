@@ -613,7 +613,9 @@ void GUI_Input(
     GUI_BASE_CONTROL_FOCUSED(owner, shape)
 
     // Blink (text cursor)
-    static void *last_control_focus_ptr = NULL;
+    // Loaded from the current context and stored back before drawing
+    GUI_TextEdit *text_edit = &GUI_CTX.temp->text_edit;
+    void *last_control_focus_ptr = text_edit->last_control_focus_ptr;
 
     if (is_cursor_over) {
         GUI_CTX.temp->cursor = EGUI_Cursor_Text;
@@ -621,9 +623,9 @@ void GUI_Input(
 
     // Blink data
     const float     blink_speed     = 0.5f;
-    static float    blink_timer     = 0.0f;
-    static bool     blink_state     = 0;
-    static int      blink_cursor    = 0;
+    float           blink_timer     = text_edit->blink_timer;
+    bool            blink_state     = text_edit->blink_state;
+    int             blink_cursor    = text_edit->blink_cursor;
 
     // Font type
     EGUI_Font font         = box.opt.font;
@@ -766,6 +768,11 @@ void GUI_Input(
         is_focused      ? EGUI_ControlStatus_Focused :
         is_cursor_over ? EGUI_ControlStatus_Collide :
                           EGUI_ControlStatus_Default;
+
+    text_edit->last_control_focus_ptr   = last_control_focus_ptr;
+    text_edit->blink_timer              = blink_timer;
+    text_edit->blink_state              = blink_state;
+    text_edit->blink_cursor             = blink_cursor;
 
     GUI_DrawInput(box, buffer, blink_cursor, status, blink_state);
 }

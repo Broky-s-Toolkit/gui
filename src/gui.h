@@ -47,6 +47,7 @@ GUI_Temp GUI_MakeTempDefault(void)
     GUI_Temp temp = {
         .status                     = EGUI_Status_Off,
         .control_focus_ptr          = NULL,
+        .text_edit                  = { 0 },
         .opt                        = {
             .font                   = EGUI_Font_Default,
             .colors                 = EGUI_ThemeColor_Gray,

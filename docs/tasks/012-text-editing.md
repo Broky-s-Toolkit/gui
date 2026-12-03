@@ -2,6 +2,7 @@
 
 ## 012 — Introduce explicit text editing state
 
+- Status: done (`GUI_Temp.text_edit`, `tests/input_contexts.c`).
 - Depends on: 002. Can run in parallel with 003–011.
 - Scope: move the function-static variables of `GUI_Input()`
   (`last_control_focus_ptr`, `blink_timer`, `blink_state`, `blink_cursor`,
