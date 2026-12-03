@@ -1,6 +1,6 @@
 # Task: Text editing (012–025)
 
-Status: in progress (1/14 done)
+Status: in progress (2/14 done)
 
 ---
 
@@ -27,7 +27,7 @@ Status: done (#14, `GUI_Temp.focus_status`, `tests/input_contexts.c`)
 
 ## Subtask 013 — Add UTF-8 boundary helpers
 
-Status: in progress (#27)
+Status: done (#27, `src/_text.h`, `tests/text_utf8.c`)
 
 - Depends on: 012.
 - Scope: add internal next/previous codepoint and byte-range helpers for valid
@@ -37,7 +37,7 @@ Status: in progress (#27)
 
 ## Subtask 014 — Centralize text buffer mutations
 
-Status: pending
+Status: in progress (`GUI_TextReplace`, `tests/text_mutations.c`)
 
 - Depends on: 013.
 - Scope: implement bounded insert, erase and replace-range operations using

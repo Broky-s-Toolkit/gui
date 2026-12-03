@@ -609,7 +609,6 @@ void GUI_Input(
     Rectangle shape = box.shape;
     Assert(buffer != NULL);
     Assert(buffer_size > 0);
-    int max_text_size = buffer_size - 1;
 
     GUI_BASE_CONTROL_FOCUSED(owner, shape)
 
@@ -674,21 +673,15 @@ void GUI_Input(
                 if (key == '-') {
                     // Remove minus
                     if (buffer[0] == '-') {
-                        int len = StringSize(buffer);
-                        for (int i = 0; i < len; i++)
-                            buffer[i] = buffer[i + 1];
+                        GUI_TextErase(buffer, buffer_size, 0, 1);
                         blink_cursor--;
                         if (blink_cursor < 0) blink_cursor = 0;
                     // Add minus
                     } else {
-                        int len = StringSize(buffer);
-                        if (len < max_text_size) {
-                            for (int i = len; i >= 0; i--)
-                                buffer[i + 1] = buffer[i];
-                            buffer[0] = '-';
+                        if (GUI_TextInsert(buffer, buffer_size, 0, "-", 1) > 0)
                             blink_cursor++;
-                        }
                     }
+                    text_size = StringSize(buffer);
 
                     // Already handled, skip.
                     key = GetCharPressed();
@@ -715,31 +708,24 @@ void GUI_Input(
                 break;
             }
 
-            if (valid && text_size < max_text_size) {
-                // Move chars to the right
-                for (int i = text_size; i >= blink_cursor; i--) {
-                    buffer[i + 1] = buffer[i];
-                }
-                buffer[blink_cursor] = (char)key;
-                (blink_cursor)++;
-                text_size++;
+            if (valid) {
+                char typed = (char)key;
+                blink_cursor = GUI_TextInsert(buffer, buffer_size, blink_cursor, &typed, 1);
+                text_size = StringSize(buffer);
             }
             key = GetCharPressed();
         }
 
         // Erase
         if (IsKeyPressed(KEY_BACKSPACE) && blink_cursor > 0) {
-            for (int i = blink_cursor - 1; i < text_size; i++) {
-                buffer[i] = buffer[i+1];
-            }
-            blink_cursor--;
-            text_size--;
+            int start = GUI_Utf8Prev(buffer, text_size, blink_cursor);
+            blink_cursor = GUI_TextErase(buffer, buffer_size, start, blink_cursor);
+            text_size = StringSize(buffer);
         }
         if (IsKeyPressed(KEY_DELETE) && blink_cursor < text_size) {
-            for (int i = blink_cursor; i < text_size; i++) {
-                buffer[i] = buffer[i+1];
-            }
-            text_size--;
+            int end = GUI_Utf8Next(buffer, text_size, blink_cursor);
+            blink_cursor = GUI_TextErase(buffer, buffer_size, blink_cursor, end);
+            text_size = StringSize(buffer);
         }
 
         // Cursor movement
