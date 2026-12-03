@@ -49,6 +49,7 @@ int main(void)
 
     while (!WindowShouldClose()) {
         BeginTextureMode(gui_state.buffer);
+        ClearBackground(BLANK);     // Closed windows must not stay drawn
         GUI_BeginDraw(EGUI_Cursor_Default);
             GUI_Button(GUI_MakeBox((Rectangle){ 40, 40, 240, 40 }), "GUI smoke", NULL);
 
