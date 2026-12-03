@@ -14,6 +14,9 @@
 - Pull requests are always merged with a merge commit, never squashed or
   rebased, so every branch commit stays in `main` (the pure `git mv` commits
   below depend on it).
+- Every pull request targets `main`: never stack a pull request on another
+  branch. Start each branch from an up-to-date `main`; if it needs unmerged
+  work, wait for that pull request to be merged.
 - Never lose file history: move files with pure `git mv` commits (100%
   similarity, check with `git show -M --summary`) and edit them in later
   commits. Never rewrite existing code into a new file.
