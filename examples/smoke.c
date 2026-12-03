@@ -31,6 +31,8 @@ int main(void)
     static char  text_small[5]   = "abcd";                               // full: 4 bytes + NUL
     static char  text_int[16]    = "42";
     static float value_float     = 3.5f;
+    static char  text_raylib[64] = "WiWm raylib font";
+    static char  text_share[64]  = "WiWm ShareTech";
 
     while (!WindowShouldClose()) {
         BeginTextureMode(gui_state.buffer);
@@ -49,6 +51,16 @@ int main(void)
             GUI_Input(GUI_MakeBox((Rectangle){ 210, 260, 300, 30 }), text_int, text_int, sizeof(text_int), EGUI_Input_Int);
             GUI_Text (GUI_MakeBox((Rectangle){ 40, 300, 160, 30 }), "Float");
             GUI_Float(GUI_MakeBox((Rectangle){ 210, 300, 300, 30 }), &value_float, -100.0f, 100.0f);
+
+            // The same input with the other fonts, to compare caret placement
+            GUI_Box box_raylib  = GUI_MakeBox((Rectangle){ 210, 340, 300, 30 });
+            box_raylib.opt.font = EGUI_Font_GUI;
+            GUI_Text (GUI_MakeBox((Rectangle){ 40, 340, 160, 30 }), "Font raylib");
+            GUI_Input(box_raylib, text_raylib, text_raylib, sizeof(text_raylib), EGUI_Input_Text);
+            GUI_Box box_share   = GUI_MakeBox((Rectangle){ 210, 380, 300, 30 });
+            box_share.opt.font  = EGUI_Font_ShareTech;
+            GUI_Text (GUI_MakeBox((Rectangle){ 40, 380, 160, 30 }), "Font ShareTech");
+            GUI_Input(box_share, text_share, text_share, sizeof(text_share), EGUI_Input_Text);
         GUI_EndDraw();
         EndTextureMode();
 
