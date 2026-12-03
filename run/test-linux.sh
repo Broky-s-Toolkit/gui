@@ -28,6 +28,15 @@ WRAP="-Wl,--wrap=GetMousePosition,--wrap=GetMouseWheelMove"
 WRAP="${WRAP},--wrap=IsMouseButtonDown,--wrap=IsMouseButtonPressed"
 WRAP="${WRAP},--wrap=GetCharPressed,--wrap=IsKeyPressed"
 
+# Tests run inside a headless gamescope when it is available (also from a
+# flatpak, through the host), so no window shows up. TEST_VISIBLE=1 shows them.
+HOST=""
+[ -n "${FLATPAK_ID:-}" ] && HOST="flatpak-spawn --host --directory=${ROOT_DIR}"
+RUNNER=""
+if [ -z "${TEST_VISIBLE:-}" ] && ${HOST} sh -c "command -v gamescope" >/dev/null 2>&1; then
+    RUNNER="${HOST} gamescope --backend headless -W 800 -H 450 --"
+fi
+
 FAILED=0
 for TEST in tests/*.c; do
     [ -e "${TEST}" ] || continue
@@ -36,7 +45,12 @@ for TEST in tests/*.c; do
         "${TEST}" -g -o "bin/tests-linux/${NAME}" -std=c17 -pedantic \
         ${RAYLIB_CFLAGS} -Isrc -I. ${RAYLIB_LIBS} ${WRAP} -lm -pthread
     echo "== ${NAME}"
-    "./bin/tests-linux/${NAME}" || FAILED=1
+    # gamescope does not return the test's exit code, so it goes through a file
+    STATUS="bin/tests-linux/${NAME}.status"
+    rm -f "${STATUS}"
+    ${RUNNER} sh -c "./bin/tests-linux/${NAME}; echo \$? > ${STATUS}" \
+        2> "bin/tests-linux/${NAME}.log" || true
+    [ "$(cat "${STATUS}" 2>/dev/null)" = "0" ] || FAILED=1
 done
 
 if [ "${FAILED}" -ne 0 ]; then
