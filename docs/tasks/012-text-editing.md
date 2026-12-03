@@ -65,7 +65,7 @@ Status: done (#31, `GUI_LoadFontLatin1`, `tests/font_latin1.c`)
 
 ## Subtask 014b — Type Latin-1 characters
 
-Status: in progress
+Status: in progress (#32)
 
 - Depends on: 014, 014a.
 - Scope: let `EGUI_Input_Text` accept the codepoints of 014a and insert them
