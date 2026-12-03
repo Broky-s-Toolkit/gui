@@ -4,6 +4,34 @@ This directory turns the extraction brief into small, ordered changes. The
 tasks are intentionally implementation-ready, but none of them is an
 authorization to redesign the library.
 
+## Format
+
+Each file is a **Task** (a milestone) made of numbered **Subtasks**. Both
+start with a `Status:` line:
+
+```md
+# Task: Foundation and extraction (001–011)
+
+Status: in progress (3/11 done)
+
+---
+
+## Subtask 003 — Inventory non-raylib GUI dependencies
+
+Status: pending
+
+- Depends on: 002.
+- Scope: ...
+- Accept: ...
+- Verify: ...
+```
+
+- Subtask status: `pending`, `in progress (#PR)` or `done (#PR, evidence)`.
+- Task status: `pending`, `in progress (n/total done)` or `done`. Update it
+  with every subtask status change.
+- When every subtask of a Task is done, move its file to `done/` with a pure
+  `git mv` commit (see `AGENTS.md`) and update the links below.
+
 ## Baseline
 
 The repository starts from Broky commit `75258da` and preserves its history.
@@ -26,7 +54,7 @@ persistence. Asset paths are fixed to Broky's `art/broky` layout
 
 ## Review rules
 
-Every numbered task is one reviewable change:
+Every subtask is one reviewable change:
 
 - Preserve public APIs unless the task explicitly introduces an additive API.
 - Each pull request changes at most 200 lines (see `AGENTS.md`). Split the
@@ -36,14 +64,14 @@ Every numbered task is one reviewable change:
 - Build with the scripts in `run/`; add focused demo coverage when requested.
 - A task is complete only when its acceptance and verification bullets pass.
 
-## Ordered milestones
+## Ordered tasks
 
-1. [Foundation and extraction](001-foundation-and-extraction.md) — tasks 001–011
-2. [Text editing](012-text-editing.md) — tasks 012–025
-3. [Scrolling, dropdowns and focus](026-scrolling-dropdowns-focus.md) — tasks 026–034
-4. [Immediate-mode tabs](035-tabs.md) — tasks 035–039
-5. [Window lifecycle and docking](040-windows-and-docking.md) — tasks 040–054
-6. [Demo, verification and documentation](055-demo-verification-docs.md) — tasks 055–058
+1. [Foundation and extraction](001-foundation-and-extraction.md) — subtasks 001–011
+2. [Text editing](012-text-editing.md) — subtasks 012–025
+3. [Scrolling, dropdowns and focus](026-scrolling-dropdowns-focus.md) — subtasks 026–034
+4. [Immediate-mode tabs](035-tabs.md) — subtasks 035–039
+5. [Window lifecycle and docking](040-windows-and-docking.md) — subtasks 040–054
+6. [Demo, verification and documentation](055-demo-verification-docs.md) — subtasks 055–058
 
 Work in numerical order unless a task explicitly says it can be done in
 parallel. Later task files assume the APIs accepted in earlier reviews.

@@ -1,22 +1,30 @@
-# Foundation and extraction
+# Task: Foundation and extraction (001–011)
 
-## 001 — Record the current GUI behavior
+Status: in progress (3/11 done)
 
-- Status: done ([`docs/current-behavior.md`](../current-behavior.md)).
+---
+
+## Subtask 001 — Record the current GUI behavior
+
+Status: done (#11, [`docs/current-behavior.md`](../current-behavior.md))
+
 - Scope: document the current public calls, state ownership and frame order.
 - Accept: the note distinguishes working behavior from missing behavior and
   links each claim to the relevant GUI header.
 - Verify: review the note against the demo without changing runtime code.
 
-## 002 — Add a minimal standalone GUI smoke demo
+## Subtask 002 — Add a minimal standalone GUI smoke demo
 
-- Status: done (#1, `examples/smoke.c`).
+Status: done (#1, `examples/smoke.c`)
+
 - Depends on: 001.
 - Scope: open raylib, create GUI state/setup/temp, draw one control and exit.
 - Accept: the demo imports `gui.h` and no `src/game/` header.
 - Verify: build and run it through a dedicated `run/` script.
 
-## 003 — Inventory non-raylib GUI dependencies
+## Subtask 003 — Inventory non-raylib GUI dependencies
+
+Status: pending
 
 - Depends on: 002.
 - Scope: list every symbol and macro used by the GUI headers that comes from
@@ -25,9 +33,10 @@
   public option or demo-only dependency.
 - Verify: compare the inventory with compiler errors from an isolated include.
 
-## 004 — Keep the GUI helpers in `rayext`
+## Subtask 004 — Keep the GUI helpers in `rayext`
 
-- Status: done; the GUI already builds this way.
+Status: done (no PR; the GUI already built this way)
+
 - Depends on: 003.
 - Scope: keep `src/rayext/rayext.h` as the helper header the GUI uses. Do not
   copy, move, rename or remove helpers (unused ones included), so each helper
@@ -36,7 +45,9 @@
   `3rd/stb_truetype.h` from this repository only.
 - Verify: build and run the smoke example with the scripts in `run/`.
 
-## 005 — Make asset paths configurable
+## Subtask 005 — Make asset paths configurable
+
+Status: pending
 
 - Depends on: 003.
 - Scope: replace direct `BROKY_FNT_ROOT` and `BROKY_ICO_ROOT` use with setup
@@ -44,7 +55,9 @@
 - Accept: existing Broky paths remain a compatible default for the old app.
 - Verify: run the smoke demo with an alternate asset root.
 
-## 006 — Define texture and font ownership
+## Subtask 006 — Define texture and font ownership
+
+Status: pending
 
 - Depends on: 005.
 - Scope: make it explicit whether setup loads assets or accepts caller-owned
@@ -52,7 +65,9 @@
 - Accept: ownership and lifetime are unambiguous and double-unload is avoided.
 - Verify: exercise default-loaded and caller-supplied assets in the demo.
 
-## 007 — Add GUI resource cleanup
+## Subtask 007 — Add GUI resource cleanup
+
+Status: pending
 
 - Depends on: 006.
 - Scope: unload render textures, GUI-owned textures and GUI-owned fonts.
@@ -60,7 +75,9 @@
   assets.
 - Verify: close the demo under a graphics/resource diagnostic build.
 
-## 008 — Keep Broky art as the overridable default
+## Subtask 008 — Keep Broky art as the overridable default
+
+Status: pending
 
 - Depends on: 006.
 - Scope: Broky's art (icons, fonts and cursors, including Face, Dog and AGS)
@@ -69,7 +86,9 @@
   replace one icon and one cursor without editing the library.
 - Verify: run the smoke example with the defaults and with replacements.
 
-## 009 — Make the standalone target C99
+## Subtask 009 — Make the standalone target C99
+
+Status: pending
 
 - Depends on: 004, 008.
 - Scope: compile the reusable library and the smoke example using
@@ -77,7 +96,9 @@
 - Accept: no C11/C17 language feature remains in the reusable GUI path.
 - Verify: the dedicated Linux script completes with pedantic warnings enabled.
 
-## 010 — Stabilize the single public entrypoint
+## Subtask 010 — Stabilize the single public entrypoint
+
+Status: pending
 
 - Depends on: 009.
 - Scope: keep `src/gui.h` as the only public include and mark the remaining headers
@@ -86,7 +107,9 @@
   with the established build convention.
 - Verify: compile two small translation-unit arrangements to catch duplicates.
 
-## 011 — Document minimal integration
+## Subtask 011 — Document minimal integration
+
+Status: pending
 
 - Depends on: 010.
 - Scope: document required raylib version, include paths, implementation macro,

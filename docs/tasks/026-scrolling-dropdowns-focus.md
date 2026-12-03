@@ -1,6 +1,12 @@
-# Scrolling, dropdowns and focus
+# Task: Scrolling, dropdowns and focus (026–034)
 
-## 026 — Define explicit scroll-region state
+Status: pending
+
+---
+
+## Subtask 026 — Define explicit scroll-region state
+
+Status: pending
 
 - Depends on: 010.
 - Scope: introduce a small reusable state with content extent, viewport,
@@ -8,7 +14,9 @@
 - Accept: a region can exist inside or outside a window without global statics.
 - Verify: instantiate two independent regions with different offsets.
 
-## 027 — Implement vertical wheel scrolling and clamping
+## Subtask 027 — Implement vertical wheel scrolling and clamping
+
+Status: pending
 
 - Depends on: 026.
 - Scope: calculate content/viewport limits, clamp y offset and consume wheel
@@ -16,14 +24,18 @@
 - Accept: a short region does not scroll and long content reaches exact ends.
 - Verify: test regions with content smaller, equal to and larger than viewport.
 
-## 028 — Implement vertical scrollbar interaction
+## Subtask 028 — Implement vertical scrollbar interaction
+
+Status: pending
 
 - Depends on: 027.
 - Scope: derive thumb size/position, drag the thumb and support track clicks.
 - Accept: minimum thumb size and offset conversion remain stable at extremes.
 - Verify: drag slowly/quickly, resize viewport and click above/below the thumb.
 
-## 029 — Add horizontal scrolling
+## Subtask 029 — Add horizontal scrolling
+
+Status: pending
 
 - Depends on: 026, 028.
 - Scope: mirror the vertical calculations and interaction on the x axis,
@@ -31,7 +43,9 @@
 - Accept: either or both bars can appear without obscuring content corners.
 - Verify: exercise wide, tall and wide+tall content.
 
-## 030 — Support nested scroll clipping and input
+## Subtask 030 — Support nested scroll clipping and input
+
+Status: pending
 
 - Depends on: 027, 029.
 - Scope: intersect scissor rectangles and route wheel/drag input to the deepest
@@ -39,7 +53,9 @@
 - Accept: an exhausted child may hand wheel input to its parent predictably.
 - Verify: use an inner region at each edge of an outer scrolling window.
 
-## 031 — Position dropdown overlays from their owner
+## Subtask 031 — Position dropdown overlays from their owner
+
+Status: pending
 
 The dropdown in tasks 031–033 is the existing `GUI_ButtonMenu` /
 `GUI_ButtonMenuContents`; extend it rather than adding a new control.
@@ -50,7 +66,9 @@ The dropdown in tasks 031–033 is the existing `GUI_ButtonMenu` /
 - Accept: it can flip above or shift horizontally when it would overflow.
 - Verify: open controls near every viewport edge and inside scrolled content.
 
-## 032 — Complete dropdown mouse behavior
+## Subtask 032 — Complete dropdown mouse behavior
+
+Status: pending
 
 - Depends on: 031.
 - Scope: hover, select, close, outside-click and scrollbar behavior for long
@@ -58,7 +76,9 @@ The dropdown in tasks 031–033 is the existing `GUI_ButtonMenu` /
 - Accept: the selected value changes once and the overlay closes consistently.
 - Verify: select first/last items and click through overlapping windows.
 
-## 033 — Add dropdown keyboard behavior
+## Subtask 033 — Add dropdown keyboard behavior
+
+Status: pending
 
 - Depends on: 032.
 - Scope: open/focus with keyboard, move with arrows, accept with Enter and close
@@ -66,7 +86,9 @@ The dropdown in tasks 031–033 is the existing `GUI_ButtonMenu` /
 - Accept: mouse and keyboard paths share one selected/highlighted state model.
 - Verify: complete selection without using the mouse.
 
-## 034 — Centralize focus and input routing
+## Subtask 034 — Centralize focus and input routing
+
+Status: pending
 
 - Depends on: 025, 030, 033, 045.
 - Scope: define precedence among overlay, active drag, focused control, selected

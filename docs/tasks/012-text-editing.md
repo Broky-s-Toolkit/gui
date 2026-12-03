@@ -1,8 +1,13 @@
-# Text editing
+# Task: Text editing (012–025)
 
-## 012 — Introduce explicit text editing state
+Status: in progress (1/14 done)
 
-- Status: done (`GUI_Temp.focus_status`, `tests/input_contexts.c`).
+---
+
+## Subtask 012 — Introduce explicit text editing state
+
+Status: done (#14, `GUI_Temp.focus_status`, `tests/input_contexts.c`)
+
 - Depends on: 002. Can run in parallel with 003–011.
 - Scope: move the function-static variables of `GUI_Input()`
   (`last_control_focus_ptr`, `blink_timer`, `blink_state`, `blink_cursor`,
@@ -20,7 +25,9 @@
   caret and blink state.
 - Verify: switch focus repeatedly between two inputs in the smoke example.
 
-## 013 — Add UTF-8 boundary helpers
+## Subtask 013 — Add UTF-8 boundary helpers
+
+Status: pending
 
 - Depends on: 012.
 - Scope: add internal next/previous codepoint and byte-range helpers for valid
@@ -28,7 +35,9 @@
 - Accept: navigation and deletion never stop inside a multibyte sequence.
 - Verify: focused cases for ASCII and 2-, 3- and 4-byte codepoints.
 
-## 014 — Centralize text buffer mutations
+## Subtask 014 — Centralize text buffer mutations
+
+Status: pending
 
 - Depends on: 013.
 - Scope: implement bounded insert, erase and replace-range operations using
@@ -36,7 +45,9 @@
 - Accept: every operation preserves NUL termination and buffer capacity.
 - Verify: cases at start/end, full capacity and multibyte boundaries.
 
-## 015 — Correct caret hit testing
+## Subtask 015 — Correct caret hit testing
+
+Status: pending
 
 - Depends on: 013.
 - Scope: map a mouse x-coordinate to the nearest codepoint boundary, including
@@ -44,7 +55,9 @@
 - Accept: clicks place the caret on the visually nearest side of a glyph.
 - Verify: test several fonts/scales and clicks before, inside and after text.
 
-## 016 — Make keyboard caret navigation UTF-8 aware
+## Subtask 016 — Make keyboard caret navigation UTF-8 aware
+
+Status: pending
 
 - Depends on: 013, 015.
 - Scope: update Left, Right, Home and End to use codepoint boundaries and reset
@@ -52,14 +65,18 @@
 - Accept: navigation matches visible glyph positions for supported fonts.
 - Verify: navigate mixed ASCII and non-ASCII input in both directions.
 
-## 017 — Add the selection model and drawing
+## Subtask 017 — Add the selection model and drawing
+
+Status: pending
 
 - Depends on: 014, 016.
 - Scope: store anchor/caret byte offsets and draw a clipped selection range.
 - Accept: forward, backward, empty and full selections render correctly.
 - Verify: set representative ranges programmatically in the demo.
 
-## 018 — Add mouse selection
+## Subtask 018 — Add mouse selection
+
+Status: pending
 
 - Depends on: 015, 017.
 - Scope: support click-to-place and drag-to-select within one input, retaining
@@ -67,7 +84,9 @@
 - Accept: dragging in either direction updates anchor/caret predictably.
 - Verify: select partial and full text at multiple GUI scales.
 
-## 019 — Add keyboard selection
+## Subtask 019 — Add keyboard selection
+
+Status: pending
 
 - Depends on: 016, 017.
 - Scope: implement Shift+Left/Right/Home/End and collapse selection on an
@@ -75,7 +94,9 @@
 - Accept: anchor behavior remains stable as the caret crosses it.
 - Verify: cover forward/backward extension and selection collapse.
 
-## 020 — Make edits replace the active selection
+## Subtask 020 — Make edits replace the active selection
+
+Status: pending
 
 - Depends on: 014, 017.
 - Scope: insertion, Backspace and Delete first consume the selected range,
@@ -83,7 +104,9 @@
 - Accept: all mutations use the bounded helper path from task 014.
 - Verify: replace and delete forward/backward selections near capacity.
 
-## 021 — Add Select All and clipboard shortcuts
+## Subtask 021 — Add Select All and clipboard shortcuts
+
+Status: pending
 
 - Depends on: 020.
 - Scope: implement Ctrl+A/C/X/V with raylib clipboard calls and bounded UTF-8
@@ -91,7 +114,9 @@
 - Accept: copy is non-mutating, cut/paste update selection and caret correctly.
 - Verify: round-trip ASCII and non-ASCII text between two inputs.
 
-## 022 — Persist single-line horizontal scrolling
+## Subtask 022 — Persist single-line horizontal scrolling
+
+Status: pending
 
 - Depends on: 012, 015.
 - Scope: store an x offset per active editor instead of recomputing it from
@@ -99,7 +124,9 @@
 - Accept: long input can be navigated to both ends without visual jumps.
 - Verify: resize the window while editing text wider than the input.
 
-## 023 — Add a minimal multiline input API
+## Subtask 023 — Add a minimal multiline input API
+
+Status: pending
 
 - Depends on: 014, 022.
 - Scope: add an input option or additive control that accepts newline insertion
@@ -107,7 +134,9 @@
 - Accept: the existing single-line API and Enter behavior stay compatible.
 - Verify: edit multiple explicit lines and delete across a newline.
 
-## 024 — Add multiline layout and wrapping
+## Subtask 024 — Add multiline layout and wrapping
+
+Status: pending
 
 - Depends on: 023.
 - Scope: calculate visual lines from newlines and available width, with a
@@ -115,7 +144,9 @@
 - Accept: drawing and hit testing use the same line boundaries.
 - Verify: resize the editor and compare caret/selection with wrapped glyphs.
 
-## 025 — Add vertical navigation and selection
+## Subtask 025 — Add vertical navigation and selection
+
+Status: pending
 
 - Depends on: 024.
 - Scope: implement Up/Down with a preferred x position, multiline Home/End,
