@@ -45,3 +45,33 @@ Esa ruta debe contener `src/raylib.h` y `src/libraylib.so`.
   habilitó Wayland porque es el servidor gráfico expuesto por este entorno.
 - Se eliminaron las rutas fijas `/usr/local/include` y `/usr/local/lib64` de los
   scripts y se añadió detección de la dependencia local o mediante `pkg-config`.
+
+## GitHub CLI (`gh`)
+
+Los pull requests se abren con `gh`. En este equipo está instalado como binario
+estático en `~/.local/bin/gh` (versión 2.103.3), sin tocar el sistema base.
+Para instalarlo en otro equipo, se descarga `gh_<versión>_linux_amd64.tar.gz`
+desde <https://github.com/cli/cli/releases> y se copia el binario:
+
+```sh
+tar -xzf gh_*_linux_amd64.tar.gz
+mkdir -p ~/.local/bin
+cp gh_*_linux_amd64/bin/gh ~/.local/bin/
+~/.local/bin/gh auth login
+```
+
+`~/.local/bin` no está en el `PATH` del editor Flatpak (VSCodium) ni en el del
+host, así que `gh` a secas da `command not found`. Hay que llamarlo con la ruta
+completa o añadirla al `PATH` de la sesión:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+gh auth status
+```
+
+La sesión se guarda en el llavero del sistema (`keyring`) y funciona también
+desde dentro del Flatpak. Para abrir un pull request contra `main`:
+
+```sh
+~/.local/bin/gh pr create --base main --head <rama>
+```
