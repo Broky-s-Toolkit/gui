@@ -36,6 +36,7 @@ int main(void)
     splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
     GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Gray, NULL, true, SplashContents);
     splash->shape = (Rectangle){ 160, 20, 480, 410 };
+    bool splash_closing = false;
 
     // Inputs to try by hand: focus, caret, typing, Backspace/Delete, capacity
     static char  text_empty[64]  = "";
@@ -51,6 +52,7 @@ int main(void)
         BeginTextureMode(gui_state.buffer);
         ClearBackground(BLANK);     // Closed windows must not stay drawn
         GUI_BeginDraw(EGUI_Cursor_Default);
+        GUI_ResetStyleDefaults();   // Windows leave their font and grid set
             GUI_Button(GUI_MakeBox((Rectangle){ 40, 40, 240, 40 }), "GUI smoke", NULL);
 
             GUI_Text (GUI_MakeBox((Rectangle){ 40, 100, 160, 30 }), "Text (empty)");
@@ -77,7 +79,11 @@ int main(void)
             GUI_Input(box_share, text_share, text_share, sizeof(text_share), EGUI_Input_Text);
 
             GUI_UpdateAndDrawWindows(GetScreenRect());
+            // Close the splash when the first click ends, so a move started
+            // on its title bar finishes before the window is removed
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                splash_closing = true;
+            if (splash_closing && !IsMouseButtonDown(MOUSE_BUTTON_LEFT))
                 GUI_RemoveWindow(SPLASH_WINDOW_ID);
         GUI_EndDraw();
         EndTextureMode();
