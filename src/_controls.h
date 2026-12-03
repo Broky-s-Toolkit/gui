@@ -5,6 +5,7 @@
  #include "_setup.h"
  #include "_overlay.h"
  #include "_font.h"
+ #include "_text.h"
 #endif
 
 // > SUBMODULE: CONTROLS

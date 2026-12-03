@@ -10,6 +10,7 @@
 
 // > SUBMODULES
 #include "_font.h"
+#include "_text.h"
 #include "_setup.h"
 #include "_grid.h"
 #include "_overlay.h"

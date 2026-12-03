@@ -27,7 +27,7 @@ Status: done (#14, `GUI_Temp.focus_status`, `tests/input_contexts.c`)
 
 ## Subtask 013 — Add UTF-8 boundary helpers
 
-Status: pending
+Status: in progress (#27)
 
 - Depends on: 012.
 - Scope: add internal next/previous codepoint and byte-range helpers for valid
