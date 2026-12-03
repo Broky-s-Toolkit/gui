@@ -63,6 +63,22 @@ int main(void)
     }
     TEST_Expect("every offset floors to a boundary", all_floor_on_boundary);
 
+    // Next and Prev from any offset land on a boundary
+    bool all_step_on_boundary = true;
+    for (int offset = 0; offset <= size; offset++) {
+        int next = GUI_Utf8Next(TEXT, size, offset);
+        int prev = GUI_Utf8Prev(TEXT, size, offset);
+        bool next_found = false, prev_found = false;
+        for (int i = 0; i < BOUNDARY_COUNT; i++) {
+            next_found |= (next == BOUNDARIES[i]);
+            prev_found |= (prev == BOUNDARIES[i]);
+        }
+        all_step_on_boundary &= next_found && prev_found;
+    }
+    TEST_Expect("every offset steps to a boundary", all_step_on_boundary);
+    ExpectInt("prev inside 2-byte", GUI_Utf8Prev(TEXT, size, 2), 1);
+    ExpectInt("prev inside 3-byte", GUI_Utf8Prev(TEXT, size, 5), 3);
+
     // Ranges widen to whole codepoints and get ordered
     int start = 4, end = 8;
     GUI_Utf8SnapRange(TEXT, size, &start, &end);
@@ -72,10 +88,28 @@ int main(void)
     GUI_Utf8SnapRange(TEXT, size, &start, &end);
     ExpectInt("backward range start", start, 1);
     ExpectInt("backward range end",   end, 10);
+    start = 7; end = 7;
+    GUI_Utf8SnapRange(TEXT, size, &start, &end);
+    ExpectInt("empty range inside 4-byte start", start, 6);
+    ExpectInt("empty range inside 4-byte end",   end, 6);
+    start = 3; end = 3;
+    GUI_Utf8SnapRange(TEXT, size, &start, &end);
+    ExpectInt("empty range on boundary start", start, 3);
+    ExpectInt("empty range on boundary end",   end, 3);
     start = -4; end = 50;
     GUI_Utf8SnapRange(TEXT, size, &start, &end);
     ExpectInt("range clamps start", start, 0);
     ExpectInt("range clamps end",   end, size);
+
+    // Empty text
+    ExpectInt("empty next",  GUI_Utf8Next("", 0, 0), 0);
+    ExpectInt("empty prev",  GUI_Utf8Prev("", 0, 0), 0);
+    ExpectInt("empty floor", GUI_Utf8Floor("", 0, 0), 0);
+
+    // Truncated sequence at the end stays bounded by size
+    const char *truncated = "a\xE2\x82";
+    ExpectInt("truncated next", GUI_Utf8Next(truncated, 3, 1), 3);
+    ExpectInt("truncated prev", GUI_Utf8Prev(truncated, 3, 3), 1);
 
     // ASCII: every byte is a boundary
     const char *ascii = "hello";
