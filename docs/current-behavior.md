@@ -38,7 +38,7 @@ The caller owns three structs; the GUI keeps pointers to them in the static
   ([_setup.h:495-513](../src/_setup.h#L495-L513),
   [global.h:3-7](../src/global.h#L3-L7)).
 - `GUI_Temp` (per-context, between frames): status, focused control pointer,
-  text editing state of the focused input (`GUI_TextEditStatus`: caret,
+  text editing state of the focused input (`GUI_FocusStatus`: caret,
   blink, last focused buffer), current style, grid, overlay, cursor and
   window interaction ([__core.h:365-393](../src/__core.h#L365-L393)).
 - `GUI_SetContext` switches all three at once and marks the outgoing temp

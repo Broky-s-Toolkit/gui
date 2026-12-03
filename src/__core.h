@@ -368,13 +368,13 @@ typedef struct {
     float           blink_timer;
     bool            blink_state;
     int             blink_cursor;                   // Caret position
-} GUI_TextEditStatus;
+} GUI_FocusStatus;
 
 typedef struct {
     // Globals
     EGUI_Status      status;
     void             *control_focus_ptr;            // Keeps track between frames if there is a focused control
-    GUI_TextEditStatus text_edit_status;            // Caret and blink of the focused input
+    GUI_FocusStatus  focus_status;                  // Caret and blink of the focused input
     GUI_Opt          opt;
 
     // Submodules
