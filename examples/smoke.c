@@ -40,6 +40,8 @@ int main(void)
         EndDrawing();
     }
 
+    GUI_UnloadSetup(&gui_setup);
+    GUI_UnloadState(&gui_state);
     CloseWindow();
     return 0;
 }

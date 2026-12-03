@@ -12,9 +12,10 @@ backlog still has to add; it is not a bug list.
 
 | Group | Calls | Header |
 |---|---|---|
-| Context | `GUI_MakeStateDefault`, `GUI_MakeTempDefault`, `GUI_SetContext`, `GUI_GetState`, `GUI_GetSetup` | [gui.h:27-94](../src/gui.h#L27-L94) |
-| Frame | `GUI_BeginDraw`, `GUI_EndDraw`, `GUI_ResetStyleDefaults` | [gui.h:158-186](../src/gui.h#L158-L186) |
-| Cursor queries | `GUI_IsCursorOverGui`, `GUI_IsCurrentWindowTarget`, `GUI_IsCursorOverOverlay` | [gui.h:133-154](../src/gui.h#L133-L154) |
+| Context | `GUI_MakeStateDefault`, `GUI_UnloadState`, `GUI_MakeTempDefault`, `GUI_SetContext`, `GUI_GetState`, `GUI_GetSetup` | [gui.h:27-101](../src/gui.h#L27-L101) |
+| Setup | `GUI_LoadSetupDefault`, `GUI_UnloadSetup` | [_setup.h:496-540](../src/_setup.h#L496-L540) |
+| Frame | `GUI_BeginDraw`, `GUI_EndDraw`, `GUI_ResetStyleDefaults` | [gui.h:165-193](../src/gui.h#L165-L193) |
+| Cursor queries | `GUI_IsCursorOverGui`, `GUI_IsCurrentWindowTarget`, `GUI_IsCursorOverOverlay` | [gui.h:140-161](../src/gui.h#L140-L161) |
 | Setup | `GUI_LoadSetupDefault`, fonts, theme colors, icons, cursors | [_setup.h](../src/_setup.h) |
 | Grid layout | `GUI_GridReset*`, `GUI_GridFor*`, `GUI_GridAt`, `GUI_GridBetween`, `GUI_GridNext*` | [_grid.h:12-36](../src/_grid.h#L12-L36) |
 | Overlay | `GUI_OverlayOpenFor`, `GUI_OverlaySetDrawCall`, `GUI_BeginOverlay`, `GUI_EndOverlay`, ... | [_overlay.h:9-20](../src/_overlay.h#L9-L20) |
@@ -30,16 +31,17 @@ The caller owns three structs; the GUI keeps pointers to them in the static
 
 - `GUI_State` (persistent): render buffer, scale, the 16 window slots and
   the z-order ([__core.h:395-404](../src/__core.h#L395-L404)).
-  `GUI_MakeStateDefault` creates the buffer with point filtering
-  ([gui.h:27-43](../src/gui.h#L27-L43)).
+  `GUI_MakeStateDefault` creates the buffer with point filtering and
+  `GUI_UnloadState` unloads it ([gui.h:27-50](../src/gui.h#L27-L50)).
 - `GUI_Setup` (assets and style): theme, icons, fonts and cursors
   ([__core.h:185-190](../src/__core.h#L185-L190)). `GUI_LoadSetupDefault`
   loads all of them from the fixed `BROKY_FNT_ROOT` / `BROKY_ICO_ROOT` paths
-  ([_setup.h:495-513](../src/_setup.h#L495-L513),
+  ([_setup.h:496-514](../src/_setup.h#L496-L514),
   [global.h:3-7](../src/global.h#L3-L7)).
 - Asset ownership: the setup owns every texture and font it holds.
-  `GUI_LoadSetupDefault` loads them and `GUI_UnloadSetup` (subtask 007) will
-  unload them. A caller that puts its own asset in the setup (for example
+  `GUI_LoadSetupDefault` loads them and `GUI_UnloadSetup` unloads them,
+  skipping empty slots ([_setup.h:516-540](../src/_setup.h#L516-L540)). A
+  caller that puts its own asset in the setup (for example
   `setup.icons.icons.Dog = texture;`) hands it over: the setup unloads it, so
   the caller must not; the replaced asset is the caller's to unload.
   `GUI_ReloadFontSetupAsset` follows the same rule: it unloads the font the
@@ -49,7 +51,7 @@ The caller owns three structs; the GUI keeps pointers to them in the static
   blink, last focused buffer), current style, grid, overlay, cursor and
   window interaction ([__core.h:365-393](../src/__core.h#L365-L393)).
 - `GUI_SetContext` switches all three at once and marks the outgoing temp
-  `Off` and the incoming one `Ready` ([gui.h:69-82](../src/gui.h#L69-L82)).
+  `Off` and the incoming one `Ready` ([gui.h:76-89](../src/gui.h#L76-L89)).
 - Windows are stored by value in `GUI_State.window_s`; slot `id == 0` is
   free. `title`, `icon` and `contents` are caller-owned pointers
   ([__core.h:275-288](../src/__core.h#L275-L288),
@@ -57,14 +59,14 @@ The caller owns three structs; the GUI keeps pointers to them in the static
 - Focus is one pointer, `GUI_Temp.control_focus_ptr`, set by
   `GUI_BASE_CONTROL_FOCUSED` and cleared on every left press in
   `GUI_BeginDraw` ([_controls.h:72-89](../src/_controls.h#L72-L89),
-  [gui.h:167-169](../src/gui.h#L167-L169)).
+  [gui.h:174-176](../src/gui.h#L174-L176)).
 
 State that lives outside these structs:
 
 - `GUI_Float` formats into two static 256-byte buffers shared by every
   float field ([_controls.h:781-782](../src/_controls.h#L781-L782)).
 - The font and texture-filter menus return static item arrays
-  ([_setup.h:207](../src/_setup.h#L207), [_setup.h:222](../src/_setup.h#L222)).
+  ([_setup.h:208](../src/_setup.h#L208), [_setup.h:223](../src/_setup.h#L223)).
 
 ## Frame order
 
@@ -78,19 +80,21 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 2. `BeginTextureMode(state.buffer)`.
 3. `GUI_BeginDraw(cursor)`: asserts `Ready`, sets `Drawing`, resets
    `cursor_over_gui`, samples the mouse and drops focus on a left press
-   ([gui.h:158-170](../src/gui.h#L158-L170)).
+   ([gui.h:165-177](../src/gui.h#L165-L177)).
 4. Controls outside windows, then `GUI_UpdateAndDrawWindows(limits)`, which
    cleans the z-index, raises the clicked or forced window, picks the
    window under the cursor as target, and draws windows back to front. For
    each window it calls `GUI_ProcessWindow`, `contents(window)` and
    `GUI_AfterWindowContents`, which draws a pending overlay
    ([_window.h:342-423](../src/_window.h#L342-L423),
-   [gui.h:97-128](../src/gui.h#L97-L128)).
+   [gui.h:104-135](../src/gui.h#L104-L135)).
 5. `GUI_EndDraw`: stores the last cursor position, draws the pending overlay
-   and returns to `Ready` ([gui.h:179-186](../src/gui.h#L179-L186)).
+   and returns to `Ready` ([gui.h:186-193](../src/gui.h#L186-L193)).
 6. `EndTextureMode`, then inside `BeginDrawing` draw the buffer flipped,
    then `GUI_DrawCursorTrail` (optional) and `GUI_DrawCursor` last
    ([smoke.c:34-40](../examples/smoke.c#L34-L40)).
+7. Once, before `CloseWindow`: `GUI_UnloadSetup`, `GUI_UnloadState`
+   ([smoke.c:43-44](../examples/smoke.c#L43-L44)).
 
 ## Working behavior
 
@@ -99,7 +103,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - Controls ignore input while a window is being moved or resized, and
   only the target window (or the focused one, where windows overlap)
   accepts the cursor ([_controls.h:56-70](../src/_controls.h#L56-L70),
-  [__core.h:448-481](../src/__core.h#L448-L481)).
+  [__core.h:449-482](../src/__core.h#L449-L482)).
 - One overlay at a time, owned by a pointer; `GUI_ButtonMenu` opens and
   closes it and closes it on mouse wheel; a click outside closes it
   ([_controls.h:427-457](../src/_controls.h#L427-L457),
@@ -123,9 +127,6 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 
 ## Missing behavior
 
-- No cleanup call: nothing unloads the buffer, icons, cursors or fonts.
-  Only a font reload unloads the previous font
-  ([_setup.h:263-302](../src/_setup.h#L263-L302)). Tasks 006–007.
 - Asset paths are fixed at compile time ([global.h:3-7](../src/global.h#L3-L7)).
   Subtask 005 (configurable paths) is not needed.
 - Text state is one caret per context, ASCII only, with no selection,
