@@ -1,12 +1,12 @@
 # Task: Foundation and extraction (001–011)
 
-Status: in progress (6/11 done, 1 not needed)
+Status: done (8/11 done, 3 not needed)
 
 ---
 
 ## Subtask 001 — Record the current GUI behavior
 
-Status: done (#11, [`docs/current-behavior.md`](../current-behavior.md))
+Status: done (#11, [`docs/current-behavior.md`](../../current-behavior.md))
 
 - Scope: document the current public calls, state ownership and frame order.
 - Accept: the note distinguishes working behavior from missing behavior and
@@ -24,7 +24,7 @@ Status: done (#1, `examples/smoke.c`)
 
 ## Subtask 003 — Inventory non-raylib GUI dependencies
 
-Status: done (#19, [`docs/dependencies.md`](../dependencies.md))
+Status: done (#19, [`docs/dependencies.md`](../../dependencies.md))
 
 - Depends on: 002.
 - Scope: list every symbol and macro used by the GUI headers that comes from
@@ -57,8 +57,8 @@ Status: not needed (#19; Broky's fixed `art/broky` paths stay)
 
 ## Subtask 006 — Define texture and font ownership
 
-Status: done (#21, docs only: the setup owns what it holds; see
-[`docs/current-behavior.md`](../current-behavior.md#state-ownership))
+Status: done (#24, docs only: the setup owns what it holds; see
+[`docs/current-behavior.md`](../../current-behavior.md#state-ownership))
 
 - Depends on: 005.
 - Scope: make it explicit whether setup loads assets or accepts caller-owned
@@ -68,7 +68,7 @@ Status: done (#21, docs only: the setup owns what it holds; see
 
 ## Subtask 007 — Add GUI resource cleanup
 
-Status: done (#22, `GUI_UnloadSetup`, `GUI_UnloadState`, `tests/setup_unload.c`)
+Status: done (#24, `GUI_UnloadSetup`, `GUI_UnloadState`, `tests/setup_unload.c`)
 
 - Depends on: 006.
 - Scope: unload render textures, GUI-owned textures and GUI-owned fonts.
@@ -78,7 +78,9 @@ Status: done (#22, `GUI_UnloadSetup`, `GUI_UnloadState`, `tests/setup_unload.c`)
 
 ## Subtask 008 — Keep Broky art as the overridable default
 
-Status: pending
+Status: done (#24, #26: default art loaded and unloaded in
+`tests/setup_unload.c`; replacing assets in
+[`docs/integration.md`](../../integration.md#assets))
 
 - Depends on: 006.
 - Scope: Broky's art (icons, fonts and cursors, including Face, Dog and AGS)
@@ -89,7 +91,7 @@ Status: pending
 
 ## Subtask 009 — Make the standalone target C99
 
-Status: pending
+Status: not needed (#26)
 
 - Depends on: 004, 008.
 - Scope: compile the reusable library and the smoke example using
@@ -99,7 +101,7 @@ Status: pending
 
 ## Subtask 010 — Stabilize the single public entrypoint
 
-Status: pending
+Status: not needed (#26)
 
 - Depends on: 009.
 - Scope: keep `src/gui.h` as the only public include and mark the remaining headers
@@ -110,7 +112,7 @@ Status: pending
 
 ## Subtask 011 — Document minimal integration
 
-Status: pending
+Status: done (#26, [`docs/integration.md`](../../integration.md))
 
 - Depends on: 010.
 - Scope: document required raylib version, include paths, implementation macro,
