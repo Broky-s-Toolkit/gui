@@ -37,7 +37,7 @@ Status: done (#27, `src/_text.h`, `tests/text_utf8.c`)
 
 ## Subtask 014 — Centralize text buffer mutations
 
-Status: in progress (`GUI_TextReplace`, `tests/text_mutations.c`)
+Status: in progress (#29)
 
 - Depends on: 013.
 - Scope: implement bounded insert, erase and replace-range operations using
