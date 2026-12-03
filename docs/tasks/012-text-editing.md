@@ -108,7 +108,7 @@ Status: in progress (#35)
 
 ## Subtask 018 — Add mouse selection
 
-Status: pending
+Status: in progress (#35)
 
 - Depends on: 015, 017.
 - Scope: support click-to-place and drag-to-select within one input, retaining
@@ -118,7 +118,7 @@ Status: pending
 
 ## Subtask 019 — Add keyboard selection
 
-Status: pending
+Status: in progress (#35)
 
 - Depends on: 016, 017.
 - Scope: implement Shift+Left/Right/Home/End and collapse selection on an
@@ -140,6 +140,8 @@ Status: pending
 
 Status: pending
 
+- Note: Ctrl+A ships with the selection in #35, at the user's request; only
+  Ctrl+C/X/V remain.
 - Depends on: 020.
 - Scope: implement Ctrl+A/C/X/V with raylib clipboard calls and bounded UTF-8
   insertion; ignore unsupported control characters.

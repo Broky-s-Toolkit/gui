@@ -1,7 +1,9 @@
 // A focused input keeps a selection between an anchor and the caret
-// (task 017): GUI_InputSelect sets it, offsets snap to codepoint boundaries,
-// moving the caret, editing or clicking clears it, and only the selected
-// glyphs are highlighted for forward, backward, empty and full ranges.
+// (tasks 017–019 and Select All of 021). Dragging or Shift+click selects with
+// the mouse, Shift+Left/Right/Home/End extend it, an unmodified arrow
+// collapses it to its side, Ctrl+A selects everything and editing clears it.
+// Only the selected glyphs are highlighted for forward, backward, empty and
+// full ranges.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -36,6 +38,31 @@ static void Frame(void)
     TEST_EndFrame();
 }
 
+// Screen point just right of the caret at byte `offset` (text is not scrolled).
+static Vector2 At(int offset)
+{
+    float border = GUI_GetFontSetup(EGUI_Font_Default)->border;
+    return (Vector2){ shape.x + border + GUI_InputCaretX(text, offset, EGUI_Font_Default) + 1, shape.y + 15 };
+}
+
+static void Click(Vector2 position)         { TEST_Click(position); Frame(); }
+static void Key(int key)                    { TEST_Key(key);        Frame(); }
+static void ShiftKey(int key)
+{
+    TEST_HoldKey(KEY_LEFT_SHIFT);
+    TEST_Key(key);
+    Frame();
+    TEST_ReleaseKeys();
+}
+
+// Presses at `from`, drags to `to` and releases.
+static void Drag(Vector2 from, Vector2 to)
+{
+    Click(from);
+    TEST_Drag(to);  Frame();
+    TEST_Release(); Frame();
+}
+
 static void ExpectRange(const char *name, int anchor, int caret)
 {
     GUI_FocusStatus *status = &gui_temp.focus_status;
@@ -45,13 +72,14 @@ static void ExpectRange(const char *name, int anchor, int caret)
     TEST_Expect(what, status->select_anchor == anchor && status->blink_cursor == caret);
 }
 
-// Selects, renders a frame with the caret hidden and returns the GUI buffer.
+// Sets the selection, renders a frame with the caret hidden and returns the
+// GUI buffer.
 static Image Render(int anchor, int caret)
 {
-    GUI_InputSelect(text, text, anchor, caret);
-    Frame();
-    gui_temp.focus_status.blink_state = false;
-    gui_temp.focus_status.blink_timer = 0.4f;
+    gui_temp.focus_status.select_anchor = anchor;
+    gui_temp.focus_status.blink_cursor  = caret;
+    gui_temp.focus_status.blink_state   = false;
+    gui_temp.focus_status.blink_timer   = 0.4f;
     Frame();
     return LoadImageFromTexture(gui_state.buffer.texture);
 }
@@ -101,23 +129,40 @@ int main(void)
     gui_temp            = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
-    // Model
-    GUI_InputSelect(text, text, 1, 7);  Frame();    ExpectRange("forward",  1, 7);
-    GUI_InputSelect(text, text, 7, 1);  Frame();    ExpectRange("backward", 7, 1);
-    GUI_InputSelect(text, text, 3, 3);  Frame();    ExpectRange("empty",    3, 3);
-    GUI_InputSelect(text, text, 0, 8);  Frame();    ExpectRange("full",     0, 8);
-    GUI_InputSelect(text, text, 2, 6);  Frame();    ExpectRange("inside multibyte", 1, 4);
-    GUI_InputSelect(text, text, -3, 99); Frame();   ExpectRange("out of range", 0, 8);
+    Vector2 left_out  = { shape.x - 30,               shape.y + 15 };
+    Vector2 right_out = { shape.x + shape.width + 30, shape.y + 15 };
 
-    GUI_InputSelect(text, text, 1, 7);  Frame();
-    TEST_Key(KEY_RIGHT);                Frame();    ExpectRange("Right clears", 8, 8);
-    GUI_InputSelect(text, text, 1, 7);  Frame();
-    TEST_Key(KEY_HOME);                 Frame();    ExpectRange("Home clears", 0, 0);
-    GUI_InputSelect(text, text, 8, 3);  Frame();
-    TEST_Type("x");                     Frame();    ExpectRange("typing clears", 4, 4);
+    // Mouse
+    Drag(At(1), At(7));             ExpectRange("drag forward",         1, 7);
+    Drag(At(7), At(1));             ExpectRange("drag backward",        7, 1);
+    Drag(At(1), right_out);         ExpectRange("drag past the right",  1, 8);
+    Drag(At(4), left_out);          ExpectRange("drag past the left",   4, 0);
+    Click(At(3));                   ExpectRange("click clears",         3, 3);
+    TEST_HoldKey(KEY_LEFT_SHIFT);
+    Click(At(7));                   ExpectRange("Shift+click extends",  3, 7);
+    Click(At(1));                   ExpectRange("Shift+click again",    3, 1);
+    TEST_ReleaseKeys();
+
+    // Keyboard
+    Click(At(4));
+    ShiftKey(KEY_LEFT);             ExpectRange("Shift+Left",           4, 3);
+    ShiftKey(KEY_RIGHT);            ExpectRange("Shift+Right to anchor", 4, 4);
+    ShiftKey(KEY_RIGHT);            ExpectRange("Shift+Right crosses",  4, 7);
+    ShiftKey(KEY_END);              ExpectRange("Shift+End",            4, 8);
+    ShiftKey(KEY_HOME);             ExpectRange("Shift+Home",           4, 0);
+    Key(KEY_RIGHT);                 ExpectRange("Right collapses to end",   4, 4);
+    ShiftKey(KEY_RIGHT);
+    ShiftKey(KEY_RIGHT);
+    Key(KEY_LEFT);                  ExpectRange("Left collapses to start",  4, 4);
+    ShiftKey(KEY_HOME);
+    Key(KEY_END);                   ExpectRange("End collapses",        8, 8);
+
+    // Select all, then edit
+    TEST_HoldKey(KEY_LEFT_CONTROL);
+    Key(KEY_A);                     ExpectRange("Ctrl+A",               0, 8);
+    TEST_ReleaseKeys();
+    TEST_Type("x");     Frame();    ExpectRange("typing clears",        9, 9);
     strcpy(text, TEXT);
-    GUI_InputSelect(text, text, 1, 7);  Frame();
-    TEST_Click((Vector2){ shape.x + 1, shape.y + 1 }); Frame(); ExpectRange("click clears", 0, 0);
 
     // Drawing
     ExpectHighlight("forward",  1, 7);

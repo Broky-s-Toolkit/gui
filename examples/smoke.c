@@ -45,16 +45,6 @@ int main(void)
             GUI_Input(GUI_MakeBox((Rectangle){ 210, 140, 300, 30 }), text_ascii, text_ascii, sizeof(text_ascii), EGUI_Input_Text);
             GUI_Text (GUI_MakeBox((Rectangle){ 40, 180, 160, 30 }), "Text (UTF-8)");
             GUI_Input(GUI_MakeBox((Rectangle){ 210, 180, 300, 30 }), text_utf8, text_utf8, sizeof(text_utf8), EGUI_Input_Text);
-            // Representative selections of "añb€c" (byte offsets)
-            int utf8_size = StringSize(text_utf8);
-            if (GUI_Button(GUI_MakeBox((Rectangle){ 520, 180, 60, 30 }), "Fwd", NULL))
-                GUI_InputSelect(text_utf8, text_utf8, 1, 7);
-            if (GUI_Button(GUI_MakeBox((Rectangle){ 585, 180, 60, 30 }), "Back", NULL))
-                GUI_InputSelect(text_utf8, text_utf8, 7, 1);
-            if (GUI_Button(GUI_MakeBox((Rectangle){ 650, 180, 60, 30 }), "None", NULL))
-                GUI_InputSelect(text_utf8, text_utf8, 3, 3);
-            if (GUI_Button(GUI_MakeBox((Rectangle){ 715, 180, 60, 30 }), "All", NULL))
-                GUI_InputSelect(text_utf8, text_utf8, 0, utf8_size);
             GUI_Text (GUI_MakeBox((Rectangle){ 40, 220, 160, 30 }), "Text (max 4)");
             GUI_Input(GUI_MakeBox((Rectangle){ 210, 220, 300, 30 }), text_small, text_small, sizeof(text_small), EGUI_Input_Text);
             GUI_Text (GUI_MakeBox((Rectangle){ 40, 260, 160, 30 }), "Int");

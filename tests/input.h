@@ -9,11 +9,14 @@ typedef struct {
     Vector2 mouse;
     bool    mouse_down;         // Left button held
     bool    mouse_pressed;      // Left button went down this frame
+    bool    mouse_held;         // Left button held across frames, until TEST_Release
     int     chars[32];          // Characters typed this frame
     int     char_count;
     int     char_next;
     int     keys[8];            // Keys pressed this frame
     int     key_count;
+    int     keys_held[8];       // Keys held across frames, until TEST_ReleaseKeys
+    int     key_held_count;
 } TEST_Input;
 
 static TEST_Input TEST_IN = { 0 };
@@ -23,7 +26,7 @@ float   __wrap_GetMouseWheelMove(void)  { return 0.0f; }
 
 bool __wrap_IsMouseButtonDown(int button)
 {
-    return button == MOUSE_BUTTON_LEFT && TEST_IN.mouse_down;
+    return button == MOUSE_BUTTON_LEFT && (TEST_IN.mouse_down || TEST_IN.mouse_held);
 }
 
 bool __wrap_IsMouseButtonPressed(int button)
@@ -41,6 +44,14 @@ bool __wrap_IsKeyPressed(int key)
 {
     for (int i = 0; i < TEST_IN.key_count; i++) {
         if (TEST_IN.keys[i] == key) return true;
+    }
+    return false;
+}
+
+bool __wrap_IsKeyDown(int key)
+{
+    for (int i = 0; i < TEST_IN.key_held_count; i++) {
+        if (TEST_IN.keys_held[i] == key) return true;
     }
     return false;
 }
@@ -78,6 +89,29 @@ void TEST_TypeCodepoint(int codepoint)
 void TEST_Key(int key)
 {
     if (TEST_IN.key_count < 8) TEST_IN.keys[TEST_IN.key_count++] = key;
+}
+
+// Holds `key` (for example Shift) until TEST_ReleaseKeys.
+void TEST_HoldKey(int key)
+{
+    if (TEST_IN.key_held_count < 8) TEST_IN.keys_held[TEST_IN.key_held_count++] = key;
+}
+
+void TEST_ReleaseKeys(void)
+{
+    TEST_IN.key_held_count = 0;
+}
+
+// Moves the mouse with the left button held, until TEST_Release.
+void TEST_Drag(Vector2 position)
+{
+    TEST_IN.mouse       = position;
+    TEST_IN.mouse_held  = true;
+}
+
+void TEST_Release(void)
+{
+    TEST_IN.mouse_held  = false;
 }
 
 // Reports a failed check without stopping the test.
