@@ -15,6 +15,10 @@ int  GUI_Utf8Next(const char *text, int size, int offset);
 int  GUI_Utf8Prev(const char *text, int size, int offset);
 int  GUI_Utf8Floor(const char *text, int size, int offset);
 void GUI_Utf8SnapRange(const char *text, int size, int *start, int *end);
+// > BUFFER MUTATIONS
+int  GUI_TextReplace(char *buffer, int buffer_size, int start, int end, const char *insert, int insert_size);
+int  GUI_TextInsert(char *buffer, int buffer_size, int offset, const char *insert, int insert_size);
+int  GUI_TextErase(char *buffer, int buffer_size, int start, int end);
 
 
 // > IMPLEMENTATION
@@ -76,6 +80,40 @@ void GUI_Utf8SnapRange(const char *text, int size, int *start, int *end)
     *end = IntMax(0, IntMin(*end, size));
     int floor_end = GUI_Utf8Floor(text, size, *end);
     *end = (floor_end == *end) ? floor_end : GUI_Utf8Next(text, size, floor_end);
+}
+
+// Replaces the bytes [start, end) of the NUL-terminated `buffer` with
+// `insert_size` bytes of `insert`. The range is snapped to codepoint
+// boundaries; what does not fit in `buffer_size` (NUL included) is cut at a
+// codepoint boundary. Returns the offset right after the inserted text.
+int GUI_TextReplace(char *buffer, int buffer_size, int start, int end, const char *insert, int insert_size)
+{
+    int size = StringSize(buffer);
+    GUI_Utf8SnapRange(buffer, size, &start, &end);
+
+    int room = (buffer_size - 1) - (size - (end - start));
+    if (insert_size > room) {
+        insert_size = GUI_Utf8Floor(insert, insert_size, IntMax(0, room));
+    }
+
+    // Move the tail (and its NUL), then copy the new bytes in
+    memmove(buffer + start + insert_size, buffer + end, (size_t)(size - end + 1));
+    if (insert_size > 0) {
+        memcpy(buffer + start, insert, (size_t)insert_size);
+    }
+    return start + insert_size;
+}
+
+// Inserts at `offset`. Returns the offset after the inserted text.
+int GUI_TextInsert(char *buffer, int buffer_size, int offset, const char *insert, int insert_size)
+{
+    return GUI_TextReplace(buffer, buffer_size, offset, offset, insert, insert_size);
+}
+
+// Erases [start, end), widened to whole codepoints. Returns where it started.
+int GUI_TextErase(char *buffer, int buffer_size, int start, int end)
+{
+    return GUI_TextReplace(buffer, buffer_size, start, end, "", 0);
 }
 
 #endif // IMPLEMENT_ALL
