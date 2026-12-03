@@ -45,6 +45,7 @@ float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, float caret_x, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
+void GUI_InputSelect(void *owner, char *buffer, int anchor, int caret);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
 // > CHECK
 void GUI_DrawCheck(GUI_Box box, bool value, const char *on_txt, const char *off_txt, EGUI_ControlStatus status);
@@ -621,6 +622,23 @@ void GUI_DrawInput(
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
+        // Selection of the focused input, behind the text
+        if (status == EGUI_ControlStatus_Focused) {
+            int text_size   = StringSize(buffer);
+            int anchor      = Clamp(GUI_CTX.temp->focus_status.select_anchor, 0, text_size);
+            int cursor_idx  = Clamp(blink_cursor, 0, text_size);
+            if (anchor != cursor_idx) {
+                float start_x   = GUI_InputCaretX(buffer, IntMin(anchor, cursor_idx), font);
+                float end_x     = GUI_InputCaretX(buffer, IntMax(anchor, cursor_idx), font);
+                DrawRectangleRec((Rectangle){
+                    shape.x + border * scale + start_x - auto_scroll_x,
+                    shape.y + (border + font_setup->blink_delta.y) * scale,
+                    end_x - start_x,
+                    font_setup->blink_size.y * scale
+                }, ColorAlpha(theme_colors.tx_color_0, 0.3f));
+            }
+        }
+
         GUI_DrawAdjustedTextEx(buffer,
             (Vector2) {
                 shape.x + (border) * scale - auto_scroll_x,
@@ -662,6 +680,7 @@ void GUI_Input(
     float           blink_timer     = focus_status->blink_timer;
     bool            blink_state     = focus_status->blink_state;
     int             blink_cursor    = focus_status->blink_cursor;
+    int             select_anchor   = focus_status->select_anchor;
 
     // Font type
     EGUI_Font font         = box.opt.font;
@@ -691,12 +710,16 @@ void GUI_Input(
         float border    = GUI_GetFontSetup(font)->border;
         float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + border * GUI_CTX.state->scale);
         blink_cursor    = GUI_InputHitTest(buffer, mouse_x + scroll_x, font);
+        select_anchor   = blink_cursor;
     }
 
     // Focused
     if (is_focused) {
-        int text_size = StringSize(buffer);
-        blink_cursor = Clamp(blink_cursor, 0, text_size);
+        int text_size   = StringSize(buffer);
+        blink_cursor    = GUI_Utf8Floor(buffer, text_size, blink_cursor);
+        select_anchor   = GUI_Utf8Floor(buffer, text_size, select_anchor);
+        int caret_start = blink_cursor;
+        int size_start  = text_size;
 
         // Handle text input
         int key = GetCharPressed();
@@ -786,6 +809,9 @@ void GUI_Input(
             blink_state = true;
             blink_timer = 0;
         }
+        // Moving the caret or editing clears the selection
+        if (moved || blink_cursor != caret_start || text_size != size_start)
+            select_anchor = blink_cursor;
 
         // Blink update
         if (blink_state)
@@ -808,8 +834,22 @@ void GUI_Input(
     focus_status->blink_timer              = blink_timer;
     focus_status->blink_state              = blink_state;
     focus_status->blink_cursor             = blink_cursor;
+    focus_status->select_anchor            = select_anchor;
 
     GUI_DrawInput(box, buffer, blink_cursor, status, blink_state);
+}
+
+// Focuses the input of `owner` and selects from `anchor` to `caret` (byte
+// offsets, floored to codepoint boundaries when the input runs).
+void GUI_InputSelect(void *owner, char *buffer, int anchor, int caret)
+{
+    GUI_FocusStatus *focus_status   = &GUI_CTX.temp->focus_status;
+    GUI_CTX.temp->control_focus_ptr = owner;
+    focus_status->last_buffer       = buffer;
+    focus_status->blink_cursor      = caret;
+    focus_status->select_anchor     = anchor;
+    focus_status->blink_state       = true;
+    focus_status->blink_timer       = 0;
 }
 
 void GUI_Float(GUI_Box box, float *value, float min, float max)
