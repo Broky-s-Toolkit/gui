@@ -1,6 +1,6 @@
 # Task: Text editing (012–025)
 
-Status: in progress (4/16 done)
+Status: in progress (6/16 done)
 
 ---
 
@@ -65,7 +65,7 @@ Status: done (#31, `GUI_LoadFontLatin1`, `tests/font_latin1.c`)
 
 ## Subtask 014b — Type Latin-1 characters
 
-Status: in progress (#32)
+Status: done (#32, `GUI_Utf8IsLatin1Printable`, `tests/input_latin1.c`)
 
 - Depends on: 014, 014a.
 - Scope: let `EGUI_Input_Text` accept the codepoints of 014a and insert them
@@ -79,7 +79,7 @@ Status: in progress (#32)
 
 ## Subtask 015 — Correct caret hit testing
 
-Status: in progress (#33)
+Status: done (#33, `GUI_InputHitTest`, `tests/input_hit_test.c`)
 
 - Depends on: 013.
 - Scope: map a mouse x-coordinate to the nearest codepoint boundary, including
@@ -89,7 +89,7 @@ Status: in progress (#33)
 
 ## Subtask 016 — Make keyboard caret navigation UTF-8 aware
 
-Status: pending
+Status: in progress (#34)
 
 - Depends on: 013, 015.
 - Scope: update Left, Right, Home and End to use codepoint boundaries and reset
