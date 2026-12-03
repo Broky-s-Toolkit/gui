@@ -1,6 +1,12 @@
-# Immediate-mode tabs
+# Task: Immediate-mode tabs (035–039)
 
-## 035 — Add the immediate-mode tab API
+Status: pending
+
+---
+
+## Subtask 035 — Add the immediate-mode tab API
+
+Status: pending
 
 - Depends on: 034.
 - Scope: create `src/_tabs.h` with tab descriptions, selected index pointer and one
@@ -9,7 +15,9 @@
   widget tree or tab-manager allocation.
 - Verify: callbacks increment separate counters in the demo.
 
-## 036 — Draw themed RCT2-style tabs
+## Subtask 036 — Draw themed RCT2-style tabs
+
+Status: pending
 
 - Depends on: 035.
 - Scope: add compact pixel-aligned bevels, active/inactive states, icons and
@@ -17,7 +25,9 @@
 - Accept: tabs remain legible at supported GUI scales and theme colors.
 - Verify: capture active/inactive states under every built-in theme.
 
-## 037 — Handle tab layout, clipping and overflow
+## Subtask 037 — Handle tab layout, clipping and overflow
+
+Status: pending
 
 - Depends on: 036.
 - Scope: lay out horizontal tabs, clip them to their strip and allow simple
@@ -25,7 +35,9 @@
 - Accept: switching tabs does not leak grid, scissor or scroll state.
 - Verify: resize a window containing more tabs than fit.
 
-## 038 — Integrate tabs with focus and scroll state
+## Subtask 038 — Integrate tabs with focus and scroll state
+
+Status: pending
 
 - Depends on: 034, 037.
 - Scope: clear or restore focus safely when selected content changes and keep
@@ -33,7 +45,9 @@
 - Accept: hidden tab controls cannot receive input or draw overlays.
 - Verify: switch tabs while editing, scrolling and while a dropdown is open.
 
-## 039 — Add optional icon animation
+## Subtask 039 — Add optional icon animation
+
+Status: pending
 
 - Depends on: 036.
 - Scope: expose a small time/frame hook in tab descriptions without requiring

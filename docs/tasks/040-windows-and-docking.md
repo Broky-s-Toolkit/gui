@@ -1,9 +1,15 @@
-# Window lifecycle and docking
+# Task: Window lifecycle and docking (040–054)
+
+Status: pending
 
 See [the docking reference from `simpler`](../references/simpler-docking.md)
 before starting these tasks.
 
-## 040 — Add an options-based window constructor
+---
+
+## Subtask 040 — Add an options-based window constructor
+
+Status: pending
 
 - Depends on: 010. Can run in parallel with text editing (012–025) and
   scrolling (026–033).
@@ -12,7 +18,9 @@ before starting these tasks.
 - Accept: old callers compile unchanged and new callers can omit optional data.
 - Verify: open equivalent windows through old and new APIs.
 
-## 041 — Focus an existing stable-ID window
+## Subtask 041 — Focus an existing stable-ID window
+
+Status: pending
 
 - Depends on: 040.
 - Scope: make open-by-ID return and raise/focus the existing window without
@@ -20,7 +28,9 @@ before starting these tasks.
 - Accept: duplicate IDs never create duplicate window slots.
 - Verify: invoke open repeatedly from a menu after moving/resizing the window.
 
-## 042 — Make window lifecycle transitions explicit
+## Subtask 042 — Make window lifecycle transitions explicit
+
+Status: pending
 
 - Depends on: 041.
 - Scope: represent open, normal, minimized, maximized and closed transitions
@@ -28,7 +38,9 @@ before starting these tasks.
 - Accept: close frees the slot and invalid focus/overlay references are cleared.
 - Verify: trace every legal transition and reject invalid ones harmlessly.
 
-## 043 — Implement minimize and restore
+## Subtask 043 — Implement minimize and restore
+
+Status: pending
 
 - Depends on: 042.
 - Scope: make the existing minimize icon interactive, skip minimized content
@@ -36,7 +48,9 @@ before starting these tasks.
 - Accept: restoring returns the prior geometry and raises the window.
 - Verify: minimize focused/background windows and restore them in another order.
 
-## 044 — Implement maximize and unmaximize
+## Subtask 044 — Implement maximize and unmaximize
+
+Status: pending
 
 - Depends on: 042.
 - Scope: maximize to the provided GUI limits, preserve floating geometry and
@@ -44,7 +58,9 @@ before starting these tasks.
 - Accept: resizing the application while maximized recomputes valid geometry.
 - Verify: maximize, resize the app, unmaximize and compare restored bounds.
 
-## 045 — Harden window z-order and input handling
+## Subtask 045 — Harden window z-order and input handling
+
+Status: pending
 
 - Depends on: 043, 044.
 - Scope: ensure raise, close, minimize, overlays and active drags update target
@@ -52,7 +68,9 @@ before starting these tasks.
 - Accept: covered or minimized windows cannot consume pointer/control input.
 - Verify: rapidly interact with three overlapping windows and overlays.
 
-## 046 — Define the docking data model
+## Subtask 046 — Define the docking data model
+
+Status: pending
 
 - Depends on: 045.
 - Scope: create `src/_dock.h` types for floating entries, leaf/tab groups and a
@@ -61,7 +79,9 @@ before starting these tasks.
   engine or per-frame allocation.
 - Verify: construct and validate representative trees without rendering.
 
-## 047 — Add programmatic dock operations
+## Subtask 047 — Add programmatic dock operations
+
+Status: pending
 
 - Depends on: 046.
 - Scope: dock a window left/right/top/bottom/center, create/remove splits and
@@ -69,7 +89,9 @@ before starting these tasks.
 - Accept: operations preserve every window exactly once.
 - Verify: run sequences that remove first, middle and final leaf windows.
 
-## 048 — Calculate docked geometry and split resizing
+## Subtask 048 — Calculate docked geometry and split resizing
+
+Status: pending
 
 - Depends on: 047.
 - Scope: map the split tree into the available GUI rectangle and add draggable
@@ -77,7 +99,9 @@ before starting these tasks.
 - Accept: geometry has no gaps/overlaps beyond splitter pixels.
 - Verify: resize each split orientation and then resize the application.
 
-## 049 — Draw docking previews
+## Subtask 049 — Draw docking previews
+
+Status: pending
 
 - Depends on: 048.
 - Scope: derive left/right/top/bottom/center targets while a title bar is
@@ -85,7 +109,9 @@ before starting these tasks.
 - Accept: preview drawing does not mutate the dock tree.
 - Verify: hover every target over empty space and occupied leaves.
 
-## 050 — Commit drag-and-drop docking
+## Subtask 050 — Commit drag-and-drop docking
+
+Status: pending
 
 - Depends on: 049.
 - Scope: apply the selected preview target on release and cancel cleanly when
@@ -93,7 +119,9 @@ before starting these tasks.
 - Accept: focus and capture move to the newly docked window exactly once.
 - Verify: dock floating windows into all five target positions.
 
-## 051 — Add dock tab groups
+## Subtask 051 — Add dock tab groups
+
+Status: pending
 
 - Depends on: 035, 052.
 - Scope: use immediate-mode tab visuals for windows sharing a center leaf and
@@ -102,7 +130,9 @@ before starting these tasks.
 - Accept: close/minimize/reorder behavior updates the group without stale IDs.
 - Verify: group at least three windows and switch/close the middle one.
 
-## 052 — Undock and restore floating geometry
+## Subtask 052 — Undock and restore floating geometry
+
+Status: pending
 
 - Depends on: 050. Does not wait for dock tab groups (051).
 - Scope: undock a window by dragging its title out of its leaf and through an
@@ -111,7 +141,9 @@ before starting these tasks.
 - Accept: redocking does not overwrite the remembered floating geometry.
 - Verify: float → dock → undock → dock in a different leaf → undock.
 
-## 053 — Reconcile docking focus, clipping and z-order
+## Subtask 053 — Reconcile docking focus, clipping and z-order
+
+Status: pending
 
 - Depends on: 045, 051.
 - Scope: route input across floating/docked windows, splitters, dock tabs and
@@ -120,7 +152,9 @@ before starting these tasks.
   cannot receive input.
 - Verify: overlap floating windows above multiple dock leaves and open menus.
 
-## 054 — Save and restore layouts
+## Subtask 054 — Save and restore layouts
+
+Status: pending
 
 - Depends on: 053.
 - Reference: the `.ini` workspace format in `simpler`
