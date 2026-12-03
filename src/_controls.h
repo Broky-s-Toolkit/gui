@@ -590,22 +590,22 @@ void GUI_DrawInput(
 
     // Auto horizontal scroll
     float auto_scroll_x = 0.0f;
+    float caret_x = 0.0f;
     if (status == EGUI_ControlStatus_Focused) {
         float auto_scroll_right = 0.9f;
         float auto_scroll_left = 0.1f;
         int text_size = StringSize(buffer);
         int cursor_idx = Clamp(blink_cursor, 0, text_size);
-        Vector2 cursor_pos = GUI_MeasureAdjustedText(TextSubtext(buffer, 0, cursor_idx), font);
+        caret_x = GUI_InputCaretX(buffer, cursor_idx, font);
 
         float visible_w = shape.width - (2.0f * border * scale);
-        float cursor_x  = cursor_pos.x;
 
         // Right
-        if (cursor_x - auto_scroll_x > visible_w * auto_scroll_right)
-            auto_scroll_x = cursor_x - visible_w * auto_scroll_right;
+        if (caret_x - auto_scroll_x > visible_w * auto_scroll_right)
+            auto_scroll_x = caret_x - visible_w * auto_scroll_right;
         // Left
-        else if (cursor_x - auto_scroll_x < visible_w * auto_scroll_left)
-            auto_scroll_x = cursor_x - visible_w * auto_scroll_left;
+        else if (caret_x - auto_scroll_x < visible_w * auto_scroll_left)
+            auto_scroll_x = caret_x - visible_w * auto_scroll_left;
 
         if (auto_scroll_x < 0) auto_scroll_x = 0;
     }
@@ -619,10 +619,8 @@ void GUI_DrawInput(
 
 
         if (status == EGUI_ControlStatus_Focused && blink) {
-            int current_text_size = StringSize(buffer);
-            int cursor_idx = Clamp(blink_cursor, 0, current_text_size);
             DrawRectangleRec((Rectangle){
-                shape.x + border * scale + GUI_InputCaretX(buffer, cursor_idx, font) - auto_scroll_x,
+                shape.x + border * scale + caret_x - auto_scroll_x,
                 shape.y + (border + font_setup->blink_delta.y) * scale,
                 font_setup->blink_size.x * scale,
                 font_setup->blink_size.y * scale
