@@ -693,7 +693,7 @@ void GUI_Input(
             bool valid = false;
             switch (type) {
             case EGUI_Input_Text:
-                valid = (key >= 32 && key <= 126);
+                valid = GUI_Utf8IsLatin1Printable(key);
                 break;
             case EGUI_Input_Int:
                 if ((key >= '0' && key <= '9')) {
@@ -709,8 +709,9 @@ void GUI_Input(
             }
 
             if (valid) {
-                char typed = (char)key;
-                blink_cursor = GUI_TextInsert(buffer, buffer_size, blink_cursor, &typed, 1);
+                int typed_size = 0;
+                const char *typed = CodepointToUTF8(key, &typed_size);
+                blink_cursor = GUI_TextInsert(buffer, buffer_size, blink_cursor, typed, typed_size);
                 text_size = StringSize(buffer);
             }
             key = GetCharPressed();

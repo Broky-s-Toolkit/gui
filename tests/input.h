@@ -69,6 +69,12 @@ void TEST_Type(const char *text)
     }
 }
 
+// Types one codepoint, as raylib's GetCharPressed reports it (not UTF-8 bytes).
+void TEST_TypeCodepoint(int codepoint)
+{
+    if (TEST_IN.char_count < 32) TEST_IN.chars[TEST_IN.char_count++] = codepoint;
+}
+
 void TEST_Key(int key)
 {
     if (TEST_IN.key_count < 8) TEST_IN.keys[TEST_IN.key_count++] = key;

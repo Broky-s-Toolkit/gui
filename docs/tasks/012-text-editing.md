@@ -1,6 +1,6 @@
 # Task: Text editing (012–025)
 
-Status: in progress (2/14 done)
+Status: in progress (4/16 done)
 
 ---
 
@@ -37,7 +37,7 @@ Status: done (#27, `src/_text.h`, `tests/text_utf8.c`)
 
 ## Subtask 014 — Centralize text buffer mutations
 
-Status: in progress (#29)
+Status: done (#29, `GUI_TextReplace`, `tests/text_mutations.c`)
 
 - Depends on: 013.
 - Scope: implement bounded insert, erase and replace-range operations using
@@ -47,7 +47,7 @@ Status: in progress (#29)
 
 ## Subtask 014a — Load Latin-1 glyphs in the default font
 
-Status: in progress (#31)
+Status: done (#31, `GUI_LoadFontLatin1`, `tests/font_latin1.c`)
 
 - Depends on: 002.
 - Scope: load the default font (Unifont, `EGUI_Font_Default`) with the
@@ -65,7 +65,7 @@ Status: in progress (#31)
 
 ## Subtask 014b — Type Latin-1 characters
 
-Status: pending
+Status: in progress
 
 - Depends on: 014, 014a.
 - Scope: let `EGUI_Input_Text` accept the codepoints of 014a and insert them
