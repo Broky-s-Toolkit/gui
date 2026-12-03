@@ -9,7 +9,14 @@ sh run/test-linux.sh
 The script builds each `tests/*.c` file as its own program and runs it. A test
 opens a real raylib window, draws the GUI frame by frame and checks the result
 (buffer contents, state). It prints `PASS`/`FAIL` per check and exits with 1 if
-any check failed. A graphical session is required.
+any check failed.
+
+When `gamescope` is available (on the host too, from a flatpak editor through
+`flatpak-spawn --host`), each test runs inside `gamescope --backend headless`:
+no window shows up and the tests do not take the keyboard or mouse. gamescope
+does not return the test's exit code, so the script reads it from
+`bin/tests-linux/<test>.status`; stderr goes to `bin/tests-linux/<test>.log`.
+Without gamescope, or with `TEST_VISIBLE=1`, the windows are shown.
 
 ## Scripted input
 
