@@ -8,11 +8,15 @@
 - Every behavior change comes with a test that runs the real GUI
   (`sh run/test-linux.sh`, see `docs/testing.md`).
 - Never push to `main`. Every change goes through a pull request that the user
-  reviews by hand; no pull request over 200 changed lines (a pull request that
-  only deletes whole files is the one accepted exception).
+  reviews by hand; no pull request over 200 changed lines of code. Tests
+  (`tests/`) and documentation (`docs/`, Markdown) do not count; a pull request
+  that only deletes whole files is the other accepted exception.
 - Pull requests are always merged with a merge commit, never squashed or
   rebased, so every branch commit stays in `main` (the pure `git mv` commits
   below depend on it).
+- Every pull request targets `main`: never stack a pull request on another
+  branch. Start each branch from an up-to-date `main`; if it needs unmerged
+  work, wait for that pull request to be merged.
 - Never lose file history: move files with pure `git mv` commits (100%
   similarity, check with `git show -M --summary`) and edit them in later
   commits. Never rewrite existing code into a new file.

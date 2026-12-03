@@ -1,6 +1,6 @@
 # Task: Foundation and extraction (001–011)
 
-Status: in progress (4/11 done, 1 not needed)
+Status: in progress (6/11 done, 1 not needed)
 
 ---
 
@@ -57,7 +57,8 @@ Status: not needed (#19; Broky's fixed `art/broky` paths stay)
 
 ## Subtask 006 — Define texture and font ownership
 
-Status: pending
+Status: done (#21, docs only: the setup owns what it holds; see
+[`docs/current-behavior.md`](../current-behavior.md#state-ownership))
 
 - Depends on: 005.
 - Scope: make it explicit whether setup loads assets or accepts caller-owned
@@ -67,7 +68,7 @@ Status: pending
 
 ## Subtask 007 — Add GUI resource cleanup
 
-Status: pending
+Status: done (#22, `GUI_UnloadSetup`, `GUI_UnloadState`, `tests/setup_unload.c`)
 
 - Depends on: 006.
 - Scope: unload render textures, GUI-owned textures and GUI-owned fonts.
