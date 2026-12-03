@@ -41,6 +41,9 @@ void GUI_DrawText(GUI_Box box, const char* text);
 void GUI_Text(GUI_Box box, const char* text);
 // > INPUTS
 void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStatus status, bool blink);
+float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
+float GUI_InputScrollX(Rectangle shape, float caret_x, EGUI_Font font);
+int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
 // > CHECK
@@ -528,6 +531,55 @@ void GUI_Text(GUI_Box box, const char* text)
 // < END TEXT
 
 // > INPUTS
+// X of the caret at byte `offset`, relative to the inner left edge of the
+// input (shape.x + border * scale). Drawing and hit testing both use it.
+float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font)
+{
+    GUI_FontSetup *font_setup = GUI_GetFontSetup(font);
+    float scale = GUI_CTX.state->scale;
+    return font_setup->blink_delta.x * scale
+        + GUI_MeasureAdjustedText(TextSubtext(buffer, 0, offset), font).x;
+}
+
+// Horizontal scroll of a focused input whose caret is at `caret_x`.
+// The text is drawn shifted left by this amount.
+float GUI_InputScrollX(Rectangle shape, float caret_x, EGUI_Font font)
+{
+    float auto_scroll_right = 0.9f;
+    float auto_scroll_left  = 0.1f;
+    float scale     = GUI_CTX.state->scale;
+    float visible_w = shape.width - (2.0f * GUI_GetFontSetup(font)->border * scale);
+    float scroll_x  = 0.0f;
+
+    // Right
+    if (caret_x - scroll_x > visible_w * auto_scroll_right)
+        scroll_x = caret_x - visible_w * auto_scroll_right;
+    // Left
+    else if (caret_x - scroll_x < visible_w * auto_scroll_left)
+        scroll_x = caret_x - visible_w * auto_scroll_left;
+
+    if (scroll_x < 0) scroll_x = 0;
+    return scroll_x;
+}
+
+// Codepoint boundary whose caret is nearest to `x` (relative like
+// GUI_InputCaretX). On a tie it keeps the left one.
+int GUI_InputHitTest(const char *buffer, float x, EGUI_Font font)
+{
+    int   size      = StringSize(buffer);
+    int   best      = 0;
+    float best_dist = fabsf(GUI_InputCaretX(buffer, 0, font) - x);
+    int   offset    = 0;
+    while (offset < size) {
+        offset = GUI_Utf8Next(buffer, size, offset);
+        float dist = fabsf(GUI_InputCaretX(buffer, offset, font) - x);
+        if (dist >= best_dist) break;   // Carets only move right
+        best      = offset;
+        best_dist = dist;
+    }
+    return best;
+}
+
 void GUI_DrawInput(
     GUI_Box box, char* buffer, int blink_cursor,
     EGUI_ControlStatus status, bool blink)
@@ -559,25 +611,13 @@ void GUI_DrawInput(
     EndScissorMode();
 
     // Auto horizontal scroll
-    float auto_scroll_x = 0.0f;
+    float auto_scroll_x     = 0.0f;
+    float caret_x           = 0.0f;
     if (status == EGUI_ControlStatus_Focused) {
-        float auto_scroll_right = 0.9f;
-        float auto_scroll_left = 0.1f;
-        int text_size = StringSize(buffer);
-        int cursor_idx = Clamp(blink_cursor, 0, text_size);
-        Vector2 cursor_pos = GUI_MeasureAdjustedText(TextSubtext(buffer, 0, cursor_idx), font);
-
-        float visible_w = shape.width - (2.0f * border * scale);
-        float cursor_x  = cursor_pos.x;
-
-        // Right
-        if (cursor_x - auto_scroll_x > visible_w * auto_scroll_right)
-            auto_scroll_x = cursor_x - visible_w * auto_scroll_right;
-        // Left
-        else if (cursor_x - auto_scroll_x < visible_w * auto_scroll_left)
-            auto_scroll_x = cursor_x - visible_w * auto_scroll_left;
-
-        if (auto_scroll_x < 0) auto_scroll_x = 0;
+        int text_size   = StringSize(buffer);
+        int cursor_idx  = Clamp(blink_cursor, 0, text_size);
+        caret_x         = GUI_InputCaretX(buffer, cursor_idx, font);
+        auto_scroll_x   = GUI_InputScrollX(shape, caret_x, font);
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
@@ -589,11 +629,8 @@ void GUI_DrawInput(
 
 
         if (status == EGUI_ControlStatus_Focused && blink) {
-            int current_text_size = StringSize(buffer);
-            int cursor_idx = Clamp(blink_cursor, 0, current_text_size);
-            Vector2 text_size = GUI_MeasureAdjustedText(TextSubtext(buffer, 0, cursor_idx), font);
             DrawRectangleRec((Rectangle){
-                shape.x + (border + font_setup->blink_delta.x) * scale + text_size.x - auto_scroll_x,
+                shape.x + border * scale + caret_x - auto_scroll_x,
                 shape.y + (border + font_setup->blink_delta.y) * scale,
                 font_setup->blink_size.x * scale,
                 font_setup->blink_size.y * scale
@@ -610,6 +647,7 @@ void GUI_Input(
     Assert(buffer != NULL);
     Assert(buffer_size > 0);
 
+    bool was_focused = GUI_CTX.temp->control_focus_last == owner;
     GUI_BASE_CONTROL_FOCUSED(owner, shape)
 
     // Cursor
@@ -644,19 +682,15 @@ void GUI_Input(
         }
         last_buffer = buffer;
 
-        float mouse_x   = GUI_CTX.temp->cursor_current.x - shape.x;
-        int text_size   = StringSize(buffer);
-        bool right_test = mouse_x > GUI_MeasureAdjustedText(buffer, font).x;
-        if (right_test) {
-            blink_cursor = text_size;
-        } else {
-            for (blink_cursor = 0; blink_cursor < text_size; blink_cursor++) {
-                float w = GUI_MeasureAdjustedText(TextSubtext(buffer, 0, blink_cursor), font).x;
-                if (mouse_x < w) break;
-            }
-            // Move one position to the left for a more accurate mouse-to-text alignment
-            blink_cursor = IntMax(0, --blink_cursor);
+        // Only a focused input was drawn with scroll
+        float scroll_x  = 0.0f;
+        if (was_focused) {
+            int cursor_idx  = Clamp(blink_cursor, 0, StringSize(buffer));
+            scroll_x        = GUI_InputScrollX(shape, GUI_InputCaretX(buffer, cursor_idx, font), font);
         }
+        float border    = GUI_GetFontSetup(font)->border;
+        float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + border * GUI_CTX.state->scale);
+        blink_cursor    = GUI_InputHitTest(buffer, mouse_x + scroll_x, font);
     }
 
     // Focused

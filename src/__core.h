@@ -374,6 +374,7 @@ typedef struct {
     // Globals
     EGUI_Status      status;
     void             *control_focus_ptr;            // Keeps track between frames if there is a focused control
+    void             *control_focus_last;           // Focused control at the end of the previous frame
     GUI_FocusStatus  focus_status;                  // Caret and blink of the focused input
     GUI_Opt          opt;
 
