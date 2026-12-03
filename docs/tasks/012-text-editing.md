@@ -45,27 +45,37 @@ Status: pending
 - Accept: every operation preserves NUL termination and buffer capacity.
 - Verify: cases at start/end, full capacity and multibyte boundaries.
 
-## Subtask 014a — Load and type Latin-1 characters
+## Subtask 014a — Load Latin-1 glyphs in the default font
 
-Status: pending
+Status: in progress (#31)
 
-- Depends on: 014.
+- Depends on: 002.
 - Scope: load the default font (Unifont, `EGUI_Font_Default`) with the
   printable Latin-1 codepoints (32–126 and 160–255) plus U+20AC (€) instead of
   raylib's 95 ASCII glyphs, both in `GUI_LoadFontSetupDefault` and in
-  `GUI_ReloadFontSetupAsset`. Let `EGUI_Input_Text` accept the same codepoints
-  and insert them as UTF-8 through `GUI_TextInsert`. The stb atlas fonts (`GUI_LoadFontAtlasASCII`, ShareTech)
-  stay ASCII.
+  `GUI_ReloadFontSetupAsset`. The stb atlas fonts (`GUI_LoadFontAtlasASCII`,
+  ShareTech) stay ASCII.
 - Why: Unifont has ñ, accents, ¿, ¡ and €, but `LoadFontEx(path, 16, 0, 0)`
-  loads only 32–126, so they draw as `?`, and `GUI_Input` only accepts typed
-  characters 32–126. Control characters (127–159) stay out. Hit testing (015) and navigation (016) must be checked
-  against the real glyphs.
-- Accept: "añb€c" draws without `?` in the default font; typing ñ or € inserts
-  its UTF-8 bytes and is cut whole when the buffer is full; characters outside
-  the range are still ignored.
-- Verify: type ñ and € in a text input, with free space and with a full
-  buffer; check that a codepoint outside the range (for example U+0100) is
+  loads only 32–126, so they draw as `?`. Hit testing (015) and navigation
+  (016) must be checked against the real glyphs.
+- Accept: ñ, € and ¿ have their own glyphs after loading and after reloading;
+  control characters (127–159) and codepoints outside the set still draw as
+  `?`.
+- Verify: draw ñ and € and compare them with `?`.
+
+## Subtask 014b — Type Latin-1 characters
+
+Status: pending
+
+- Depends on: 014, 014a.
+- Scope: let `EGUI_Input_Text` accept the codepoints of 014a and insert them
+  as UTF-8 through `GUI_TextInsert`.
+- Why: `GUI_Input` only accepts typed characters 32–126.
+- Accept: typing ñ or € inserts its UTF-8 bytes and is dropped whole when the
+  buffer is full; control characters and codepoints outside the set are still
   ignored.
+- Verify: type ñ and € in a text input, with free space and with a full
+  buffer; check that U+0100 is ignored.
 
 ## Subtask 015 — Correct caret hit testing
 

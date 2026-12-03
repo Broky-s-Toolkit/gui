@@ -105,6 +105,18 @@ GUI_CursorSetup* GUI_GetCursorSetup(void)
 // < CURSORS
 
 // > FONTS
+// Loads a raylib font with the printable Latin-1 codepoints (32-126 and
+// 160-255) plus U+20AC (€), instead of raylib's 95 ASCII glyphs.
+static Font GUI_LoadFontLatin1(const char *path, int font_size)
+{
+    int codepoints[96 + 95 + 1];
+    int count = 0;
+    for (int c = 32; c <= 126; c++)  codepoints[count++] = c;
+    for (int c = 160; c <= 255; c++) codepoints[count++] = c;
+    codepoints[count++] = 0x20AC;
+    return LoadFontEx(path, font_size, codepoints, count);
+}
+
 static const char *GUI_GetFontAssetPath(EGUI_Font font)
 {
     switch (font) {
@@ -181,7 +193,7 @@ GUI_FontSetup GUI_LoadFontSetupDefault(EGUI_Font font)
             .border         = 2.0f,
             .scale          = 1.0f,
             .delta          = (Vector2){ 6.0f, 6.0f },
-            .custom         = LoadFontEx(BROKY_FNT_ROOT "/unifont-17.0.01.otf", 16, 0, 0),
+            .custom         = GUI_LoadFontLatin1(BROKY_FNT_ROOT "/unifont-17.0.01.otf", 16),
             .texture_filter = TEXTURE_FILTER_BILINEAR,
             .atlas          = { 0 },
             .atlas_reload_size = 0,
@@ -294,7 +306,7 @@ void GUI_ReloadFontSetupAsset(EGUI_Font font)
         }
         if (asset_path != NULL) {
             int font_size = 16;
-            font_setup->custom = LoadFontEx(asset_path, font_size, 0, 0);
+            font_setup->custom = GUI_LoadFontLatin1(asset_path, font_size);
             if (font_setup->custom.texture.id != 0) {
                 SetTextureFilter(font_setup->custom.texture, font_setup->texture_filter);
             }
