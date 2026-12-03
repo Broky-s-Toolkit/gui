@@ -611,13 +611,13 @@ void GUI_DrawInput(
     EndScissorMode();
 
     // Auto horizontal scroll
-    float auto_scroll_x = 0.0f;
-    float caret_x = 0.0f;
+    float auto_scroll_x     = 0.0f;
+    float caret_x           = 0.0f;
     if (status == EGUI_ControlStatus_Focused) {
-        int text_size = StringSize(buffer);
-        int cursor_idx = Clamp(blink_cursor, 0, text_size);
-        caret_x = GUI_InputCaretX(buffer, cursor_idx, font);
-        auto_scroll_x = GUI_InputScrollX(shape, caret_x, font);
+        int text_size   = StringSize(buffer);
+        int cursor_idx  = Clamp(blink_cursor, 0, text_size);
+        caret_x         = GUI_InputCaretX(buffer, cursor_idx, font);
+        auto_scroll_x   = GUI_InputScrollX(shape, caret_x, font);
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
@@ -685,8 +685,8 @@ void GUI_Input(
         // Only a focused input was drawn with scroll
         float scroll_x  = 0.0f;
         if (was_focused) {
-            int cursor_idx = Clamp(blink_cursor, 0, StringSize(buffer));
-            scroll_x = GUI_InputScrollX(shape, GUI_InputCaretX(buffer, cursor_idx, font), font);
+            int cursor_idx  = Clamp(blink_cursor, 0, StringSize(buffer));
+            scroll_x        = GUI_InputScrollX(shape, GUI_InputCaretX(buffer, cursor_idx, font), font);
         }
         float border    = GUI_GetFontSetup(font)->border;
         float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + border * GUI_CTX.state->scale);
