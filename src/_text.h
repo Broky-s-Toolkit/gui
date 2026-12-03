@@ -15,6 +15,7 @@ int  GUI_Utf8Next(const char *text, int size, int offset);
 int  GUI_Utf8Prev(const char *text, int size, int offset);
 int  GUI_Utf8Floor(const char *text, int size, int offset);
 void GUI_Utf8SnapRange(const char *text, int size, int *start, int *end);
+bool GUI_Utf8IsLatin1Printable(int codepoint);
 // > BUFFER MUTATIONS
 int  GUI_TextReplace(char *buffer, int buffer_size, int start, int end, const char *insert, int insert_size);
 int  GUI_TextInsert(char *buffer, int buffer_size, int offset, const char *insert, int insert_size);
@@ -80,6 +81,15 @@ void GUI_Utf8SnapRange(const char *text, int size, int *start, int *end)
     *end = IntMax(0, IntMin(*end, size));
     int floor_end = GUI_Utf8Floor(text, size, *end);
     *end = (floor_end == *end) ? floor_end : GUI_Utf8Next(text, size, floor_end);
+}
+
+// True for the codepoints a text input accepts and the default font loads:
+// printable Latin-1 (32-126 and 160-255) and U+20AC (€).
+bool GUI_Utf8IsLatin1Printable(int codepoint)
+{
+    return (codepoint >= 32 && codepoint <= 126)
+        || (codepoint >= 160 && codepoint <= 255)
+        || codepoint == 0x20AC;
 }
 
 // Replaces the bytes [start, end) of the NUL-terminated `buffer` with
