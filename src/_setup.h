@@ -42,6 +42,7 @@ float               GUI_GetIconWidthForShape(Rectangle shape, float border);
 float               GUI_GetIconSmallWidth(void);
 // > COMMON
 GUI_Setup           GUI_LoadSetupDefault(void);
+void                GUI_UnloadSetup(GUI_Setup *setup);
 
 // > IMPLEMENTATION
 #ifdef IMPLEMENT_ALL
@@ -510,6 +511,32 @@ GUI_Setup GUI_LoadSetupDefault(void)
         setup.cursors[i] = GUI_LoadCursorSetupForType((EGUI_Cursor)i);
     }
     return setup;
+}
+
+// Unloads every texture and font the setup holds (see docs/current-behavior.md,
+// asset ownership) and empties it. Empty slots are skipped, so a partially
+// loaded setup or a second call unloads nothing twice.
+void GUI_UnloadSetup(GUI_Setup *setup)
+{
+    // GUI_Icons is only Texture2D fields, one per EGUI_Icon except Null
+    StaticAssert(sizeof(GUI_Icons) == (EGUI_Icon_Count - 1) * sizeof(Texture2D), update_icons_here);
+    Texture2D *icons = (Texture2D *)&setup->icons.icons;
+    for (int i = 0; i < EGUI_Icon_Count - 1; i++) {
+        UnloadTexture(icons[i]);
+    }
+
+    for (int i = 0; i < EGUI_Font_Count; i++) {
+        GUI_UnloadFontAtlas(&setup->fonts[i].atlas);
+        if (setup->fonts[i].custom.texture.id != 0) {
+            UnloadFont(setup->fonts[i].custom);
+        }
+    }
+
+    for (int i = 0; i < EGUI_Cursor_Count; i++) {
+        UnloadTexture(setup->cursors[i].texture);
+    }
+
+    *setup = (GUI_Setup){ 0 };
 }
 // < COMMON
 #endif

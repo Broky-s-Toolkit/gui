@@ -42,6 +42,13 @@ GUI_State GUI_MakeStateDefault(Vector2 screen_max)
     return state;
 }
 
+// Unloads the render buffer. Safe to call twice.
+void GUI_UnloadState(GUI_State *state)
+{
+    UnloadRenderTexture(state->buffer);
+    state->buffer = (RenderTexture2D){ 0 };
+}
+
 GUI_Temp GUI_MakeTempDefault(void)
 {
     GUI_Temp temp = {
