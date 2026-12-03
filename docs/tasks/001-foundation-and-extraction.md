@@ -1,6 +1,6 @@
 # Task: Foundation and extraction (001–011)
 
-Status: in progress (6/11 done, 1 not needed)
+Status: in progress (7/11 done, 3 not needed)
 
 ---
 
@@ -89,7 +89,7 @@ Status: pending
 
 ## Subtask 009 — Make the standalone target C99
 
-Status: pending
+Status: not needed (#25)
 
 - Depends on: 004, 008.
 - Scope: compile the reusable library and the smoke example using
@@ -99,7 +99,7 @@ Status: pending
 
 ## Subtask 010 — Stabilize the single public entrypoint
 
-Status: pending
+Status: not needed (#25)
 
 - Depends on: 009.
 - Scope: keep `src/gui.h` as the only public include and mark the remaining headers
@@ -110,7 +110,7 @@ Status: pending
 
 ## Subtask 011 — Document minimal integration
 
-Status: pending
+Status: done (#25, [`docs/integration.md`](../integration.md))
 
 - Depends on: 010.
 - Scope: document required raylib version, include paths, implementation macro,
