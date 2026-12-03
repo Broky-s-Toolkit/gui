@@ -10,6 +10,9 @@
 - Never push to `main`. Every change goes through a pull request that the user
   reviews by hand; no pull request over 200 changed lines (a pull request that
   only deletes whole files is the one accepted exception).
+- Pull requests are always merged with a merge commit, never squashed or
+  rebased, so every branch commit stays in `main` (the pure `git mv` commits
+  below depend on it).
 - Never lose file history: move files with pure `git mv` commits (100%
   similarity, check with `git show -M --summary`) and edit them in later
   commits. Never rewrite existing code into a new file.
