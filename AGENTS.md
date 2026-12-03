@@ -5,6 +5,8 @@
   sh run/build-linux.sh
   sh run/run-linux.sh
   ```
+- Every behavior change comes with a test that runs the real GUI
+  (`sh run/test-linux.sh`, see `docs/testing.md`).
 - Never push to `main`. Every change goes through a pull request that the user
   reviews by hand; no pull request over 200 changed lines (a pull request that
   only deletes whole files is the one accepted exception).

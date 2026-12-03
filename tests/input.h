@@ -1,0 +1,85 @@
+#pragma once
+
+// Scripted input for GUI tests.
+// run/test-linux.sh links every test with -Wl,--wrap=<function> for the raylib
+// input functions below. The GUI code runs unchanged in a real raylib window,
+// but each frame reads the input that the test script decided.
+
+typedef struct {
+    Vector2 mouse;
+    bool    mouse_down;         // Left button held
+    bool    mouse_pressed;      // Left button went down this frame
+    int     chars[32];          // Characters typed this frame
+    int     char_count;
+    int     char_next;
+    int     keys[8];            // Keys pressed this frame
+    int     key_count;
+} TEST_Input;
+
+static TEST_Input TEST_IN = { 0 };
+
+Vector2 __wrap_GetMousePosition(void)   { return TEST_IN.mouse; }
+float   __wrap_GetMouseWheelMove(void)  { return 0.0f; }
+
+bool __wrap_IsMouseButtonDown(int button)
+{
+    return button == MOUSE_BUTTON_LEFT && TEST_IN.mouse_down;
+}
+
+bool __wrap_IsMouseButtonPressed(int button)
+{
+    return button == MOUSE_BUTTON_LEFT && TEST_IN.mouse_pressed;
+}
+
+int __wrap_GetCharPressed(void)
+{
+    if (TEST_IN.char_next >= TEST_IN.char_count) return 0;
+    return TEST_IN.chars[TEST_IN.char_next++];
+}
+
+bool __wrap_IsKeyPressed(int key)
+{
+    for (int i = 0; i < TEST_IN.key_count; i++) {
+        if (TEST_IN.keys[i] == key) return true;
+    }
+    return false;
+}
+
+// Clears the one-frame events. Call after every frame.
+void TEST_EndFrame(void)
+{
+    TEST_IN.mouse_pressed   = false;
+    TEST_IN.mouse_down      = false;
+    TEST_IN.char_count      = 0;
+    TEST_IN.char_next       = 0;
+    TEST_IN.key_count       = 0;
+}
+
+void TEST_Click(Vector2 position)
+{
+    TEST_IN.mouse           = position;
+    TEST_IN.mouse_pressed   = true;
+    TEST_IN.mouse_down      = true;
+}
+
+void TEST_Type(const char *text)
+{
+    for (int i = 0; text[i] != '\0' && TEST_IN.char_count < 32; i++) {
+        TEST_IN.chars[TEST_IN.char_count++] = (unsigned char)text[i];
+    }
+}
+
+void TEST_Key(int key)
+{
+    if (TEST_IN.key_count < 8) TEST_IN.keys[TEST_IN.key_count++] = key;
+}
+
+// Reports a failed check without stopping the test.
+static int TEST_FAILURES = 0;
+
+void TEST_ExpectString(const char *name, const char *actual, const char *expected)
+{
+    bool ok = strcmp(actual, expected) == 0;
+    if (!ok) TEST_FAILURES++;
+    printf("%s %s: \"%s\" (expected \"%s\")\n", ok ? "PASS" : "FAIL", name, actual, expected);
+}
