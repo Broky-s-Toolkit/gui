@@ -182,11 +182,20 @@ typedef struct {
     EGUI_Cursor     additional_cursor;
 } GUI_CursorSetup;
 
+// True: the GUI loaded the asset and unloads it. False: caller-owned (see
+// GUI_SetIconTexture & co. in _setup.h). Font atlases are always GUI-owned.
+typedef struct {
+    bool                icons[EGUI_Icon_Count];
+    bool                fonts[EGUI_Font_Count];     // GUI_FontSetup.custom
+    bool                cursors[EGUI_Cursor_Count];
+} GUI_SetupOwned;
+
 typedef struct {
     GUI_Theme           theme;
     GUI_IconSetup       icons;
     GUI_FontSetup       fonts[EGUI_Font_Count];
     GUI_CursorSetup     cursors[EGUI_Cursor_Count];
+    GUI_SetupOwned      owned;
 } GUI_Setup;
 // < END SUBMODULE: SETUP
 

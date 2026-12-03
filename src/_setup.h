@@ -42,6 +42,10 @@ float               GUI_GetIconWidthForShape(Rectangle shape, float border);
 float               GUI_GetIconSmallWidth(void);
 // > COMMON
 GUI_Setup           GUI_LoadSetupDefault(void);
+// > CALLER-OWNED ASSETS (current context setup)
+void                GUI_SetIconTexture(EGUI_Icon icon, Texture2D texture);
+void                GUI_SetCursorTexture(EGUI_Cursor cursor, Texture2D texture);
+void                GUI_SetFontAsset(EGUI_Font font, Font font_asset);
 
 // > IMPLEMENTATION
 #ifdef IMPLEMENT_ALL
@@ -287,13 +291,15 @@ void GUI_ReloadFontSetupAsset(EGUI_Font font)
     }
 
     if (use_atlas == false) {
-        if (font_setup->custom.texture.id != 0) {
+        bool *owned = &GUI_CTX.setup->owned.fonts[font];
+        if (font_setup->custom.texture.id != 0 && *owned) {
             UnloadFont(font_setup->custom);
             font_setup->custom = (Font){ 0 };
         }
         if (asset_path != NULL) {
             int font_size = 16;
             font_setup->custom = LoadFontEx(asset_path, font_size, 0, 0);
+            *owned = font_setup->custom.texture.id != 0;
             if (font_setup->custom.texture.id != 0) {
                 SetTextureFilter(font_setup->custom.texture, font_setup->texture_filter);
             }
@@ -499,17 +505,63 @@ GUI_Setup GUI_LoadSetupDefault(void)
         .icons      = GUI_MakeIconSetup(GUI_LoadIcons())
     };
 
+    // Icons (Null and None have no texture)
+    for (int i = EGUI_Icon_New; i < EGUI_Icon_Count; i++) {
+        setup.owned.icons[i] = true;
+    }
+
     // Fonts
     for (int i = 0; i < EGUI_Font_Count; i++) {
         setup.fonts[i] = GUI_LoadFontSetupDefault((EGUI_Font)i);
+        setup.owned.fonts[i] = setup.fonts[i].custom.texture.id != 0;
     }
 
     // Cursors
     // 0 is None
     for (int i = 1; i < EGUI_Cursor_Count; i++) {
         setup.cursors[i] = GUI_LoadCursorSetupForType((EGUI_Cursor)i);
+        setup.owned.cursors[i] = true;
     }
     return setup;
+}
+
+// > CALLER-OWNED ASSETS
+// Replace an asset of the current setup; the replaced one is unloaded if GUI-owned.
+void GUI_SetIconTexture(EGUI_Icon icon, Texture2D texture)
+{
+    Assert(icon > EGUI_Icon_None && icon < EGUI_Icon_Count);
+    GUI_Setup *setup    = GUI_CTX.setup;
+    Texture2D *current  = GUI_GetIconTexture(icon);
+    if (setup->owned.icons[icon]) {
+        UnloadTexture(*current);
+    }
+    *current                    = texture;
+    setup->owned.icons[icon]    = false;
+}
+
+void GUI_SetCursorTexture(EGUI_Cursor cursor, Texture2D texture)
+{
+    Assert(cursor > EGUI_Cursor_None && cursor < EGUI_Cursor_Count);
+    GUI_Setup *setup = GUI_CTX.setup;
+    if (setup->owned.cursors[cursor]) {
+        UnloadTexture(setup->cursors[cursor].texture);
+    }
+    setup->cursors[cursor].texture  = texture;
+    setup->owned.cursors[cursor]    = false;
+}
+
+// Also unloads the font's GUI atlas, so the caller's font is the one drawn.
+void GUI_SetFontAsset(EGUI_Font font, Font font_asset)
+{
+    GUI_FontSetup *font_setup = GUI_GetFontSetup(font);
+    GUI_Setup *setup = GUI_CTX.setup;
+    if (setup->owned.fonts[font]) {
+        UnloadFont(font_setup->custom);
+    }
+    GUI_UnloadFontAtlas(&font_setup->atlas);
+    font_setup->atlas_reload_size   = 0;
+    font_setup->custom              = font_asset;
+    setup->owned.fonts[font]        = false;
 }
 // < COMMON
 #endif

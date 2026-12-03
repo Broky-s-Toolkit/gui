@@ -26,26 +26,28 @@ backlog still has to add; it is not a bug list.
 ## State ownership
 
 The caller owns three structs; the GUI keeps pointers to them in the static
-`GUI_CTX` ([__core.h:408-412](../src/__core.h#L408-L412)).
+`GUI_CTX` ([__core.h:417-421](../src/__core.h#L417-L421)).
 
 - `GUI_State` (persistent): render buffer, scale, the 16 window slots and
-  the z-order ([__core.h:395-404](../src/__core.h#L395-L404)).
+  the z-order ([__core.h:404-413](../src/__core.h#L404-L413)).
   `GUI_MakeStateDefault` creates the buffer with point filtering
   ([gui.h:27-43](../src/gui.h#L27-L43)).
-- `GUI_Setup` (assets and style): theme, icons, fonts and cursors
-  ([__core.h:185-190](../src/__core.h#L185-L190)). `GUI_LoadSetupDefault`
-  loads all of them from the fixed `BROKY_FNT_ROOT` / `BROKY_ICO_ROOT` paths
-  ([_setup.h:495-513](../src/_setup.h#L495-L513),
-  [global.h:3-7](../src/global.h#L3-L7)).
+- `GUI_Setup` (assets and style): theme, icons, fonts, cursors and which of
+  those assets the GUI owns ([__core.h:185-199](../src/__core.h#L185-L199)).
+  `GUI_LoadSetupDefault` loads all of them from the fixed `BROKY_FNT_ROOT` /
+  `BROKY_ICO_ROOT` paths and owns them
+  ([_setup.h:501-526](../src/_setup.h#L501-L526),
+  [global.h:3-7](../src/global.h#L3-L7)). `GUI_Set*` replace one with a
+  caller-owned asset the GUI never unloads ([_setup.h:528-565](../src/_setup.h#L528-L565)).
 - `GUI_Temp` (per-context, between frames): status, focused control pointer,
   text editing state of the focused input (`GUI_FocusStatus`: caret,
   blink, last focused buffer), current style, grid, overlay, cursor and
-  window interaction ([__core.h:365-393](../src/__core.h#L365-L393)).
+  window interaction ([__core.h:374-402](../src/__core.h#L374-L402)).
 - `GUI_SetContext` switches all three at once and marks the outgoing temp
   `Off` and the incoming one `Ready` ([gui.h:69-82](../src/gui.h#L69-L82)).
 - Windows are stored by value in `GUI_State.window_s`; slot `id == 0` is
   free. `title`, `icon` and `contents` are caller-owned pointers
-  ([__core.h:275-288](../src/__core.h#L275-L288),
+  ([__core.h:284-297](../src/__core.h#L284-L297),
   [_window.h:455-488](../src/_window.h#L455-L488)).
 - Focus is one pointer, `GUI_Temp.control_focus_ptr`, set by
   `GUI_BASE_CONTROL_FOCUSED` and cleared on every left press in
@@ -57,7 +59,7 @@ State that lives outside these structs:
 - `GUI_Float` formats into two static 256-byte buffers shared by every
   float field ([_controls.h:781-782](../src/_controls.h#L781-L782)).
 - The font and texture-filter menus return static item arrays
-  ([_setup.h:207](../src/_setup.h#L207), [_setup.h:222](../src/_setup.h#L222)).
+  ([_setup.h:211](../src/_setup.h#L211), [_setup.h:226](../src/_setup.h#L226)).
 
 ## Frame order
 
@@ -92,7 +94,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - Controls ignore input while a window is being moved or resized, and
   only the target window (or the focused one, where windows overlap)
   accepts the cursor ([_controls.h:56-70](../src/_controls.h#L56-L70),
-  [__core.h:448-481](../src/__core.h#L448-L481)).
+  [__core.h:457-490](../src/__core.h#L457-L490)).
 - One overlay at a time, owned by a pointer; `GUI_ButtonMenu` opens and
   closes it and closes it on mouse wheel; a click outside closes it
   ([_controls.h:427-457](../src/_controls.h#L427-L457),
@@ -117,8 +119,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 ## Missing behavior
 
 - No cleanup call: nothing unloads the buffer, icons, cursors or fonts.
-  Only a font reload unloads the previous font
-  ([_setup.h:263-302](../src/_setup.h#L263-L302)). Tasks 006–007.
+  Only a font reload unloads the previous font, if the GUI owns it
+  ([_setup.h:267-308](../src/_setup.h#L267-L308)). Task 007.
 - Asset paths are fixed at compile time ([global.h:3-7](../src/global.h#L3-L7)).
   Subtask 005 (configurable paths) is not needed.
 - Text state is one caret per context, ASCII only, with no selection,
