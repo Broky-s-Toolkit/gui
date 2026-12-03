@@ -612,16 +612,14 @@ void GUI_Input(
 
     GUI_BASE_CONTROL_FOCUSED(owner, shape)
 
-    // Blink (text cursor)
-    // Loaded from the current context and stored back before drawing
-    GUI_FocusStatus *focus_status = &GUI_CTX.temp->focus_status;
-    void *last_control_focus_ptr = focus_status->last_control_focus_ptr;
-
+    // Cursor
     if (is_cursor_over) {
         GUI_CTX.temp->cursor = EGUI_Cursor_Text;
     }
 
-    // Blink data
+    // Focus status
+    GUI_FocusStatus *focus_status   = &GUI_CTX.temp->focus_status;
+    void            *last_buffer    = focus_status->last_buffer;
     const float     blink_speed     = 0.5f;
     float           blink_timer     = focus_status->blink_timer;
     bool            blink_state     = focus_status->blink_state;
@@ -629,6 +627,7 @@ void GUI_Input(
 
     // Font type
     EGUI_Font font         = box.opt.font;
+    // TODO@dc: Improve
     if (font < 0 || font >= EGUI_Font_Count) {
         font = GUI_GetFont();
     }
@@ -640,10 +639,10 @@ void GUI_Input(
         blink_timer = 0;
 
         // Re-locate cursor
-        if (last_control_focus_ptr != buffer) {
+        if (last_buffer != buffer) {
             blink_cursor = 0;
         }
-        last_control_focus_ptr = buffer;
+        last_buffer = buffer;
 
         float mouse_x   = GUI_CTX.temp->cursor_current.x - shape.x;
         int text_size   = StringSize(buffer);
@@ -769,7 +768,7 @@ void GUI_Input(
         is_cursor_over ? EGUI_ControlStatus_Collide :
                           EGUI_ControlStatus_Default;
 
-    focus_status->last_control_focus_ptr   = last_control_focus_ptr;
+    focus_status->last_buffer              = last_buffer;
     focus_status->blink_timer              = blink_timer;
     focus_status->blink_state              = blink_state;
     focus_status->blink_cursor             = blink_cursor;

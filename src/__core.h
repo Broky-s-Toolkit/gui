@@ -364,7 +364,7 @@ typedef struct {
 
 // Text editing state of the focused input (GUI_Input)
 typedef struct {
-    void            *last_control_focus_ptr;        // Buffer that had the caret last
+    void            *last_buffer;                   // Buffer that had the caret last
     float           blink_timer;
     bool            blink_state;
     int             blink_cursor;                   // Caret position

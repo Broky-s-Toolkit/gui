@@ -55,7 +55,7 @@ The caller owns three structs; the GUI keeps pointers to them in the static
 State that lives outside these structs:
 
 - `GUI_Float` formats into two static 256-byte buffers shared by every
-  float field ([_controls.h:782-783](../src/_controls.h#L782-L783)).
+  float field ([_controls.h:781-782](../src/_controls.h#L781-L782)).
 - The font and texture-filter menus return static item arrays
   ([_setup.h:207](../src/_setup.h#L207), [_setup.h:222](../src/_setup.h#L222)).
 
@@ -108,10 +108,10 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   [_window.h:161-181](../src/_window.h#L161-L181)).
 - `GUI_Input`: printable ASCII, integer or float filtering, sign toggle
   with `-`, Backspace, Delete, Left, Right, Home, End, click to place the
-  caret ([_controls.h:604-778](../src/_controls.h#L604-L778)).
-- `GUI_Check` toggles on click ([_controls.h:850-870](../src/_controls.h#L850-L870)).
+  caret ([_controls.h:604-777](../src/_controls.h#L604-L777)).
+- `GUI_Check` toggles on click ([_controls.h:849-869](../src/_controls.h#L849-L869)).
 - Context cursors: text over inputs, resize over the window bottom
-  ([_controls.h:620-622](../src/_controls.h#L620-L622),
+  ([_controls.h:616-618](../src/_controls.h#L616-L618),
   [_window.h:221-223](../src/_window.h#L221-L223)).
 
 ## Missing behavior
