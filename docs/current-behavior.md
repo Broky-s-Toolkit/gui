@@ -38,9 +38,9 @@ The caller owns three structs; the GUI keeps pointers to them in the static
   ([_setup.h:495-513](../src/_setup.h#L495-L513),
   [global.h:3-7](../src/global.h#L3-L7)).
 - `GUI_Temp` (per-context, between frames): status, focused control pointer,
-  text editing state of the focused input (`GUI_TextEdit`: caret, blink,
-  last focused buffer), current style, grid, overlay, cursor and window
-  interaction ([__core.h:365-393](../src/__core.h#L365-L393)).
+  text editing state of the focused input (`GUI_TextEditStatus`: caret,
+  blink, last focused buffer), current style, grid, overlay, cursor and
+  window interaction ([__core.h:365-393](../src/__core.h#L365-L393)).
 - `GUI_SetContext` switches all three at once and marks the outgoing temp
   `Off` and the incoming one `Ready` ([gui.h:69-82](../src/gui.h#L69-L82)).
 - Windows are stored by value in `GUI_State.window_s`; slot `id == 0` is
