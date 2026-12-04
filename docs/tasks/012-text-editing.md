@@ -1,6 +1,6 @@
 # Task: Text editing (012–025)
 
-Status: in progress (13/16 done)
+Status: in progress (14/16 done)
 
 ---
 
@@ -168,7 +168,7 @@ Status: done (#42, `GUI_FocusStatus.scroll_x`, `tests/input_scroll.c`)
 
 ## Subtask 023 — Add a minimal multiline input API
 
-Status: in progress (#43)
+Status: done (#43, `EGUI_Input_Multi`, `tests/input_multiline.c`)
 
 - Note: #43 adds `EGUI_Input_Multi` and draws the caret (one line high)
   and the selection (one rectangle per line) on their lines
@@ -204,8 +204,11 @@ Status: in progress (#43)
   PageUp/PageDown keeping the x where the vertical move started
   (`GUI_FocusStatus.multi_goal_x`), Home/End per line (Ctrl+Home/End for the whole
   text) and their Shift variants (`tests/input_multiline_navigation.c`).
-  Pending: vertical scroll to keep the caret visible, and the same moves over
-  wrapped lines (024).
+  Pending: the same moves over wrapped lines (024).
+- Note: the vertical scroll that keeps the caret visible ships in #44
+  (`GUI_FocusStatus.scroll_y`, `GUI_InputScrollY`,
+  `tests/input_multiline_scroll.c`). Mouse wheel scrolling inside an input is
+  left to the scroll regions of 027/030.
 
 - Depends on: 024.
 - Scope: implement Up/Down with a preferred x position, multiline Home/End,

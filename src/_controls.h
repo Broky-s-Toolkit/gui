@@ -44,9 +44,10 @@ void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStat
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputCaretY(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, float margin, float target, EGUI_Font font);
+float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scroll_y, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 int  GUI_InputLineAt(const char *buffer, int line);
-int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, EGUI_Font font);
+int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, float scroll_y, EGUI_Font font);
 bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
@@ -589,6 +590,29 @@ float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scr
     return scroll_x;
 }
 
+// Vertical scroll of a focused multiline input with the caret at byte
+// `caret`; the text is drawn shifted up by this amount. It keeps `scroll_y`
+// while the caret line is inside the input, scrolls just enough to show it
+// otherwise, and never scrolls past the last line.
+float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scroll_y, EGUI_Font font)
+{
+    GUI_FontSetup *setup = GUI_GetFontSetup(font);
+    float scale     = GUI_CTX.state->scale;
+    float visible_h = shape.height - (2.0f * setup->border + setup->delta.y) * scale;
+    float text_h    = GUI_MeasureText("a", font, scale).y;
+    float caret_y   = GUI_InputCaretY(buffer, caret, font);
+    float end_y     = GUI_InputCaretY(buffer, StringSize(buffer), font);
+
+    if (caret_y + text_h - scroll_y > visible_h)
+        scroll_y = caret_y + text_h - visible_h;
+    if (caret_y < scroll_y)
+        scroll_y = caret_y;
+    if (scroll_y > end_y + text_h - visible_h)
+        scroll_y = end_y + text_h - visible_h;
+    if (scroll_y < 0) scroll_y = 0;
+    return scroll_y;
+}
+
 // Codepoint boundary of the first line of `buffer` whose caret is nearest to
 // `x` (relative like GUI_InputCaretX). On a tie it keeps the left one.
 int GUI_InputHitTest(const char *buffer, float x, EGUI_Font font)
@@ -622,14 +646,14 @@ int GUI_InputLineAt(const char *buffer, int line)
 }
 
 // Codepoint boundary under the mouse, on the line under it, with the text
-// drawn shifted left by `scroll_x`.
-int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, EGUI_Font font)
+// drawn shifted left by `scroll_x` and up by `scroll_y`.
+int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, float scroll_y, EGUI_Font font)
 {
     GUI_FontSetup *setup = GUI_GetFontSetup(font);
     float scale     = GUI_CTX.state->scale;
     float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + setup->border * scale);
     float mouse_y   = GUI_CTX.temp->cursor_current.y - (shape.y + (setup->border + setup->delta.y) * scale);
-    int   start     = GUI_InputLineAt(buffer, (int)fmaxf(0.0f, floorf(mouse_y / GUI_InputCaretY("\n", 1, font))));
+    int   start     = GUI_InputLineAt(buffer, (int)fmaxf(0.0f, floorf((mouse_y + scroll_y) / GUI_InputCaretY("\n", 1, font))));
     return start + GUI_InputHitTest(buffer + start, mouse_x + scroll_x, font);
 }
 
@@ -663,8 +687,9 @@ void GUI_DrawInput(
             GUI_DrawBorders(shape, theme_colors.bg_color_2, theme_colors.bg_color_0, border * scale, false);
     EndScissorMode();
 
-    // Horizontal scroll, kept by GUI_Input
+    // Scroll, kept by GUI_Input
     float scroll_x          = 0.0f;
+    float scroll_y          = 0.0f;
     float caret_x           = 0.0f;
     // A multiline caret or selection covers one line of text, as drawn
     bool  multiline         = GUI_CTX.temp->focus_status.type == EGUI_Input_Multi;
@@ -675,6 +700,8 @@ void GUI_DrawInput(
         int cursor_idx  = Clamp(blink_cursor, 0, text_size);
         caret_x         = GUI_InputCaretX(buffer, cursor_idx, font);
         scroll_x        = GUI_CTX.temp->focus_status.scroll_x;
+        scroll_y        = GUI_CTX.temp->focus_status.scroll_y;
+        line_top       -= scroll_y;
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
@@ -705,7 +732,7 @@ void GUI_DrawInput(
         GUI_DrawAdjustedTextEx(buffer,
             (Vector2) {
                 shape.x + (border) * scale - scroll_x,
-                shape.y + (border) * scale
+                shape.y + (border) * scale - scroll_y
             }, theme_colors.tx_color_0, scale, font);
 
 
@@ -785,9 +812,11 @@ void GUI_Input(
         last_buffer = buffer;
 
         // Only a focused input was drawn with scroll
-        if (!was_focused)
+        if (!was_focused) {
             focus_status->scroll_x = 0;
-        blink_cursor    = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, font);
+            focus_status->scroll_y = 0;
+        }
+        blink_cursor    = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, focus_status->scroll_y, font);
 
         // A double click selects the word
         bool double_click = was_focused && GUI_IsDoubleClick();
@@ -817,9 +846,11 @@ void GUI_Input(
         float   inner_left  = shape.x + GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
         float   inner_right = shape.x + shape.width - GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
         bool    mouse_moved = mouse.x != mouse_last.x || mouse.y != mouse_last.y;
-        bool    outside     = mouse.x < inner_left || mouse.x > inner_right;
+        float   inner_top   = shape.y + GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
+        float   inner_bot   = shape.y + shape.height - GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
+        bool    outside     = mouse.x < inner_left || mouse.x > inner_right || mouse.y < inner_top || mouse.y > inner_bot;
         if (select_dragging && !just_focused && (mouse_moved || outside))
-            blink_cursor = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, font);
+            blink_cursor = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, focus_status->scroll_y, font);
 
         // Handle text input
         int key = GetCharPressed();
@@ -994,6 +1025,8 @@ void GUI_Input(
         float margin    = changed ? 0.1f : 0.0f;
         float target    = changed && just_focused ? 0.3f : margin;
         focus_status->scroll_x = GUI_InputScrollX(shape, buffer, blink_cursor, focus_status->scroll_x, margin, target, font);
+        focus_status->scroll_y = type == EGUI_Input_Multi ?
+            GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y, font) : 0.0f;
 
         // Show the caret right after it moves
         if (moved) {
