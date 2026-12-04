@@ -721,14 +721,8 @@ void GUI_Input(
         // Only a focused input was drawn with scroll
         blink_cursor    = GUI_InputHitTestMouse(shape, buffer, blink_cursor, was_focused, font);
 
-        // A second click at the same place soon after selects the word; a
-        // third one starts over
-        Vector2 mouse       = GUI_CTX.temp->cursor_current;
-        Vector2 last        = focus_status->click_position;
-        bool double_click   = was_focused && GetTime() - focus_status->click_time < 0.4 &&
-                              fabsf(mouse.x - last.x) < 4 && fabsf(mouse.y - last.y) < 4;
-        focus_status->click_time        = double_click ? 0 : GetTime();
-        focus_status->click_position    = mouse;
+        // A double click selects the word
+        bool double_click = was_focused && GUI_IsDoubleClick();
         if (double_click) {
             GUI_TextWordAt(buffer, StringSize(buffer), blink_cursor, &select_anchor, &blink_cursor);
         // Shift+click extends the selection of the focused input

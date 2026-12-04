@@ -107,6 +107,13 @@ int main(void)
     Click(At(7));           ExpectRange("third click",              7, 7);
     Wait();
 
+    // GUI_IsDoubleClick() reports it anywhere, for one frame
+    Vector2 outside = { 600, 300 };
+    Click(outside);         TEST_Expect("first click is single", !GUI_IsDoubleClick());
+    Click(outside);         TEST_Expect("double click outside controls", GUI_IsDoubleClick());
+    Frame();                TEST_Expect("only for one frame", !GUI_IsDoubleClick());
+    Wait();
+
     // Nothing to select in an empty input
     text[0] = '\0';
     DoubleClick(At(0));     ExpectRange("empty text",               0, 0);
