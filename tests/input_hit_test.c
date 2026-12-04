@@ -111,7 +111,7 @@ static void CheckScrolledClicks(const char *when, EGUI_Font value_font, float sc
     shape.width     = 120 * scale;
     shape.height    = GUI_GetFontSetup(font)->default_height * scale;
     int   size      = StringSize(text);
-    float scroll    = GUI_InputScrollX(shape, GUI_InputCaretX(text, size, font), font);
+    float scroll    = GUI_InputScrollX(shape, text, size, 0, font);
     float inner_x   = shape.x + GUI_GetFontSetup(font)->border * scale;
     TEST_Expect("text is scrolled", scroll > 0);
 
