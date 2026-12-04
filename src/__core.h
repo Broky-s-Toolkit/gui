@@ -394,7 +394,6 @@ typedef struct {
     Vector2         cursor_current;
     bool            cursor_over_gui;                // True if the pointer is over any of the elements in the GUI
     bool            cursor_double_click;            // The left button was double-clicked this frame
-    bool            wheel_taken;                    // A control of the current window took the wheel: the window skips it
     double          click_time;                     // GetTime() of the last single click, 0 after a double click
     Vector2         click_position;                 // Cursor position of the last click
     Vector2         cursor_trail[GUI_MAX_TRAIL];
@@ -402,6 +401,7 @@ typedef struct {
     int                 window_current_id;          // ID of the window that is being processed
     int                 window_target_id;           // Targeted window. SEE: UPDATE WINDOW TARGET ID inside _window.h
     int                 window_drawing_id;          // Window whose frame (title, panel) is being drawn
+    bool                window_target_child;        // A child of the current window (an input with scroll) took the wheel: the window skips it
     EGUI_WindowAction   window_current_action;
 } GUI_Temp;
 

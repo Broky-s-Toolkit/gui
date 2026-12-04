@@ -124,7 +124,7 @@ void GUI_ProcessWindow(GUI_Window* window, Rectangle limits)
 
     // Vertical scroll
     GUI_CTX.temp->grid.current_scroll = -window->scroll_offset;
-    GUI_CTX.temp->wheel_taken = false;
+    GUI_CTX.temp->window_target_child = false;
 }
 
 void GUI_AfterWindowContents(GUI_Window* window)
@@ -139,7 +139,7 @@ void GUI_AfterWindowContents(GUI_Window* window)
     bool vertical_scroll    = window->workspace.height < window->content_height;
     bool is_cursor_over     = CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape) &&
                               GUI_IsCurrentWindowTarget(window->id);   // Not under another window
-    if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->wheel_taken) {
+    if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->window_target_child) {
         float wheel = GetMouseWheelMove();
         if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_SCROLL_SPEED;
         window->scroll_offset = Clamp(window->scroll_offset, 0, window->content_height - window->workspace.height);

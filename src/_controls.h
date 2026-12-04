@@ -1073,7 +1073,7 @@ void GUI_Input(
                           GUI_InputScrollbarW(shape, buffer, font) > 0;
         float wheel     = scrolls ? GetMouseWheelMove() : 0.0f;
         if (scrolls)
-            GUI_CTX.temp->wheel_taken = true;
+            GUI_CTX.temp->window_target_child = true;
         focus_status->scroll_y = type == EGUI_Input_Multi ?
             GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_SCROLL_SPEED, changed || just_focused, font) : 0.0f;
 
