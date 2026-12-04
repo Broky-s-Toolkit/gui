@@ -1,7 +1,7 @@
 // A focused input keeps a selection between an anchor and the caret
 // (tasks 017–019 and Select All of 021). Dragging or Shift+click selects with
 // the mouse, Shift+Left/Right/Home/End extend it, an unmodified arrow
-// collapses it to its side, Ctrl+A selects everything and editing clears it.
+// collapses it to its side, Ctrl+A selects everything and typing replaces it.
 // Only the selected glyphs are highlighted for forward, backward, empty and
 // full ranges.
 #define IDE_SYNTAX_HL 0
@@ -161,7 +161,7 @@ int main(void)
     TEST_HoldKey(KEY_LEFT_CONTROL);
     Key(KEY_A);                     ExpectRange("Ctrl+A",               0, 8);
     TEST_ReleaseKeys();
-    TEST_Type("x");     Frame();    ExpectRange("typing clears",        9, 9);
+    TEST_Type("x");     Frame();    ExpectRange("typing replaces it",   1, 1);
     strcpy(text, TEXT);
 
     // Drawing
