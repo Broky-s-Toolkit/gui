@@ -416,7 +416,9 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
             if (window->id != id) continue;
 
             GUI_ProcessWindow(window, limits);
-            window->contents(window);
+            // Skip the contents of a window closed from its own panel
+            if (window->id == id)
+                window->contents(window);
             GUI_AfterWindowContents(window);
         }
     }
@@ -426,7 +428,8 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
 // > WINDOW STATE
 GUI_Window* GUI_GetWindow(int id)
 {
-    if (id == GUI_NO_WIN) {
+    // 0 marks a free slot, never a window
+    if (id == GUI_NO_WIN || id == 0) {
         return NULL;
     }
 
@@ -476,15 +479,33 @@ GUI_Window* GUI_OpenWindow(
     return NULL;
 }
 
+// Frees the slot of window `id` and clears every reference to it, so a
+// window closed in the middle of a move or resize does not keep the GUI busy.
 void GUI_RemoveWindow(int id)
 {
-    for (int i = 0; i < GUI_MAX_OPEN_WINS; ++i) {
-        GUI_Window* window = &GUI_CTX.state->window_s[i];
-        if (window->id == id) {
-            window->id = 0;
-            return;
-        }
-    }
+    GUI_State   *state  = GUI_CTX.state;
+    GUI_Window  *window = GUI_GetWindow(id);
+    if (window == NULL) return;
+    window->id = 0;
+
+    // The move/resize action has no owner: only the window with z-priority
+    // starts it and ends it on release, so reset it if that window is removed
+    if (state->z_index[0] == id)
+        GUI_CTX.temp->window_current_action = EGUI_WindowAction_None;
+
+    // The windows below move up, so the next one takes the z-priority
+    int j = 0;
+    while (j < GUI_MAX_OPEN_WINS && state->z_index[j] != id) j++;
+    for (; j < GUI_MAX_OPEN_WINS - 1; j++)
+        state->z_index[j] = state->z_index[j + 1];
+    if (j < GUI_MAX_OPEN_WINS)
+        state->z_index[j] = 0;
+
+    // Clean other flags
+    if (GUI_CTX.temp->window_target_id == id)
+        GUI_CTX.temp->window_target_id = GUI_NO_WIN;
+    if (state->force_z_index == id)
+        state->force_z_index = 0;
 }
 // < END WINDOW STATE
 

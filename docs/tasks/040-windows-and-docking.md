@@ -32,6 +32,10 @@ Status: pending
 
 Status: pending
 
+- Note: at the user's request, `GUI_RemoveWindow` already clears the window
+  action, z-order slot, target and forced z-index, and a window closed from
+  its own panel does not run its contents (#37).
+
 - Depends on: 041.
 - Scope: represent open, normal, minimized, maximized and closed transitions
   with small named functions and documented invariants.
