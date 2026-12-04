@@ -1,6 +1,6 @@
-# Task: Text editing (012–025)
+# Task: Text editing (012–023)
 
-Status: in progress (14/16 done)
+Status: done
 
 ---
 
@@ -174,52 +174,10 @@ Status: done (#43, `EGUI_Input_Multi`, `tests/input_multiline.c`)
   and the selection (one rectangle per line) on their lines
   (`GUI_InputCaretY`, `GUI_FocusStatus.type`).
 - Note: at the user's request #43 also ships parts of 024 and 025; see
-  their notes.
+  their notes in [Multiline wrapping](../024-multiline-wrap.md).
 
 - Depends on: 014, 022.
 - Scope: add an input option or additive control that accepts newline insertion
   while reusing the single text state and mutation helpers.
 - Accept: the existing single-line API and Enter behavior stay compatible.
 - Verify: edit multiple explicit lines and delete across a newline.
-
-## Subtask 024 — Add multiline layout and wrapping
-
-Status: in progress (#43)
-
-- Note: #43 (at the user's request, with 023) draws and hit tests by
-  explicit line: a click or drag lands on the line under the mouse
-  (`GUI_InputLineAt`). Pending: wrapping by the available width.
-
-- Depends on: 023.
-- Scope: calculate visual lines from newlines and available width, with a
-  simple deterministic wrap rule and no retained document tree.
-- Accept: drawing and hit testing use the same line boundaries.
-- Verify: resize the editor and compare caret/selection with wrapped glyphs.
-
-## Subtask 025 — Add vertical navigation and selection
-
-Status: in progress (#43)
-
-- Note: #43 (at the user's request, with 023) ships Up/Down and
-  PageUp/PageDown keeping the x where the vertical move started
-  (`GUI_FocusStatus.multi_goal_x`), Home/End per line (Ctrl+Home/End for the whole
-  text) and their Shift variants (`tests/input_multiline_navigation.c`).
-  Pending: the same moves over wrapped lines (024).
-- Note: the vertical scroll that keeps the caret visible ships in #44
-  (`GUI_FocusStatus.scroll_y`, `GUI_InputScrollY`,
-  `tests/input_multiline_scroll.c`).
-- Note: at the user's request, the next pull request adds a scrollbar drawn
-  like the windows' and mouse wheel scrolling to a multiline input whose text
-  is taller than it; the window that holds it skips the wheel meanwhile
-  (`GUI_Temp.wheel_taken`, `tests/input_multiline_wheel.c`). General scroll
-  regions are still 026–030.
-- Note: in a multiline input the horizontal scroll stops at the end of the
-  widest line (not of the last one) and leaves out the scrollbar
-  (`GUI_InputScrollbarW`, `tests/input_multiline_both.c`).
-
-- Depends on: 024.
-- Scope: implement Up/Down with a preferred x position, multiline Home/End,
-  Shift variants and vertical caret visibility.
-- Accept: navigation crosses wrapped and explicit lines without corrupting
-  UTF-8 state.
-- Verify: exercise short/long lines, blank lines and selections across lines.

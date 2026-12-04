@@ -69,11 +69,12 @@ Every subtask is one reviewable change:
 ## Ordered tasks
 
 1. [Foundation and extraction](done/001-foundation-and-extraction.md) (done) — subtasks 001–011
-2. [Text editing](012-text-editing.md) — subtasks 012–025
-3. [Scrolling, dropdowns and focus](026-scrolling-dropdowns-focus.md) — subtasks 026–034
-4. [Immediate-mode tabs](035-tabs.md) — subtasks 035–039
-5. [Window lifecycle and docking](040-windows-and-docking.md) — subtasks 040–054
-6. [Demo, verification and documentation](055-demo-verification-docs.md) — subtasks 055–058
+2. [Text editing](done/012-text-editing.md) (done) — subtasks 012–023
+3. [Multiline wrapping](024-multiline-wrap.md) — subtasks 024–025
+4. [Scrolling, dropdowns and focus](026-scrolling-dropdowns-focus.md) — subtasks 026–034
+5. [Immediate-mode tabs](035-tabs.md) — subtasks 035–039
+6. [Window lifecycle and docking](040-windows-and-docking.md) — subtasks 040–054
+7. [Demo, verification and documentation](055-demo-verification-docs.md) — subtasks 055–058
 
 Work in numerical order unless a task explicitly says it can be done in
 parallel. Later task files assume the APIs accepted in earlier reviews.
@@ -81,7 +82,8 @@ parallel. Later task files assume the APIs accepted in earlier reviews.
 The "Depends on" lines decide what can start. After foundation (001–011),
 three tracks can advance in parallel and meet at 034 (focus and input routing):
 
-- text editing: 012–025 (012 can start after 002);
+- text editing: 012–023 (012 can start after 002), then multiline
+  wrapping: 024–025;
 - scrolling and dropdowns: 026–033;
 - windows: 040–045 (040 starts after 010).
 
