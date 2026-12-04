@@ -630,13 +630,13 @@ void GUI_DrawInput(
     EndScissorMode();
 
     // Horizontal scroll, kept by GUI_Input
-    float auto_scroll_x     = 0.0f;
+    float scroll_x          = 0.0f;
     float caret_x           = 0.0f;
     if (status == EGUI_ControlStatus_Focused) {
         int text_size   = StringSize(buffer);
         int cursor_idx  = Clamp(blink_cursor, 0, text_size);
         caret_x         = GUI_InputCaretX(buffer, cursor_idx, font);
-        auto_scroll_x   = GUI_CTX.temp->focus_status.scroll_x;
+        scroll_x        = GUI_CTX.temp->focus_status.scroll_x;
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
@@ -649,7 +649,7 @@ void GUI_DrawInput(
                 float start_x   = GUI_InputCaretX(buffer, IntMin(anchor, cursor_idx), font);
                 float end_x     = GUI_InputCaretX(buffer, IntMax(anchor, cursor_idx), font);
                 DrawRectangleRec((Rectangle){
-                    shape.x + border * scale + start_x - auto_scroll_x,
+                    shape.x + border * scale + start_x - scroll_x,
                     shape.y + (border + font_setup->blink_delta.y) * scale,
                     end_x - start_x,
                     font_setup->blink_size.y * scale
@@ -659,14 +659,14 @@ void GUI_DrawInput(
 
         GUI_DrawAdjustedTextEx(buffer,
             (Vector2) {
-                shape.x + (border) * scale - auto_scroll_x,
+                shape.x + (border) * scale - scroll_x,
                 shape.y + (border) * scale
             }, theme_colors.tx_color_0, scale, font);
 
 
         if (status == EGUI_ControlStatus_Focused && blink) {
             DrawRectangleRec((Rectangle){
-                shape.x + border * scale + caret_x - auto_scroll_x,
+                shape.x + border * scale + caret_x - scroll_x,
                 shape.y + (border + font_setup->blink_delta.y) * scale,
                 font_setup->blink_size.x * scale,
                 font_setup->blink_size.y * scale
@@ -715,7 +715,6 @@ void GUI_Input(
     int             blink_cursor    = focus_status->blink_cursor;
     int             select_anchor   = focus_status->select_anchor;
     bool            select_dragging = focus_status->select_dragging;
-    float           scroll_x        = focus_status->scroll_x;
     bool            shift           = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
     bool            ctrl            = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 
@@ -740,8 +739,8 @@ void GUI_Input(
 
         // Only a focused input was drawn with scroll
         if (!was_focused)
-            scroll_x = 0;
-        blink_cursor    = GUI_InputHitTestMouse(shape, buffer, scroll_x, font);
+            focus_status->scroll_x = 0;
+        blink_cursor    = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, font);
 
         // A double click selects the word
         bool double_click = was_focused && GUI_IsDoubleClick();
@@ -773,7 +772,7 @@ void GUI_Input(
         bool    mouse_moved = mouse.x != mouse_last.x || mouse.y != mouse_last.y;
         bool    outside     = mouse.x < inner_left || mouse.x > inner_right;
         if (select_dragging && !just_focused && (mouse_moved || outside))
-            blink_cursor = GUI_InputHitTestMouse(shape, buffer, scroll_x, font);
+            blink_cursor = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, font);
 
         // Handle text input
         int key = GetCharPressed();
@@ -913,7 +912,7 @@ void GUI_Input(
         bool  changed   = blink_cursor != focus_status->blink_cursor || text_size != size_start;
         float margin    = changed ? 0.1f : 0.0f;
         float target    = changed && just_focused ? 0.3f : margin;
-        scroll_x = GUI_InputScrollX(shape, buffer, blink_cursor, scroll_x, margin, target, font);
+        focus_status->scroll_x = GUI_InputScrollX(shape, buffer, blink_cursor, focus_status->scroll_x, margin, target, font);
 
         // Show the caret right after it moves
         if (moved) {
@@ -944,7 +943,6 @@ void GUI_Input(
     focus_status->blink_cursor             = blink_cursor;
     focus_status->select_anchor            = select_anchor;
     focus_status->select_dragging          = select_dragging;
-    focus_status->scroll_x                 = scroll_x;
 
     GUI_DrawInput(box, buffer, blink_cursor, status, blink_state);
 }
