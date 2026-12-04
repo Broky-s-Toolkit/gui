@@ -764,8 +764,10 @@ void GUI_Input(
                 }
             }
 
-            // Default cases
-            bool valid = false;
+            // Default cases; a valid character replaces the selection
+            int  select_start   = IntMin(select_anchor, blink_cursor);
+            int  select_end     = IntMax(select_anchor, blink_cursor);
+            bool valid          = false;
             switch (type) {
             case EGUI_Input_Text:
                 valid = GUI_Utf8IsLatin1Printable(key);
@@ -777,7 +779,8 @@ void GUI_Input(
                 break;
             case EGUI_Input_Float:
                 if ((key >= '0' && key <= '9') ||
-                    (key == '.' && strchr(buffer, '.') == NULL)) {
+                    (key == '.' && memchr(buffer, '.', select_start) == NULL &&
+                                   strchr(buffer + select_end, '.') == NULL)) {
                     valid = true;
                 }
                 break;
@@ -786,21 +789,27 @@ void GUI_Input(
             if (valid) {
                 int typed_size = 0;
                 const char *typed = CodepointToUTF8(key, &typed_size);
-                blink_cursor = GUI_TextInsert(buffer, buffer_size, blink_cursor, typed, typed_size);
+                blink_cursor  = GUI_TextReplace(buffer, buffer_size, select_start, select_end, typed, typed_size);
+                select_anchor = blink_cursor;
                 text_size = StringSize(buffer);
             }
             key = GetCharPressed();
         }
 
-        // Erase
-        if (IsKeyPressed(KEY_BACKSPACE) && blink_cursor > 0) {
-            int start = GUI_Utf8Prev(buffer, text_size, blink_cursor);
-            blink_cursor = GUI_TextErase(buffer, buffer_size, start, blink_cursor);
+        // Erase the selection, or else the codepoint before (Backspace) or
+        // after (Delete) the caret
+        bool selected = select_anchor != blink_cursor;
+        if (IsKeyPressed(KEY_BACKSPACE) && (selected || blink_cursor > 0)) {
+            int start = selected ? IntMin(select_anchor, blink_cursor) : GUI_Utf8Prev(buffer, text_size, blink_cursor);
+            blink_cursor  = GUI_TextErase(buffer, buffer_size, start, IntMax(select_anchor, blink_cursor));
+            select_anchor = blink_cursor;
             text_size = StringSize(buffer);
+            selected  = false;
         }
-        if (IsKeyPressed(KEY_DELETE) && blink_cursor < text_size) {
-            int end = GUI_Utf8Next(buffer, text_size, blink_cursor);
-            blink_cursor = GUI_TextErase(buffer, buffer_size, blink_cursor, end);
+        if (IsKeyPressed(KEY_DELETE) && (selected || blink_cursor < text_size)) {
+            int end = selected ? IntMax(select_anchor, blink_cursor) : GUI_Utf8Next(buffer, text_size, blink_cursor);
+            blink_cursor  = GUI_TextErase(buffer, buffer_size, IntMin(select_anchor, blink_cursor), end);
+            select_anchor = blink_cursor;
             text_size = StringSize(buffer);
         }
 
