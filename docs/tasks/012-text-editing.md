@@ -213,6 +213,9 @@ Status: in progress (#43)
   is taller than it; the window that holds it skips the wheel meanwhile
   (`GUI_Temp.wheel_taken`, `tests/input_multiline_wheel.c`). General scroll
   regions are still 026–030.
+- Note: in a multiline input the horizontal scroll stops at the end of the
+  widest line (not of the last one) and leaves out the scrollbar
+  (`GUI_InputScrollbarW`, `tests/input_multiline_both.c`).
 
 - Depends on: 024.
 - Scope: implement Up/Down with a preferred x position, multiline Home/End,

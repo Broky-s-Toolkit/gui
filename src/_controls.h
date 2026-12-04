@@ -45,6 +45,7 @@ float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputCaretY(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, float margin, float target, EGUI_Font font);
 float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scroll_y, bool show_caret, EGUI_Font font);
+float GUI_InputScrollbarW(Rectangle shape, const char *buffer, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 int  GUI_InputLineAt(const char *buffer, int line);
 int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, float scroll_y, EGUI_Font font);
@@ -571,11 +572,15 @@ float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scr
 {
     float end_right = 0.9f;
     float scale     = GUI_CTX.state->scale;
-    float visible_w = shape.width - (2.0f * GUI_GetFontSetup(font)->border * scale);
+    float visible_w = shape.width - (2.0f * GUI_GetFontSetup(font)->border * scale)
+                      - GUI_InputScrollbarW(shape, buffer, font);
     float caret_w   = GUI_GetFontSetup(font)->blink_size.x * scale;
     int   size      = StringSize(buffer);
     float caret_x   = GUI_InputCaretX(buffer, Clamp(caret, 0, size), font);
-    float end_x     = GUI_InputCaretX(buffer, size, font);
+    float end_x     = 0.0f;     // End of the widest line
+    for (int i = 0; i <= size; i++)
+        if (i == size || buffer[i] == '\n')
+            end_x = fmaxf(end_x, GUI_InputCaretX(buffer, i, font));
 
     // Right, with the whole caret inside
     if (caret_x + caret_w - scroll_x > visible_w * (1.0f - margin))
@@ -612,6 +617,18 @@ float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scr
         scroll_y = end_y + text_h - visible_h;
     if (scroll_y < 0) scroll_y = 0;
     return scroll_y;
+}
+
+// Width of the scrollbar of a multiline text taller than the input (drawn
+// inside its right border), or 0 without it.
+float GUI_InputScrollbarW(Rectangle shape, const char *buffer, EGUI_Font font)
+{
+    GUI_FontSetup *setup = GUI_GetFontSetup(font);
+    float scale     = GUI_CTX.state->scale;
+    float text_h    = GUI_MeasureText("a", font, scale).y;
+    float end_y     = GUI_InputCaretY(buffer, StringSize(buffer), font);
+    float visible_h = shape.height - (2.0f * setup->border + setup->delta.y) * scale;
+    return end_y > 0 && end_y + text_h > visible_h ? setup->border * scale * 3 : 0.0f;
 }
 
 // Codepoint boundary of the first line of `buffer` whose caret is nearest to
@@ -752,7 +769,7 @@ void GUI_DrawInput(
     float text_h    = GUI_MeasureText("a", font, scale).y;
     float end_y     = GUI_InputCaretY(buffer, StringSize(buffer), font);
     float visible_h = shape.height - (2.0f * border + font_setup->delta.y) * scale;
-    if (end_y > 0 && end_y + text_h > visible_h) {
+    if (GUI_InputScrollbarW(shape, buffer, font) > 0) {
         Rectangle track = {
             shape.x + shape.width - border * scale * 4,
             shape.y + border * scale,
@@ -1052,10 +1069,8 @@ void GUI_Input(
         // The wheel scrolls a multiline input under the mouse; the caret
         // is kept visible only when it moved or the text changed
         // (only when the text is taller than the input)
-        float text_h    = GUI_MeasureText("a", font, GUI_CTX.state->scale).y;
-        float visible_h = inner_bot - inner_top - GUI_GetFontSetup(font)->delta.y * GUI_CTX.state->scale;
         bool  scrolls   = type == EGUI_Input_Multi && is_cursor_over &&
-                          GUI_InputCaretY(buffer, text_size, font) + text_h > visible_h;
+                          GUI_InputScrollbarW(shape, buffer, font) > 0;
         float wheel     = scrolls ? GetMouseWheelMove() : 0.0f;
         if (scrolls)
             GUI_CTX.temp->wheel_taken = true;
