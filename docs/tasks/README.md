@@ -69,7 +69,7 @@ Every subtask is one reviewable change:
 ## Ordered tasks
 
 1. [Foundation and extraction](done/001-foundation-and-extraction.md) (done) — subtasks 001–011
-2. [Text editing](012-text-editing.md) (done) — subtasks 012–023
+2. [Text editing](done/012-text-editing.md) (done) — subtasks 012–023
 3. [Multiline wrapping](024-multiline-wrap.md) — subtasks 024–025
 4. [Scrolling, dropdowns and focus](026-scrolling-dropdowns-focus.md) — subtasks 026–034
 5. [Immediate-mode tabs](035-tabs.md) — subtasks 035–039
