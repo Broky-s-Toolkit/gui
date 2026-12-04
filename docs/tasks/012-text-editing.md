@@ -122,6 +122,9 @@ Status: done (#35, Shift+arrows/Home/End, `tests/input_selection.c`)
 
 - Note: Ctrl+Left/Right (with Shift, to select) jumps by space-separated
   words; it ships in #38 at the user's request (`tests/input_words.c`).
+- Note: double-click selects the word under the mouse, up to a space or a
+  sign (`.`, `,`, `¿`...); on a sign or a space it selects that run. It ships
+  at the user's request (`GUI_TextWordAt`, `tests/input_double_click.c`).
 
 - Depends on: 016, 017.
 - Scope: implement Shift+Left/Right/Home/End and collapse selection on an

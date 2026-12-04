@@ -370,6 +370,8 @@ typedef struct {
     int             blink_cursor;                   // Caret position
     int             select_anchor;                  // Other end of the selection; equal to blink_cursor when empty
     bool            select_dragging;                // Left button held since it placed the caret
+    double          click_time;                     // GetTime() of the last single click, 0 after a double click
+    Vector2         click_position;                 // Mouse position of the last click
 } GUI_FocusStatus;
 
 typedef struct {
