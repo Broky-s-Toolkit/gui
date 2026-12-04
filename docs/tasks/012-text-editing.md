@@ -168,7 +168,11 @@ Status: done (#42, `GUI_FocusStatus.scroll_x`, `tests/input_scroll.c`)
 
 ## Subtask 023 — Add a minimal multiline input API
 
-Status: pending
+Status: in progress (#43)
+
+- Note: #43 adds `EGUI_Input_Multiline` and draws the caret on its line
+  (`GUI_InputCaretY`). A click still places the caret by x only and a
+  selection is drawn as one rectangle; both follow the lines in 024.
 
 - Depends on: 014, 022.
 - Scope: add an input option or additive control that accepts newline insertion
