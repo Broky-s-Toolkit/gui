@@ -207,8 +207,12 @@ Status: in progress (#43)
   Pending: the same moves over wrapped lines (024).
 - Note: the vertical scroll that keeps the caret visible ships in #44
   (`GUI_FocusStatus.scroll_y`, `GUI_InputScrollY`,
-  `tests/input_multiline_scroll.c`). Mouse wheel scrolling inside an input is
-  left to the scroll regions of 027/030.
+  `tests/input_multiline_scroll.c`).
+- Note: at the user's request, the next pull request adds a scrollbar drawn
+  like the windows' and mouse wheel scrolling to a multiline input whose text
+  is taller than it; the window that holds it skips the wheel meanwhile
+  (`GUI_Temp.wheel_taken`, `tests/input_multiline_wheel.c`). General scroll
+  regions are still 026–030.
 
 - Depends on: 024.
 - Scope: implement Up/Down with a preferred x position, multiline Home/End,

@@ -272,10 +272,6 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
         window->scroll_offset = 0;
     } else {
         workspace.width -= border * scale * 3; // Reserve some space
-        if (is_cursor_over) {
-            float wheel = GetMouseWheelMove();
-            if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_SCROLL_SPEED;
-        }
         window->scroll_offset = Clamp(window->scroll_offset, 0, window->content_height - workspace.height);
     }
     window->workspace = workspace;

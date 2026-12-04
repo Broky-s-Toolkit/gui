@@ -394,6 +394,7 @@ typedef struct {
     Vector2         cursor_current;
     bool            cursor_over_gui;                // True if the pointer is over any of the elements in the GUI
     bool            cursor_double_click;            // The left button was double-clicked this frame
+    bool            wheel_taken;                    // A control of the current window took the wheel: the window skips it
     double          click_time;                     // GetTime() of the last single click, 0 after a double click
     Vector2         click_position;                 // Cursor position of the last click
     Vector2         cursor_trail[GUI_MAX_TRAIL];
