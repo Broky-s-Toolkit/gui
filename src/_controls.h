@@ -42,7 +42,7 @@ void GUI_Text(GUI_Box box, const char* text);
 // > INPUTS
 void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStatus status, bool blink);
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
-float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, EGUI_Font font);
+float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, float margin, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, EGUI_Font font);
 bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot);
@@ -545,27 +545,31 @@ float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font)
 
 // Horizontal scroll of a focused input with the caret at byte `caret`; the
 // text is drawn shifted left by this amount. It keeps `scroll_x` (the scroll
-// of the previous frame) while the caret stays between 10% and 90% of the
-// visible width, and never scrolls further than the end of the text at 90%.
-float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, EGUI_Font font)
+// of the previous frame) while the caret stays `margin` (a fraction of the
+// visible width) away from both edges, and never scrolls further than the end
+// of the text at 90%. Keys use a margin of 0.1; the mouse uses 0, so the text
+// does not move under a click.
+float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, float margin, EGUI_Font font)
 {
-    float auto_scroll_right = 0.9f;
-    float auto_scroll_left  = 0.1f;
+    float auto_scroll_right = 1.0f - margin;
+    float auto_scroll_left  = margin;
+    float end_right         = 0.9f;
     float scale     = GUI_CTX.state->scale;
     float visible_w = shape.width - (2.0f * GUI_GetFontSetup(font)->border * scale);
+    float caret_w   = GUI_GetFontSetup(font)->blink_size.x * scale;
     int   size      = StringSize(buffer);
     float caret_x   = GUI_InputCaretX(buffer, Clamp(caret, 0, size), font);
     float end_x     = GUI_InputCaretX(buffer, size, font);
 
-    // Right
-    if (caret_x - scroll_x > visible_w * auto_scroll_right)
-        scroll_x = caret_x - visible_w * auto_scroll_right;
+    // Right, with the whole caret inside
+    if (caret_x + caret_w - scroll_x > visible_w * auto_scroll_right)
+        scroll_x = caret_x + caret_w - visible_w * auto_scroll_right;
     // Left
     else if (caret_x - scroll_x < visible_w * auto_scroll_left)
         scroll_x = caret_x - visible_w * auto_scroll_left;
 
-    if (scroll_x > end_x - visible_w * auto_scroll_right)
-        scroll_x = end_x - visible_w * auto_scroll_right;
+    if (scroll_x > end_x - visible_w * end_right)
+        scroll_x = end_x - visible_w * end_right;
     if (scroll_x < 0) scroll_x = 0;
     return scroll_x;
 }
@@ -764,6 +768,7 @@ void GUI_Input(
             select_dragging = false;
         if (select_dragging && !just_focused)
             blink_cursor = GUI_InputHitTestMouse(shape, buffer, scroll_x, font);
+        int caret_start = blink_cursor;     // After the mouse, before keys and edits
 
         // Handle text input
         int key = GetCharPressed();
@@ -896,8 +901,11 @@ void GUI_Input(
             blink_cursor  = text_size;
             moved = true;
         }
-        // Keep the caret visible after any change, also of the input width
-        scroll_x = GUI_InputScrollX(shape, buffer, blink_cursor, scroll_x, font);
+        // Keep the caret visible, with a margin when keys or edits moved it.
+        // Otherwise (mouse, idle frames, resizing) it only has to be inside
+        // the input: a margin would move the text under a held click.
+        bool by_keys = blink_cursor != caret_start || text_size != size_start;
+        scroll_x = GUI_InputScrollX(shape, buffer, blink_cursor, scroll_x, by_keys ? 0.1f : 0.0f, font);
 
         // Show the caret right after it moves
         if (moved) {

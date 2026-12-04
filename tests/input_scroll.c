@@ -45,13 +45,20 @@ static float VisibleWidth(void)
     return shape.width - 2 * GUI_GetFontSetup(EGUI_Font_Default)->border;
 }
 
-// The caret is drawn inside the input.
+// The whole caret is drawn inside the input.
+static bool IsVisible(void)
+{
+    float x  = GUI_InputCaretX(text, Caret(), EGUI_Font_Default) - Scroll();
+    float w  = GUI_GetFontSetup(EGUI_Font_Default)->blink_size.x;
+    return x >= 0 && x + w <= VisibleWidth();
+}
+
 static void ExpectVisible(const char *name)
 {
     float x  = GUI_InputCaretX(text, Caret(), EGUI_Font_Default) - Scroll();
     char  what[128];
     snprintf(what, sizeof(what), "%s: caret %d at x %.1f of %.1f", name, Caret(), x, VisibleWidth());
-    TEST_Expect(what, x >= 0 && x <= VisibleWidth());
+    TEST_Expect(what, IsVisible());
 }
 
 static void ExpectScroll(const char *name, bool ok)
@@ -75,8 +82,7 @@ static int Walk(const char *name, int key)
         float scroll = Scroll();
         Key(key);
         if (Caret() == caret) break;
-        float x = GUI_InputCaretX(text, Caret(), EGUI_Font_Default) - Scroll();
-        visible = visible && x >= 0 && x <= VisibleWidth();
+        visible = visible && IsVisible();
         smooth  = smooth && fabsf(Scroll() - scroll) <= glyph + 0.01f;
         if (Scroll() == scroll) still++;
     }
@@ -86,6 +92,24 @@ static int Walk(const char *name, int key)
     snprintf(what, sizeof(what), "%s: no jumps", name);
     TEST_Expect(what, smooth);
     return still;
+}
+
+// Presses at `x` and holds the button still for a while: the text does not
+// move under the mouse, so no selection grows.
+static void HoldClick(const char *name, float x)
+{
+    float scroll = Scroll();
+    TEST_Click((Vector2){ x, shape.y + 15 });
+    TEST_Drag((Vector2){ x, shape.y + 15 });
+    Frame();
+    int caret = Caret();
+    for (int i = 0; i < 30; i++) Frame();
+    TEST_Release(); Frame();
+    char what[128];
+    snprintf(what, sizeof(what), "%s: scroll %.1f (was %.1f), anchor %d caret %d (clicked %d)",
+        name, Scroll(), scroll, gui_temp.focus_status.select_anchor, Caret(), caret);
+    TEST_Expect(what, Scroll() == scroll && Caret() == caret && gui_temp.focus_status.select_anchor == caret);
+    ExpectVisible(name);
 }
 
 int main(void)
@@ -126,6 +150,12 @@ int main(void)
     TEST_Click((Vector2){ x, shape.y + 15 }); Frame();
     TEST_Expect("click on the drawn boundary 33", Caret() == 33);
 
+    // Holding a click near an edge neither scrolls nor selects
+    Key(KEY_HOME);
+    HoldClick("hold near the right edge", inner_x + VisibleWidth() - 3);
+    Key(KEY_END);
+    HoldClick("hold near the left edge", inner_x + 3);
+
     // Dragging past the right edge scrolls to the end
     Key(KEY_HOME);
     TEST_Click((Vector2){ shape.x + 5, shape.y + 15 }); Frame();
@@ -161,7 +191,7 @@ int main(void)
     ExpectScroll("wide enough for the text", Scroll() == 0);
     ExpectVisible("wider input");
     shape.width = 120;  Frame();
-    ExpectScroll("narrow again", Scroll() == end_scroll);
+    ExpectVisible("narrow again");
 
     // Another input starts unscrolled
     TEST_Click((Vector2){ 10, 400 }); Frame();
