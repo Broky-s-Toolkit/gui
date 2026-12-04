@@ -42,6 +42,7 @@ void GUI_Text(GUI_Box box, const char* text);
 // > INPUTS
 void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStatus status, bool blink);
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
+float GUI_InputCaretY(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, float margin, float target, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, EGUI_Font font);
@@ -535,12 +536,27 @@ void GUI_Text(GUI_Box box, const char* text)
 // > INPUTS
 // X of the caret at byte `offset`, relative to the inner left edge of the
 // input (shape.x + border * scale). Drawing and hit testing both use it.
+// It is measured from the start of the caret's line.
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font)
 {
     GUI_FontSetup *font_setup = GUI_GetFontSetup(font);
     float scale = GUI_CTX.state->scale;
+    int line_start = offset;
+    while (line_start > 0 && buffer[line_start - 1] != '\n') line_start--;
     return font_setup->blink_delta.x * scale
-        + GUI_MeasureAdjustedText(TextSubtext(buffer, 0, offset), font).x;
+        + GUI_MeasureAdjustedText(TextSubtext(buffer, line_start, offset - line_start), font).x;
+}
+
+// Y of the caret at byte `offset`, relative to its first line: one line
+// height (as the text is drawn) per newline before it.
+float GUI_InputCaretY(const char *buffer, int offset, EGUI_Font font)
+{
+    float scale  = GUI_CTX.state->scale;
+    float line_h = GUI_MeasureText("a\na", font, scale).y - GUI_MeasureText("a", font, scale).y;
+    int   lines  = 0;
+    for (int i = 0; i < offset && buffer[i] != '\0'; i++)
+        if (buffer[i] == '\n') lines++;
+    return lines * line_h;
 }
 
 // Horizontal scroll of a focused input with the caret at byte `caret`; the
@@ -667,7 +683,7 @@ void GUI_DrawInput(
         if (status == EGUI_ControlStatus_Focused && blink) {
             DrawRectangleRec((Rectangle){
                 shape.x + border * scale + caret_x - scroll_x,
-                shape.y + (border + font_setup->blink_delta.y) * scale,
+                shape.y + (border + font_setup->blink_delta.y) * scale + GUI_InputCaretY(buffer, blink_cursor, font),
                 font_setup->blink_size.x * scale,
                 font_setup->blink_size.y * scale
             }, ColorAlpha(theme_colors.tx_color_0, font_setup->blink_alpha));
@@ -686,6 +702,8 @@ bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot)
         return codepoint >= '0' && codepoint <= '9';
     case EGUI_Input_Float:
         return (codepoint >= '0' && codepoint <= '9') || (codepoint == '.' && !has_dot);
+    case EGUI_Input_Multiline:
+        return GUI_Utf8IsLatin1Printable(codepoint) || codepoint == '\n';
     }
     return false;
 }
@@ -813,6 +831,14 @@ void GUI_Input(
                 text_size = StringSize(buffer);
             }
             key = GetCharPressed();
+        }
+
+        // Enter starts a new line, over the selection
+        if (type == EGUI_Input_Multiline && IsKeyEnterPressed()) {
+            blink_cursor  = GUI_TextReplace(buffer, buffer_size,
+                IntMin(select_anchor, blink_cursor), IntMax(select_anchor, blink_cursor), "\n", 1);
+            select_anchor = blink_cursor;
+            text_size = StringSize(buffer);
         }
 
         // Erase the selection, or else the codepoint before (Backspace) or

@@ -31,7 +31,8 @@ typedef enum {
 typedef enum {
     EGUI_Input_Text,      // editable ASCII text
     EGUI_Input_Int,       // integer numeric input
-    EGUI_Input_Float      // floating numeric input
+    EGUI_Input_Float,     // floating numeric input
+    EGUI_Input_Multiline  // editable text with explicit lines: Enter inserts a newline
 } EGUI_InputType;
 
 /*
