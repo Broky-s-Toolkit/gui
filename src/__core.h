@@ -388,6 +388,9 @@ typedef struct {
     Vector2         cursor_last;
     Vector2         cursor_current;
     bool            cursor_over_gui;                // True if the pointer is over any of the elements in the GUI
+    bool            cursor_double_click;            // The left button was double-clicked this frame
+    double          click_time;                     // GetTime() of the last single click, 0 after a double click
+    Vector2         click_position;                 // Cursor position of the last click
     Vector2         cursor_trail[GUI_MAX_TRAIL];
     // Window
     int                 window_current_id;          // ID of the window that is being processed
@@ -432,6 +435,7 @@ void            GUI_AfterWindowContents(GUI_Window* window);
 bool            GUI_IsCursorOverGui(void);
 bool            GUI_IsCurrentWindowTarget(int window_id);
 bool            GUI_IsCursorOverOverlay(void);
+bool            GUI_IsDoubleClick(void);
 // > FRAME PIPELINE
 void            GUI_BeginDraw(EGUI_Cursor cursor_style);
 void            GUI_ResetStyleDefaults(void);

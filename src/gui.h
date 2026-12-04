@@ -161,6 +161,13 @@ bool GUI_IsCursorOverOverlay(void)
     bool is_cursor_over = CheckCollisionPointRec(cursor, shape);
     return is_cursor_over;
 }
+
+// True in the frame of a second left click at the same place (within 4 px)
+// less than 0.4 s after the first one; a third click starts over.
+bool GUI_IsDoubleClick(void)
+{
+    return GUI_CTX.temp->cursor_double_click;
+}
 // < CURSOR
 
 // > FRAME PIPELINE
@@ -176,6 +183,18 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         GUI_CTX.temp->control_focus_ptr = NULL;
+    }
+
+    // Double click (GUI_IsDoubleClick)
+    GUI_Temp *temp              = GUI_CTX.temp;
+    Vector2 cursor              = temp->cursor_current;
+    temp->cursor_double_click   = false;
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        temp->cursor_double_click   = GetTime() - temp->click_time < 0.4 &&
+                                      fabsf(cursor.x - temp->click_position.x) < 4 &&
+                                      fabsf(cursor.y - temp->click_position.y) < 4;
+        temp->click_time            = temp->cursor_double_click ? 0 : GetTime();
+        temp->click_position        = cursor;
     }
 }
 

@@ -736,10 +736,16 @@ void GUI_Input(
 
         // Only a focused input was drawn with scroll
         blink_cursor    = GUI_InputHitTestMouse(shape, buffer, blink_cursor, was_focused, font);
+
+        // A double click selects the word
+        bool double_click = was_focused && GUI_IsDoubleClick();
+        if (double_click) {
+            GUI_TextWordAt(buffer, StringSize(buffer), blink_cursor, &select_anchor, &blink_cursor);
         // Shift+click extends the selection of the focused input
-        if (!(was_focused && shift))
+        } else if (!(was_focused && shift)) {
             select_anchor = blink_cursor;
-        select_dragging = true;
+        }
+        select_dragging = !double_click;
     }
 
     // Focused
