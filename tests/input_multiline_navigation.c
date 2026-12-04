@@ -27,7 +27,7 @@ static void Frame(void)
     BeginTextureMode(gui_state.buffer);
     ClearBackground(BLACK);
     GUI_BeginDraw(EGUI_Cursor_Default);
-        GUI_Input(GUI_MakeBox(lines_shape),  lines,  lines,  sizeof(lines),  EGUI_Input_Multiline);
+        GUI_Input(GUI_MakeBox(lines_shape),  lines,  lines,  sizeof(lines),  EGUI_Input_Multi);
         GUI_Input(GUI_MakeBox(single_shape), single, single, sizeof(single), EGUI_Input_Text);
     GUI_EndDraw();
     EndTextureMode();

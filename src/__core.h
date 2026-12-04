@@ -32,7 +32,7 @@ typedef enum {
     EGUI_Input_Text,      // editable ASCII text
     EGUI_Input_Int,       // integer numeric input
     EGUI_Input_Float,     // floating numeric input
-    EGUI_Input_Multiline  // editable text with explicit lines: Enter inserts a newline
+    EGUI_Input_Multi      // editable text with explicit lines: Enter inserts a newline
 } EGUI_InputType;
 
 /*
@@ -372,9 +372,8 @@ typedef struct {
     int             select_anchor;                  // Other end of the selection; equal to blink_cursor when empty
     bool            select_dragging;                // Left button held since it placed the caret
     float           scroll_x;                       // Horizontal scroll, kept between frames (GUI_InputScrollX)
-    bool            multiline;                      // The focused input is EGUI_Input_Multiline
-    bool            has_goal_x;                     // Up/Down keep goal_x until another move or edit
-    float           goal_x;                         // Caret x where Up/Down started (GUI_InputCaretX)
+    EGUI_InputType  type;                           // Type of the focused input
+    float           multi_goal_x;                   // Caret x where Up/Down started (GUI_InputCaretX); none if 0
 } GUI_FocusStatus;
 
 typedef struct {

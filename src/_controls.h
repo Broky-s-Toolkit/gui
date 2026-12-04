@@ -667,7 +667,7 @@ void GUI_DrawInput(
     float scroll_x          = 0.0f;
     float caret_x           = 0.0f;
     // A multiline caret or selection covers one line of text, as drawn
-    bool  multiline         = GUI_CTX.temp->focus_status.multiline;
+    bool  multiline         = GUI_CTX.temp->focus_status.type == EGUI_Input_Multi;
     float line_h            = multiline ? GUI_MeasureText("a", font, scale).y : font_setup->blink_size.y * scale;
     float line_top          = shape.y + (border + (multiline ? font_setup->delta.y : font_setup->blink_delta.y)) * scale;
     if (status == EGUI_ControlStatus_Focused) {
@@ -731,7 +731,7 @@ bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot)
         return codepoint >= '0' && codepoint <= '9';
     case EGUI_Input_Float:
         return (codepoint >= '0' && codepoint <= '9') || (codepoint == '.' && !has_dot);
-    case EGUI_Input_Multiline:
+    case EGUI_Input_Multi:
         return GUI_Utf8IsLatin1Printable(codepoint) || codepoint == '\n';
     }
     return false;
@@ -863,7 +863,7 @@ void GUI_Input(
         }
 
         // Enter starts a new line, over the selection
-        if (type == EGUI_Input_Multiline && IsKeyEnterPressed()) {
+        if (type == EGUI_Input_Multi && IsKeyEnterPressed()) {
             blink_cursor  = GUI_TextReplace(buffer, buffer_size,
                 IntMin(select_anchor, blink_cursor), IntMax(select_anchor, blink_cursor), "\n", 1);
             select_anchor = blink_cursor;
@@ -944,15 +944,14 @@ void GUI_Input(
             moved = true;
         }
         // Up/Down (one line) and PageUp/PageDown (the lines that fit in the
-        // input): the nearest caret to goal_x on that line, or the start or
+        // input): the nearest caret to multi_goal_x on that line, or the start or
         // end of the text past the first or last line
         bool up       = IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_PAGE_UP);
         bool down     = IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_PAGE_DOWN);
-        bool vertical = type == EGUI_Input_Multiline && (up || down);
+        bool vertical = type == EGUI_Input_Multi && (up || down);
         if (vertical) {
-            if (!focus_status->has_goal_x)
-                focus_status->goal_x = GUI_InputCaretX(buffer, blink_cursor, font);
-            focus_status->has_goal_x = true;
+            if (focus_status->multi_goal_x <= 0)
+                focus_status->multi_goal_x = GUI_InputCaretX(buffer, blink_cursor, font);
             float line_h    = GUI_InputCaretY("\n", 1, font);
             float inner_h   = shape.height - 2.0f * GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
             int   steps     = IsKeyPressed(KEY_PAGE_UP) || IsKeyPressed(KEY_PAGE_DOWN) ? IntMax(1, (int)(inner_h / line_h)) : 1;
@@ -963,7 +962,7 @@ void GUI_Input(
             int next = GUI_InputLineAt(buffer, line);
             blink_cursor = line < 0         ? 0 :
                            line > last_line ? text_size :
-                           next + GUI_InputHitTest(buffer + next, focus_status->goal_x, font);
+                           next + GUI_InputHitTest(buffer + next, focus_status->multi_goal_x, font);
             moved = true;
         }
         // Home/End: start/end of the caret's line, or of the text with Ctrl
@@ -986,7 +985,7 @@ void GUI_Input(
         }
         // Any other caret move or edit forgets the x of Up/Down
         if (!vertical && (blink_cursor != focus_status->blink_cursor || text_size != size_start || just_focused))
-            focus_status->has_goal_x = false;
+            focus_status->multi_goal_x = 0;
         // Keep the caret visible, with a margin of 10% when it moved or the
         // text changed. A click there brings the caret to 30%, so clicking
         // near an edge shows more text. Otherwise (idle frames, resizing) it
@@ -1026,7 +1025,7 @@ void GUI_Input(
     focus_status->select_anchor            = select_anchor;
     focus_status->select_dragging          = select_dragging;
     if (is_focused)
-        focus_status->multiline            = type == EGUI_Input_Multiline;
+        focus_status->type                 = type;
 
     GUI_DrawInput(box, buffer, blink_cursor, status, blink_state);
 }

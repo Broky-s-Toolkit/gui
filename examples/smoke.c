@@ -81,7 +81,7 @@ int main(void)
 
             // Enter inserts a newline
             GUI_Text (GUI_MakeBox((Rectangle){ 530, 100, 240, 30 }), "Multiline");
-            GUI_Input(GUI_MakeBox((Rectangle){ 530, 140, 240, 110 }), text_lines, text_lines, sizeof(text_lines), EGUI_Input_Multiline);
+            GUI_Input(GUI_MakeBox((Rectangle){ 530, 140, 240, 110 }), text_lines, text_lines, sizeof(text_lines), EGUI_Input_Multi);
 
             GUI_UpdateAndDrawWindows(GetScreenRect());
             // Close the splash when the first click ends, so a move started
