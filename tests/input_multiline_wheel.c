@@ -108,6 +108,14 @@ int main(void)
     ExpectFloat("wheel up", ScrollY(), max_scroll - GUI_SCROLL_SPEED);
     ExpectFloat("window still unscrolled", window->scroll_offset, 0.0f);
 
+    // A wheel move in the frame the mouse enters the input does not reach
+    // the window either
+    TEST_IN.mouse = over_window;            Frame();
+    float before  = ScrollY();
+    TEST_Wheel(over_input, -1.0f);          Frame();
+    ExpectFloat("wheel when entering the input", ScrollY(), before + GUI_SCROLL_SPEED);
+    ExpectFloat("window unscrolled when entering", window->scroll_offset, 0.0f);
+
     // Moving the caret shows it again
     TEST_Key(KEY_DOWN);                     Frame();
     ExpectFloat("a caret move shows the caret", ScrollY(), GUI_InputCaretY(lines, 3, font));
