@@ -172,8 +172,12 @@ Status: in progress (#43)
 
 - Note: #43 adds `EGUI_Input_Multiline` and draws the caret (one line high)
   and the selection (one rectangle per line) on their lines
-  (`GUI_InputCaretY`, `GUI_FocusStatus.multiline`). A click still places the
-  caret by x only; it follows the lines in 024.
+  (`GUI_InputCaretY`, `GUI_FocusStatus.multiline`).
+- Note: at the user's request #43 also ships, ahead of 024 and 025, a click
+  or drag on the line under the mouse (`GUI_InputLineAt`) and Up/Down (with
+  Shift) keeping the x where the vertical move started
+  (`GUI_FocusStatus.goal_x`, `tests/input_multiline_navigation.c`). Still
+  pending: wrapping (024), Home/End per line and vertical scroll (025).
 
 - Depends on: 014, 022.
 - Scope: add an input option or additive control that accepts newline insertion
