@@ -1,7 +1,10 @@
 // Moving between the lines of a multiline input (asked for with task 023,
 // ahead of 024/025): a click or a drag places the caret on the line under the
 // mouse; Up and Down move one line, keeping the x where the vertical move
-// started; Shift extends the selection. A single-line input ignores Up/Down.
+// started; Shift extends the selection. Home and End go to the start and end
+// of the line, Ctrl+Home and Ctrl+End to those of the text. PageUp and
+// PageDown move the lines that fit in the input. A single-line input ignores
+// Up/Down and PageUp/PageDown.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -50,6 +53,7 @@ static void Focus(char *buffer, const char *value, Rectangle shape, int caret)
 
 static void Key(int key)            { TEST_Key(key); Frame(); }
 static void ShiftKey(int key)       { TEST_HoldKey(KEY_LEFT_SHIFT); Key(key); TEST_ReleaseKeys(); }
+static void CtrlKey(int key)        { TEST_HoldKey(KEY_LEFT_CONTROL); Key(key); TEST_ReleaseKeys(); }
 
 static void Expect(const char *name, int anchor, int caret)
 {
@@ -108,8 +112,8 @@ int main(void)
     Key(KEY_DOWN);  Expect("down keeps the x", 15, 15);
     Key(KEY_UP);    Expect("up to a short line", 9, 9);
     Key(KEY_UP);    Expect("up keeps the x", 5, 5);
-    Key(KEY_HOME);  Key(KEY_DOWN);
-    Expect("a horizontal move sets a new x", 7, 7);
+    Key(KEY_LEFT);  Key(KEY_LEFT);  Key(KEY_LEFT);  Key(KEY_LEFT);  Key(KEY_DOWN);
+    Expect("a horizontal move sets a new x", 8, 8);
 
     // Past the first or last line, to the start or end
     Focus(lines, TEXT, lines_shape, 3);
@@ -123,10 +127,45 @@ int main(void)
     ShiftKey(KEY_DOWN);     Expect("shift+down again", 2, 12);
     Key(KEY_UP);            Expect("up collapses", 9, 9);
 
+    // Home and End stay on the caret's line; with Ctrl, the whole text
+    Focus(lines, TEXT, lines_shape, 8);
+    Key(KEY_END);           Expect("end of line 1", 9, 9);
+    Key(KEY_HOME);          Expect("home of line 1", 7, 7);
+    Key(KEY_HOME);          Expect("home again stays", 7, 7);
+    Focus(lines, TEXT, lines_shape, 12);
+    Key(KEY_HOME);          Expect("home of the last line", 10, 10);
+    Key(KEY_END);           Expect("end of the last line", 16, 16);
+    Focus(lines, TEXT, lines_shape, 3);
+    Key(KEY_END);           Expect("end of line 0", 6, 6);
+    Focus(lines, TEXT, lines_shape, 8);
+    CtrlKey(KEY_HOME);      Expect("ctrl+home", 0, 0);
+    CtrlKey(KEY_END);       Expect("ctrl+end", 16, 16);
+    Focus(lines, TEXT, lines_shape, 8);
+    ShiftKey(KEY_END);      Expect("shift+end", 8, 9);
+    ShiftKey(KEY_HOME);     Expect("shift+home", 8, 7);
+    // Home and End set the x of Up/Down
+    Focus(lines, TEXT, lines_shape, 12);
+    Key(KEY_END);   Key(KEY_UP);    Expect("end then up", 9, 9);
+    Key(KEY_UP);                    Expect("end x kept", 6, 6);
+
+    // PageUp/PageDown move (120 - 2 * 2) / 18 = 6 lines, keeping the x
+    #define PAGES "l0\nl1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9"     // Line k starts at 3k
+    Focus(lines, PAGES, lines_shape, 4);
+    Key(KEY_PAGE_DOWN);         Expect("page down", 22, 22);
+    Key(KEY_PAGE_DOWN);         Expect("page down past the end", 29, 29);
+    Focus(lines, PAGES, lines_shape, 22);
+    Key(KEY_PAGE_UP);           Expect("page up", 4, 4);
+    Key(KEY_PAGE_UP);           Expect("page up past the start", 0, 0);
+    Focus(lines, PAGES, lines_shape, 4);
+    ShiftKey(KEY_PAGE_DOWN);    Expect("shift+page down", 4, 22);
+
     // A single-line input ignores Up and Down
     Focus(single, "abc", single_shape, 2);
     Key(KEY_UP);    Expect("single up", 2, 2);
     Key(KEY_DOWN);  Expect("single down", 2, 2);
+    Key(KEY_HOME);  Expect("single home", 0, 0);
+    Key(KEY_END);   Expect("single end", 3, 3);
+    Key(KEY_PAGE_UP);   Expect("single page up", 3, 3);
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);

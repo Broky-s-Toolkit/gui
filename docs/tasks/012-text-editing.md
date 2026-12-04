@@ -173,11 +173,8 @@ Status: in progress (#43)
 - Note: #43 adds `EGUI_Input_Multiline` and draws the caret (one line high)
   and the selection (one rectangle per line) on their lines
   (`GUI_InputCaretY`, `GUI_FocusStatus.multiline`).
-- Note: at the user's request #43 also ships, ahead of 024 and 025, a click
-  or drag on the line under the mouse (`GUI_InputLineAt`) and Up/Down (with
-  Shift) keeping the x where the vertical move started
-  (`GUI_FocusStatus.goal_x`, `tests/input_multiline_navigation.c`). Still
-  pending: wrapping (024), Home/End per line and vertical scroll (025).
+- Note: at the user's request #43 also ships parts of 024 and 025; see
+  their notes.
 
 - Depends on: 014, 022.
 - Scope: add an input option or additive control that accepts newline insertion
@@ -187,7 +184,11 @@ Status: in progress (#43)
 
 ## Subtask 024 — Add multiline layout and wrapping
 
-Status: pending
+Status: in progress (#43)
+
+- Note: #43 (at the user's request, with 023) draws and hit tests by
+  explicit line: a click or drag lands on the line under the mouse
+  (`GUI_InputLineAt`). Pending: wrapping by the available width.
 
 - Depends on: 023.
 - Scope: calculate visual lines from newlines and available width, with a
@@ -197,7 +198,14 @@ Status: pending
 
 ## Subtask 025 — Add vertical navigation and selection
 
-Status: pending
+Status: in progress (#43)
+
+- Note: #43 (at the user's request, with 023) ships Up/Down and
+  PageUp/PageDown keeping the x where the vertical move started
+  (`GUI_FocusStatus.goal_x`), Home/End per line (Ctrl+Home/End for the whole
+  text) and their Shift variants (`tests/input_multiline_navigation.c`).
+  Pending: vertical scroll to keep the caret visible, and the same moves over
+  wrapped lines (024).
 
 - Depends on: 024.
 - Scope: implement Up/Down with a preferred x position, multiline Home/End,

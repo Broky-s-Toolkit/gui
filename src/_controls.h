@@ -943,34 +943,36 @@ void GUI_Input(
                                           GUI_Utf8Next(buffer, text_size, blink_cursor);
             moved = true;
         }
-        // Up/Down: the nearest caret to goal_x on the line above or below,
-        // or the start or end of the text past the first or last line
-        bool up       = IsKeyPressed(KEY_UP);
-        bool vertical = type == EGUI_Input_Multiline && (up || IsKeyPressed(KEY_DOWN));
+        // Up/Down (one line) and PageUp/PageDown (the lines that fit in the
+        // input): the nearest caret to goal_x on that line, or the start or
+        // end of the text past the first or last line
+        bool up       = IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_PAGE_UP);
+        bool down     = IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_PAGE_DOWN);
+        bool vertical = type == EGUI_Input_Multiline && (up || down);
         if (vertical) {
             if (!focus_status->has_goal_x)
                 focus_status->goal_x = GUI_InputCaretX(buffer, blink_cursor, font);
             focus_status->has_goal_x = true;
-            int start = blink_cursor;               // Start of the caret's line
-            while (start > 0 && buffer[start - 1] != '\n') start--;
-            const char *newline = strchr(buffer + blink_cursor, '\n');
-            int next = -1;                          // Start of the line above or below
-            if (up && start > 0) {
-                next = start - 1;
-                while (next > 0 && buffer[next - 1] != '\n') next--;
-            }
-            if (!up && newline != NULL)
-                next = (int)(newline - buffer) + 1;
-            blink_cursor = next >= 0 ? next + GUI_InputHitTest(buffer + next, focus_status->goal_x, font) :
-                           up        ? 0 : text_size;
+            float line_h    = GUI_InputCaretY("\n", 1, font);
+            float inner_h   = shape.height - 2.0f * GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
+            int   steps     = IsKeyPressed(KEY_PAGE_UP) || IsKeyPressed(KEY_PAGE_DOWN) ? IntMax(1, (int)(inner_h / line_h)) : 1;
+            int   line      = 0, last_line = 0;
+            for (int i = 0; i < text_size; i++)
+                if (buffer[i] == '\n') { last_line++; if (i < blink_cursor) line++; }
+            line += up ? -steps : steps;
+            int next = GUI_InputLineAt(buffer, line);
+            blink_cursor = line < 0         ? 0 :
+                           line > last_line ? text_size :
+                           next + GUI_InputHitTest(buffer + next, focus_status->goal_x, font);
             moved = true;
         }
+        // Home/End: start/end of the caret's line, or of the text with Ctrl
         if (IsKeyPressed(KEY_HOME)) {
-            blink_cursor = 0;
+            while (blink_cursor > 0 && !(buffer[blink_cursor - 1] == '\n' && !ctrl)) blink_cursor--;
             moved = true;
         }
         if (IsKeyPressed(KEY_END)) {
-            blink_cursor = text_size;
+            while (blink_cursor < text_size && !(buffer[blink_cursor] == '\n' && !ctrl)) blink_cursor++;
             moved = true;
         }
         // Editing or moving without Shift clears the selection
