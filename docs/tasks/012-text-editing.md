@@ -141,7 +141,7 @@ Status: done (#39, `GUI_TextReplace` on the selection, `tests/input_replace_sele
 
 ## Subtask 021 — Add Select All and clipboard shortcuts
 
-Status: pending
+Status: in progress (#40)
 
 - Note: Ctrl+A ships with the selection in #35, at the user's request; only
   Ctrl+C/X/V remain.
