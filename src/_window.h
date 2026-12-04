@@ -488,7 +488,8 @@ void GUI_RemoveWindow(int id)
     if (window == NULL) return;
     window->id = 0;
 
-    // Only the window with z-priority can be moving or resizing
+    // The move/resize action has no owner: only the window with z-priority
+    // starts it and ends it on release, so reset it if that window is removed
     if (state->z_index[0] == id)
         GUI_CTX.temp->window_current_action = EGUI_WindowAction_None;
 
@@ -500,6 +501,7 @@ void GUI_RemoveWindow(int id)
     if (j < GUI_MAX_OPEN_WINS)
         state->z_index[j] = 0;
 
+    // Clean other flags
     if (GUI_CTX.temp->window_target_id == id)
         GUI_CTX.temp->window_target_id = GUI_NO_WIN;
     if (state->force_z_index == id)
