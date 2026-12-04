@@ -94,21 +94,24 @@ static int Walk(const char *name, int key)
     return still;
 }
 
-// Presses at `x` and holds the button still for a while: the text does not
-// move under the mouse, so no selection grows.
-static void HoldClick(const char *name, float x)
+// Presses at `x` and holds the button still for a while. A click near an
+// edge scrolls once (`scrolls`), but the text that moves under the still
+// mouse is not selected and the scroll does not run on.
+static void HoldClick(const char *name, float x, bool scrolls)
 {
-    float scroll = Scroll();
+    float before = Scroll();
     TEST_Click((Vector2){ x, shape.y + 15 });
     TEST_Drag((Vector2){ x, shape.y + 15 });
     Frame();
-    int caret = Caret();
+    int   caret  = Caret();
+    float scroll = Scroll();
     for (int i = 0; i < 30; i++) Frame();
     TEST_Release(); Frame();
-    char what[128];
-    snprintf(what, sizeof(what), "%s: scroll %.1f (was %.1f), anchor %d caret %d (clicked %d)",
-        name, Scroll(), scroll, gui_temp.focus_status.select_anchor, Caret(), caret);
-    TEST_Expect(what, Scroll() == scroll && Caret() == caret && gui_temp.focus_status.select_anchor == caret);
+    char what[160];
+    snprintf(what, sizeof(what), "%s: scroll %.1f (was %.1f, then %.1f), anchor %d caret %d (clicked %d)",
+        name, Scroll(), before, scroll, gui_temp.focus_status.select_anchor, Caret(), caret);
+    TEST_Expect(what, (scroll != before) == scrolls && Scroll() == scroll &&
+        Caret() == caret && gui_temp.focus_status.select_anchor == caret);
     ExpectVisible(name);
 }
 
@@ -150,11 +153,25 @@ int main(void)
     TEST_Click((Vector2){ x, shape.y + 15 }); Frame();
     TEST_Expect("click on the drawn boundary 33", Caret() == 33);
 
-    // Holding a click near an edge neither scrolls nor selects
+    // A click near an edge scrolls once; holding it still does not select
     Key(KEY_HOME);
-    HoldClick("hold near the right edge", inner_x + VisibleWidth() - 3);
+    HoldClick("hold near the right edge", inner_x + VisibleWidth() - 3, true);
+    HoldClick("hold in the middle", inner_x + VisibleWidth() / 2, false);
     Key(KEY_END);
-    HoldClick("hold near the left edge", inner_x + 3);
+    HoldClick("hold near the left edge", inner_x + 3, true);
+
+    // Clicking again and again near an edge walks the text to that end
+    // (alternating 6 px apart, so no two clicks make a double click)
+    Key(KEY_HOME);
+    for (int i = 0; i < 40; i++) {
+        TEST_Click((Vector2){ inner_x + VisibleWidth() - 3 - (i % 2) * 6, shape.y + 15 }); Frame();
+    }
+    TEST_Expect("clicks near the right edge reach the end", Caret() == 40 && Scroll() == end_scroll);
+    for (int i = 0; i < 40; i++) {
+        TEST_Click((Vector2){ inner_x + 3 + (i % 2) * 6, shape.y + 15 }); Frame();
+    }
+    TEST_Expect("clicks near the left edge reach the start", Caret() == 0 && Scroll() == 0);
+    TEST_Expect("clicks do not select", gui_temp.focus_status.select_anchor == Caret());
 
     // Dragging past the right edge scrolls to the end
     Key(KEY_HOME);
