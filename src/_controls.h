@@ -44,6 +44,7 @@ void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStat
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, float caret_x, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
+int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, int caret, bool scrolled, EGUI_Font font);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
 // > CHECK
@@ -580,6 +581,20 @@ int GUI_InputHitTest(const char *buffer, float x, EGUI_Font font)
     return best;
 }
 
+// Codepoint boundary under the mouse. `scrolled` when the input was drawn
+// focused, so with the scroll of its caret at `caret`.
+int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, int caret, bool scrolled, EGUI_Font font)
+{
+    float scroll_x  = 0.0f;
+    if (scrolled) {
+        int cursor_idx  = Clamp(caret, 0, StringSize(buffer));
+        scroll_x        = GUI_InputScrollX(shape, GUI_InputCaretX(buffer, cursor_idx, font), font);
+    }
+    float border    = GUI_GetFontSetup(font)->border;
+    float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + border * GUI_CTX.state->scale);
+    return GUI_InputHitTest(buffer, mouse_x + scroll_x, font);
+}
+
 void GUI_DrawInput(
     GUI_Box box, char* buffer, int blink_cursor,
     EGUI_ControlStatus status, bool blink)
@@ -621,6 +636,23 @@ void GUI_DrawInput(
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
+        // Selection of the focused input, behind the text
+        if (status == EGUI_ControlStatus_Focused) {
+            int text_size   = StringSize(buffer);
+            int anchor      = Clamp(GUI_CTX.temp->focus_status.select_anchor, 0, text_size);
+            int cursor_idx  = Clamp(blink_cursor, 0, text_size);
+            if (anchor != cursor_idx) {
+                float start_x   = GUI_InputCaretX(buffer, IntMin(anchor, cursor_idx), font);
+                float end_x     = GUI_InputCaretX(buffer, IntMax(anchor, cursor_idx), font);
+                DrawRectangleRec((Rectangle){
+                    shape.x + border * scale + start_x - auto_scroll_x,
+                    shape.y + (border + font_setup->blink_delta.y) * scale,
+                    end_x - start_x,
+                    font_setup->blink_size.y * scale
+                }, ColorBrightness(theme_colors.bg_color_1, -0.5f));
+            }
+        }
+
         GUI_DrawAdjustedTextEx(buffer,
             (Vector2) {
                 shape.x + (border) * scale - auto_scroll_x,
@@ -662,6 +694,10 @@ void GUI_Input(
     float           blink_timer     = focus_status->blink_timer;
     bool            blink_state     = focus_status->blink_state;
     int             blink_cursor    = focus_status->blink_cursor;
+    int             select_anchor   = focus_status->select_anchor;
+    bool            select_dragging = focus_status->select_dragging;
+    bool            shift           = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
+    bool            ctrl            = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 
     // Font type
     EGUI_Font font         = box.opt.font;
@@ -683,20 +719,25 @@ void GUI_Input(
         last_buffer = buffer;
 
         // Only a focused input was drawn with scroll
-        float scroll_x  = 0.0f;
-        if (was_focused) {
-            int cursor_idx  = Clamp(blink_cursor, 0, StringSize(buffer));
-            scroll_x        = GUI_InputScrollX(shape, GUI_InputCaretX(buffer, cursor_idx, font), font);
-        }
-        float border    = GUI_GetFontSetup(font)->border;
-        float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + border * GUI_CTX.state->scale);
-        blink_cursor    = GUI_InputHitTest(buffer, mouse_x + scroll_x, font);
+        blink_cursor    = GUI_InputHitTestMouse(shape, buffer, blink_cursor, was_focused, font);
+        // Shift+click extends the selection of the focused input
+        if (!(was_focused && shift))
+            select_anchor = blink_cursor;
+        select_dragging = true;
     }
 
     // Focused
     if (is_focused) {
-        int text_size = StringSize(buffer);
-        blink_cursor = Clamp(blink_cursor, 0, text_size);
+        int text_size   = StringSize(buffer);
+        blink_cursor    = GUI_Utf8Floor(buffer, text_size, blink_cursor);
+        select_anchor   = GUI_Utf8Floor(buffer, text_size, select_anchor);
+        int size_start  = text_size;
+
+        // Drag to select, also just outside the input
+        if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+            select_dragging = false;
+        if (select_dragging && !just_focused)
+            blink_cursor = GUI_InputHitTestMouse(shape, buffer, blink_cursor, true, font);
 
         // Handle text input
         int key = GetCharPressed();
@@ -763,14 +804,18 @@ void GUI_Input(
             text_size = StringSize(buffer);
         }
 
-        // Cursor movement, one codepoint at a time
-        bool moved = false;
+        // Cursor movement, one codepoint at a time. Shift extends the
+        // selection; without it an arrow collapses the selection to its side.
+        int  select_start   = IntMin(select_anchor, blink_cursor);
+        int  select_end     = IntMax(select_anchor, blink_cursor);
+        bool collapse       = select_start != select_end && !shift;
+        bool moved          = false;
         if (IsKeyPressed(KEY_LEFT)) {
-            blink_cursor = GUI_Utf8Prev(buffer, text_size, blink_cursor);
+            blink_cursor = collapse ? select_start : GUI_Utf8Prev(buffer, text_size, blink_cursor);
             moved = true;
         }
         if (IsKeyPressed(KEY_RIGHT)) {
-            blink_cursor = GUI_Utf8Next(buffer, text_size, blink_cursor);
+            blink_cursor = collapse ? select_end : GUI_Utf8Next(buffer, text_size, blink_cursor);
             moved = true;
         }
         if (IsKeyPressed(KEY_HOME)) {
@@ -779,6 +824,15 @@ void GUI_Input(
         }
         if (IsKeyPressed(KEY_END)) {
             blink_cursor = text_size;
+            moved = true;
+        }
+        // Editing or moving without Shift clears the selection
+        if (text_size != size_start || (moved && !shift))
+            select_anchor = blink_cursor;
+        // Select all
+        if (ctrl && IsKeyPressed(KEY_A)) {
+            select_anchor = 0;
+            blink_cursor  = text_size;
             moved = true;
         }
         // Show the caret right after it moves
@@ -808,6 +862,8 @@ void GUI_Input(
     focus_status->blink_timer              = blink_timer;
     focus_status->blink_state              = blink_state;
     focus_status->blink_cursor             = blink_cursor;
+    focus_status->select_anchor            = select_anchor;
+    focus_status->select_dragging          = select_dragging;
 
     GUI_DrawInput(box, buffer, blink_cursor, status, blink_state);
 }

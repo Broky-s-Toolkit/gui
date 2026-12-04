@@ -368,6 +368,8 @@ typedef struct {
     float           blink_timer;
     bool            blink_state;
     int             blink_cursor;                   // Caret position
+    int             select_anchor;                  // Other end of the selection; equal to blink_cursor when empty
+    bool            select_dragging;                // Left button held since it placed the caret
 } GUI_FocusStatus;
 
 typedef struct {
