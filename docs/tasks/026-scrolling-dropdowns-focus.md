@@ -18,6 +18,12 @@ Status: pending
 
 Status: pending
 
+- Note: at the user's request, the wheel scrolls only the target window
+  (the top one under the mouse), not a window covered by another one
+  (`tests/window_wheel_target.c`). Windows already clamp their offset to
+  the content; a multiline input with scroll takes the wheel before its
+  window (`GUI_Temp.wheel_taken`). Pending: the reusable region (026).
+
 - Depends on: 026.
 - Scope: calculate content/viewport limits, clamp y offset and consume wheel
   input only for the topmost eligible region.

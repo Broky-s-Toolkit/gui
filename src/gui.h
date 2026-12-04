@@ -137,7 +137,8 @@ void GUI_AfterWindowContents(GUI_Window* window)
     // Wheel, after the contents: not when a control in them took it (an
     // input with scroll). The new offset is drawn next frame.
     bool vertical_scroll    = window->workspace.height < window->content_height;
-    bool is_cursor_over     = CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape);
+    bool is_cursor_over     = CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape) &&
+                              GUI_IsCurrentWindowTarget(window->id);   // Not under another window
     if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->wheel_taken) {
         float wheel = GetMouseWheelMove();
         if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_SCROLL_SPEED;
