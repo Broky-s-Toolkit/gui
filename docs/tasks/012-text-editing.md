@@ -158,7 +158,7 @@ Status: done (#40, Ctrl+C/X/V with `GUI_InputAccepts`, `tests/input_clipboard.c`
 
 ## Subtask 022 — Persist single-line horizontal scrolling
 
-Status: pending
+Status: in progress (#42)
 
 - Depends on: 012, 015.
 - Scope: store an x offset per active editor instead of recomputing it from
