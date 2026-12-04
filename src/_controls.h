@@ -45,6 +45,7 @@ float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, float caret_x, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, int caret, bool scrolled, EGUI_Font font);
+bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
 // > CHECK
@@ -671,6 +672,21 @@ void GUI_DrawInput(
     EndScissorMode();
 }
 
+// Whether an input of `type` takes `codepoint` (typed or pasted). A float
+// takes a single dot: `has_dot` tells whether the text keeps one.
+bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot)
+{
+    switch (type) {
+    case EGUI_Input_Text:
+        return GUI_Utf8IsLatin1Printable(codepoint);
+    case EGUI_Input_Int:
+        return codepoint >= '0' && codepoint <= '9';
+    case EGUI_Input_Float:
+        return (codepoint >= '0' && codepoint <= '9') || (codepoint == '.' && !has_dot);
+    }
+    return false;
+}
+
 void GUI_Input(
     GUI_Box box, void *owner, char *buffer, int buffer_size,
     EGUI_InputType type)
@@ -767,26 +783,10 @@ void GUI_Input(
             // Default cases; a valid character replaces the selection
             int  select_start   = IntMin(select_anchor, blink_cursor);
             int  select_end     = IntMax(select_anchor, blink_cursor);
-            bool valid          = false;
-            switch (type) {
-            case EGUI_Input_Text:
-                valid = GUI_Utf8IsLatin1Printable(key);
-                break;
-            case EGUI_Input_Int:
-                if ((key >= '0' && key <= '9')) {
-                    valid = true;
-                }
-                break;
-            case EGUI_Input_Float:
-                if ((key >= '0' && key <= '9') ||
-                    (key == '.' && memchr(buffer, '.', select_start) == NULL &&
-                                   strchr(buffer + select_end, '.') == NULL)) {
-                    valid = true;
-                }
-                break;
-            }
+            bool has_dot        = memchr(buffer, '.', select_start) != NULL ||
+                                  strchr(buffer + select_end, '.') != NULL;
 
-            if (valid) {
+            if (GUI_InputAccepts(type, key, has_dot)) {
                 int typed_size = 0;
                 const char *typed = CodepointToUTF8(key, &typed_size);
                 blink_cursor  = GUI_TextReplace(buffer, buffer_size, select_start, select_end, typed, typed_size);
@@ -809,6 +809,43 @@ void GUI_Input(
         if (IsKeyPressed(KEY_DELETE) && (selected || blink_cursor < text_size)) {
             int end = selected ? IntMax(select_anchor, blink_cursor) : GUI_Utf8Next(buffer, text_size, blink_cursor);
             blink_cursor  = GUI_TextErase(buffer, buffer_size, IntMin(select_anchor, blink_cursor), end);
+            select_anchor = blink_cursor;
+            text_size = StringSize(buffer);
+        }
+
+        // Clipboard: Ctrl+C copies the selection and Ctrl+X cuts it; Ctrl+V
+        // replaces it with the characters the input accepts, until one does
+        // not fit
+        if (ctrl && (IsKeyPressed(KEY_C) || IsKeyPressed(KEY_X)) && select_anchor != blink_cursor) {
+            int  start      = IntMin(select_anchor, blink_cursor);
+            int  end        = IntMax(select_anchor, blink_cursor);
+            char end_byte   = buffer[end];
+            buffer[end] = '\0';
+            SetClipboardText(buffer + start);
+            buffer[end] = end_byte;
+            if (IsKeyPressed(KEY_X)) {
+                blink_cursor  = GUI_TextErase(buffer, buffer_size, start, end);
+                select_anchor = blink_cursor;
+                text_size = StringSize(buffer);
+            }
+        }
+        const char *clipboard = ctrl && IsKeyPressed(KEY_V) ? GetClipboardText() : NULL;
+        if (clipboard != NULL) {
+            blink_cursor = GUI_TextErase(buffer, buffer_size,
+                IntMin(select_anchor, blink_cursor), IntMax(select_anchor, blink_cursor));
+            for (int i = 0; clipboard[i] != '\0'; ) {
+                int codepoint_size  = 0;
+                int codepoint       = GetCodepointNext(clipboard + i, &codepoint_size);
+                i += codepoint_size;
+                if (!GUI_InputAccepts(type, codepoint, strchr(buffer, '.') != NULL))
+                    continue;
+                int pasted_size = 0;
+                const char *pasted = CodepointToUTF8(codepoint, &pasted_size);
+                int next = GUI_TextInsert(buffer, buffer_size, blink_cursor, pasted, pasted_size);
+                if (next == blink_cursor)
+                    break;
+                blink_cursor = next;
+            }
             select_anchor = blink_cursor;
             text_size = StringSize(buffer);
         }

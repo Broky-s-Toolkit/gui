@@ -131,7 +131,7 @@ Status: done (#35, Shift+arrows/Home/End, `tests/input_selection.c`)
 
 ## Subtask 020 — Make edits replace the active selection
 
-Status: in progress (#39)
+Status: done (#39, `GUI_TextReplace` on the selection, `tests/input_replace_selection.c`)
 
 - Depends on: 014, 017.
 - Scope: insertion, Backspace and Delete first consume the selected range,

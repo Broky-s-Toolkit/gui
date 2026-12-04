@@ -27,6 +27,7 @@ fi
 WRAP="-Wl,--wrap=GetMousePosition,--wrap=GetMouseWheelMove"
 WRAP="${WRAP},--wrap=IsMouseButtonDown,--wrap=IsMouseButtonPressed"
 WRAP="${WRAP},--wrap=GetCharPressed,--wrap=IsKeyPressed,--wrap=IsKeyDown"
+WRAP="${WRAP},--wrap=GetClipboardText,--wrap=SetClipboardText"
 
 # Tests run inside a headless gamescope when it is available (also from a
 # flatpak, through the host), so no window shows up. TEST_VISIBLE=1 shows them.
