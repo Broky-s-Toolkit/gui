@@ -120,6 +120,9 @@ Status: done (#35, drag keeps the anchor, `tests/input_selection.c`)
 
 Status: done (#35, Shift+arrows/Home/End, `tests/input_selection.c`)
 
+- Note: Ctrl+Left/Right (with Shift, to select) jumps by space-separated
+  words; it ships in #38 at the user's request (`tests/input_words.c`).
+
 - Depends on: 016, 017.
 - Scope: implement Shift+Left/Right/Home/End and collapse selection on an
   unmodified arrow key using conventional direction rules.
