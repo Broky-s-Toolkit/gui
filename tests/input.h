@@ -17,6 +17,8 @@ typedef struct {
     int     key_count;
     int     keys_held[8];       // Keys held across frames, until TEST_ReleaseKeys
     int     key_held_count;
+    char    clipboard[64];      // Replaces the system clipboard
+    bool    clipboard_empty;    // GetClipboardText returns NULL
 } TEST_Input;
 
 static TEST_Input TEST_IN = { 0 };
@@ -54,6 +56,17 @@ bool __wrap_IsKeyDown(int key)
         if (TEST_IN.keys_held[i] == key) return true;
     }
     return false;
+}
+
+const char *__wrap_GetClipboardText(void)
+{
+    return TEST_IN.clipboard_empty ? NULL : TEST_IN.clipboard;
+}
+
+void __wrap_SetClipboardText(const char *text)
+{
+    snprintf(TEST_IN.clipboard, sizeof(TEST_IN.clipboard), "%s", text);
+    TEST_IN.clipboard_empty = false;
 }
 
 // Clears the one-frame events. Call after every frame.
@@ -100,6 +113,13 @@ void TEST_HoldKey(int key)
 void TEST_ReleaseKeys(void)
 {
     TEST_IN.key_held_count = 0;
+}
+
+// Puts `text` on the clipboard; NULL makes GetClipboardText fail.
+void TEST_SetClipboard(const char *text)
+{
+    if (text != NULL) __wrap_SetClipboardText(text);
+    TEST_IN.clipboard_empty = text == NULL;
 }
 
 // Moves the mouse with the left button held, until TEST_Release.
