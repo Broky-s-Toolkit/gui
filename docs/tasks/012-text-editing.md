@@ -1,6 +1,6 @@
 # Task: Text editing (012–025)
 
-Status: in progress (13/16 done)
+Status: in progress (14/16 done)
 
 ---
 
@@ -168,7 +168,7 @@ Status: done (#42, `GUI_FocusStatus.scroll_x`, `tests/input_scroll.c`)
 
 ## Subtask 023 — Add a minimal multiline input API
 
-Status: in progress (#43)
+Status: done (#43, `EGUI_Input_Multi`, `tests/input_multiline.c`)
 
 - Note: #43 adds `EGUI_Input_Multi` and draws the caret (one line high)
   and the selection (one rectangle per line) on their lines
