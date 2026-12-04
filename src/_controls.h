@@ -804,18 +804,23 @@ void GUI_Input(
             text_size = StringSize(buffer);
         }
 
-        // Cursor movement, one codepoint at a time. Shift extends the
-        // selection; without it an arrow collapses the selection to its side.
+        // Cursor movement, one codepoint at a time or one word with Ctrl.
+        // Shift extends the selection; without it an arrow collapses the
+        // selection to its side.
         int  select_start   = IntMin(select_anchor, blink_cursor);
         int  select_end     = IntMax(select_anchor, blink_cursor);
         bool collapse       = select_start != select_end && !shift;
         bool moved          = false;
         if (IsKeyPressed(KEY_LEFT)) {
-            blink_cursor = collapse ? select_start : GUI_Utf8Prev(buffer, text_size, blink_cursor);
+            blink_cursor =  collapse    ? select_start :
+                            ctrl        ? GUI_TextWordPrev(buffer, text_size, blink_cursor) :
+                                          GUI_Utf8Prev(buffer, text_size, blink_cursor);
             moved = true;
         }
         if (IsKeyPressed(KEY_RIGHT)) {
-            blink_cursor = collapse ? select_end : GUI_Utf8Next(buffer, text_size, blink_cursor);
+            blink_cursor =  collapse    ? select_end :
+                            ctrl        ? GUI_TextWordNext(buffer, text_size, blink_cursor) :
+                                          GUI_Utf8Next(buffer, text_size, blink_cursor);
             moved = true;
         }
         if (IsKeyPressed(KEY_HOME)) {

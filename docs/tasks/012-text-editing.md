@@ -1,6 +1,6 @@
 # Task: Text editing (012–025)
 
-Status: in progress (7/16 done)
+Status: in progress (10/16 done)
 
 ---
 
@@ -99,7 +99,7 @@ Status: done (#34, `GUI_Utf8Prev`/`GUI_Utf8Next` on Left/Right, `tests/input_nav
 
 ## Subtask 017 — Add the selection model and drawing
 
-Status: in progress (#35)
+Status: done (#35, `GUI_Temp.focus_status.select_anchor`, `tests/input_selection.c`)
 
 - Depends on: 014, 016.
 - Scope: store anchor/caret byte offsets and draw a clipped selection range.
@@ -108,7 +108,7 @@ Status: in progress (#35)
 
 ## Subtask 018 — Add mouse selection
 
-Status: in progress (#35)
+Status: done (#35, drag keeps the anchor, `tests/input_selection.c`)
 
 - Depends on: 015, 017.
 - Scope: support click-to-place and drag-to-select within one input, retaining
@@ -118,7 +118,10 @@ Status: in progress (#35)
 
 ## Subtask 019 — Add keyboard selection
 
-Status: in progress (#35)
+Status: done (#35, Shift+arrows/Home/End, `tests/input_selection.c`)
+
+- Note: Ctrl+Left/Right (with Shift, to select) jumps by space-separated
+  words; it ships in #38 at the user's request (`tests/input_words.c`).
 
 - Depends on: 016, 017.
 - Scope: implement Shift+Left/Right/Home/End and collapse selection on an

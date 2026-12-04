@@ -16,6 +16,9 @@ int  GUI_Utf8Prev(const char *text, int size, int offset);
 int  GUI_Utf8Floor(const char *text, int size, int offset);
 void GUI_Utf8SnapRange(const char *text, int size, int *start, int *end);
 bool GUI_Utf8IsLatin1Printable(int codepoint);
+// > WORDS
+int  GUI_TextWordPrev(const char *text, int size, int offset);
+int  GUI_TextWordNext(const char *text, int size, int offset);
 // > BUFFER MUTATIONS
 int  GUI_TextReplace(char *buffer, int buffer_size, int start, int end, const char *insert, int insert_size);
 int  GUI_TextInsert(char *buffer, int buffer_size, int offset, const char *insert, int insert_size);
@@ -124,6 +127,27 @@ int GUI_TextInsert(char *buffer, int buffer_size, int offset, const char *insert
 int GUI_TextErase(char *buffer, int buffer_size, int start, int end)
 {
     return GUI_TextReplace(buffer, buffer_size, start, end, "", 0);
+}
+
+// Start of the word before `offset` (Ctrl+Left): skips the spaces before it,
+// then the word. Words are separated by spaces, so the result is always a
+// codepoint boundary.
+int GUI_TextWordPrev(const char *text, int size, int offset)
+{
+    offset = Clamp(offset, 0, size);
+    while (offset > 0 && text[offset - 1] == ' ') offset--;
+    while (offset > 0 && text[offset - 1] != ' ') offset--;
+    return offset;
+}
+
+// End of the word after `offset` (Ctrl+Right): skips the spaces after it,
+// then the word.
+int GUI_TextWordNext(const char *text, int size, int offset)
+{
+    offset = Clamp(offset, 0, size);
+    while (offset < size && text[offset] == ' ') offset++;
+    while (offset < size && text[offset] != ' ') offset++;
+    return offset;
 }
 
 #endif // IMPLEMENT_ALL
