@@ -45,6 +45,7 @@ float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputCaretY(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, float margin, float target, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
+int  GUI_InputLineAt(const char *buffer, int line);
 int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, EGUI_Font font);
 bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
@@ -588,15 +589,15 @@ float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scr
     return scroll_x;
 }
 
-// Codepoint boundary whose caret is nearest to `x` (relative like
-// GUI_InputCaretX). On a tie it keeps the left one.
+// Codepoint boundary of the first line of `buffer` whose caret is nearest to
+// `x` (relative like GUI_InputCaretX). On a tie it keeps the left one.
 int GUI_InputHitTest(const char *buffer, float x, EGUI_Font font)
 {
     int   size      = StringSize(buffer);
     int   best      = 0;
     float best_dist = fabsf(GUI_InputCaretX(buffer, 0, font) - x);
     int   offset    = 0;
-    while (offset < size) {
+    while (offset < size && buffer[offset] != '\n') {
         offset = GUI_Utf8Next(buffer, size, offset);
         float dist = fabsf(GUI_InputCaretX(buffer, offset, font) - x);
         if (dist >= best_dist) break;   // Carets only move right
@@ -606,13 +607,30 @@ int GUI_InputHitTest(const char *buffer, float x, EGUI_Font font)
     return best;
 }
 
-// Codepoint boundary under the mouse, with the text drawn shifted left by
-// `scroll_x`.
+// Start of line `line` (0 is the first), or of the last line if there are
+// fewer.
+int GUI_InputLineAt(const char *buffer, int line)
+{
+    int start = 0;
+    for (int i = 0; buffer[i] != '\0' && line > 0; i++) {
+        if (buffer[i] == '\n') {
+            start = i + 1;
+            line--;
+        }
+    }
+    return start;
+}
+
+// Codepoint boundary under the mouse, on the line under it, with the text
+// drawn shifted left by `scroll_x`.
 int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, EGUI_Font font)
 {
-    float border    = GUI_GetFontSetup(font)->border;
-    float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + border * GUI_CTX.state->scale);
-    return GUI_InputHitTest(buffer, mouse_x + scroll_x, font);
+    GUI_FontSetup *setup = GUI_GetFontSetup(font);
+    float scale     = GUI_CTX.state->scale;
+    float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + setup->border * scale);
+    float mouse_y   = GUI_CTX.temp->cursor_current.y - (shape.y + (setup->border + setup->delta.y) * scale);
+    int   start     = GUI_InputLineAt(buffer, (int)fmaxf(0.0f, floorf(mouse_y / GUI_InputCaretY("\n", 1, font))));
+    return start + GUI_InputHitTest(buffer + start, mouse_x + scroll_x, font);
 }
 
 void GUI_DrawInput(
@@ -925,6 +943,28 @@ void GUI_Input(
                                           GUI_Utf8Next(buffer, text_size, blink_cursor);
             moved = true;
         }
+        // Up/Down: the nearest caret to goal_x on the line above or below,
+        // or the start or end of the text past the first or last line
+        bool up       = IsKeyPressed(KEY_UP);
+        bool vertical = type == EGUI_Input_Multiline && (up || IsKeyPressed(KEY_DOWN));
+        if (vertical) {
+            if (!focus_status->has_goal_x)
+                focus_status->goal_x = GUI_InputCaretX(buffer, blink_cursor, font);
+            focus_status->has_goal_x = true;
+            int start = blink_cursor;               // Start of the caret's line
+            while (start > 0 && buffer[start - 1] != '\n') start--;
+            const char *newline = strchr(buffer + blink_cursor, '\n');
+            int next = -1;                          // Start of the line above or below
+            if (up && start > 0) {
+                next = start - 1;
+                while (next > 0 && buffer[next - 1] != '\n') next--;
+            }
+            if (!up && newline != NULL)
+                next = (int)(newline - buffer) + 1;
+            blink_cursor = next >= 0 ? next + GUI_InputHitTest(buffer + next, focus_status->goal_x, font) :
+                           up        ? 0 : text_size;
+            moved = true;
+        }
         if (IsKeyPressed(KEY_HOME)) {
             blink_cursor = 0;
             moved = true;
@@ -942,6 +982,9 @@ void GUI_Input(
             blink_cursor  = text_size;
             moved = true;
         }
+        // Any other caret move or edit forgets the x of Up/Down
+        if (!vertical && (blink_cursor != focus_status->blink_cursor || text_size != size_start || just_focused))
+            focus_status->has_goal_x = false;
         // Keep the caret visible, with a margin of 10% when it moved or the
         // text changed. A click there brings the caret to 30%, so clicking
         // near an edge shows more text. Otherwise (idle frames, resizing) it

@@ -373,6 +373,8 @@ typedef struct {
     bool            select_dragging;                // Left button held since it placed the caret
     float           scroll_x;                       // Horizontal scroll, kept between frames (GUI_InputScrollX)
     bool            multiline;                      // The focused input is EGUI_Input_Multiline
+    bool            has_goal_x;                     // Up/Down keep goal_x until another move or edit
+    float           goal_x;                         // Caret x where Up/Down started (GUI_InputCaretX)
 } GUI_FocusStatus;
 
 typedef struct {
