@@ -1,6 +1,6 @@
 # Task: Text editing (012–025)
 
-Status: in progress (10/16 done)
+Status: in progress (13/16 done)
 
 ---
 
@@ -158,7 +158,7 @@ Status: done (#40, Ctrl+C/X/V with `GUI_InputAccepts`, `tests/input_clipboard.c`
 
 ## Subtask 022 — Persist single-line horizontal scrolling
 
-Status: in progress (#42)
+Status: done (#42, `GUI_FocusStatus.scroll_x`, `tests/input_scroll.c`)
 
 - Depends on: 012, 015.
 - Scope: store an x offset per active editor instead of recomputing it from
