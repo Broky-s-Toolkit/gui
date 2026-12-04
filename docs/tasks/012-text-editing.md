@@ -1,6 +1,6 @@
 # Task: Text editing (012–025)
 
-Status: in progress (10/16 done)
+Status: in progress (13/16 done)
 
 ---
 
@@ -158,7 +158,7 @@ Status: done (#40, Ctrl+C/X/V with `GUI_InputAccepts`, `tests/input_clipboard.c`
 
 ## Subtask 022 — Persist single-line horizontal scrolling
 
-Status: in progress (#42)
+Status: done (#42, `GUI_FocusStatus.scroll_x`, `tests/input_scroll.c`)
 
 - Depends on: 012, 015.
 - Scope: store an x offset per active editor instead of recomputing it from
@@ -168,7 +168,13 @@ Status: in progress (#42)
 
 ## Subtask 023 — Add a minimal multiline input API
 
-Status: pending
+Status: in progress (#43)
+
+- Note: #43 adds `EGUI_Input_Multi` and draws the caret (one line high)
+  and the selection (one rectangle per line) on their lines
+  (`GUI_InputCaretY`, `GUI_FocusStatus.type`).
+- Note: at the user's request #43 also ships parts of 024 and 025; see
+  their notes.
 
 - Depends on: 014, 022.
 - Scope: add an input option or additive control that accepts newline insertion
@@ -178,7 +184,11 @@ Status: pending
 
 ## Subtask 024 — Add multiline layout and wrapping
 
-Status: pending
+Status: in progress (#43)
+
+- Note: #43 (at the user's request, with 023) draws and hit tests by
+  explicit line: a click or drag lands on the line under the mouse
+  (`GUI_InputLineAt`). Pending: wrapping by the available width.
 
 - Depends on: 023.
 - Scope: calculate visual lines from newlines and available width, with a
@@ -188,7 +198,14 @@ Status: pending
 
 ## Subtask 025 — Add vertical navigation and selection
 
-Status: pending
+Status: in progress (#43)
+
+- Note: #43 (at the user's request, with 023) ships Up/Down and
+  PageUp/PageDown keeping the x where the vertical move started
+  (`GUI_FocusStatus.multi_goal_x`), Home/End per line (Ctrl+Home/End for the whole
+  text) and their Shift variants (`tests/input_multiline_navigation.c`).
+  Pending: vertical scroll to keep the caret visible, and the same moves over
+  wrapped lines (024).
 
 - Depends on: 024.
 - Scope: implement Up/Down with a preferred x position, multiline Home/End,

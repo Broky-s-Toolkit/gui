@@ -47,6 +47,7 @@ int main(void)
     static float value_float     = 3.5f;
     static char  text_raylib[64] = "WiWm raylib font";
     static char  text_share[64]  = "WiWm ShareTech";
+    static char  text_lines[128] = "first line\nsecond line\n\nfourth";
 
     while (!WindowShouldClose()) {
         BeginTextureMode(gui_state.buffer);
@@ -77,6 +78,10 @@ int main(void)
             box_share.opt.font  = EGUI_Font_ShareTech;
             GUI_Text (GUI_MakeBox((Rectangle){ 40, 380, 160, 30 }), "Font ShareTech");
             GUI_Input(box_share, text_share, text_share, sizeof(text_share), EGUI_Input_Text);
+
+            // Enter inserts a newline
+            GUI_Text (GUI_MakeBox((Rectangle){ 530, 100, 240, 30 }), "Multiline");
+            GUI_Input(GUI_MakeBox((Rectangle){ 530, 140, 240, 110 }), text_lines, text_lines, sizeof(text_lines), EGUI_Input_Multi);
 
             GUI_UpdateAndDrawWindows(GetScreenRect());
             // Close the splash when the first click ends, so a move started
