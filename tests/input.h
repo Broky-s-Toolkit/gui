@@ -19,12 +19,13 @@ typedef struct {
     int     key_held_count;
     char    clipboard[64];      // Replaces the system clipboard
     bool    clipboard_empty;    // GetClipboardText returns NULL
+    float   wheel;              // Mouse wheel move this frame
 } TEST_Input;
 
 static TEST_Input TEST_IN = { 0 };
 
 Vector2 __wrap_GetMousePosition(void)   { return TEST_IN.mouse; }
-float   __wrap_GetMouseWheelMove(void)  { return 0.0f; }
+float   __wrap_GetMouseWheelMove(void)  { return TEST_IN.wheel; }
 
 bool __wrap_IsMouseButtonDown(int button)
 {
@@ -77,6 +78,7 @@ void TEST_EndFrame(void)
     TEST_IN.char_count      = 0;
     TEST_IN.char_next       = 0;
     TEST_IN.key_count       = 0;
+    TEST_IN.wheel           = 0.0f;
 }
 
 void TEST_Click(Vector2 position)
@@ -84,6 +86,13 @@ void TEST_Click(Vector2 position)
     TEST_IN.mouse           = position;
     TEST_IN.mouse_pressed   = true;
     TEST_IN.mouse_down      = true;
+}
+
+// Moves the mouse wheel this frame (positive is up, as raylib).
+void TEST_Wheel(Vector2 position, float move)
+{
+    TEST_IN.mouse   = position;
+    TEST_IN.wheel   = move;
 }
 
 void TEST_Type(const char *text)

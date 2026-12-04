@@ -181,6 +181,8 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->cursor_current    = LimitVector2Rect(GetMousePosition(), GetScreenRect());
 
     GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
+    GUI_CTX.temp->wheel_taken_last   = GUI_CTX.temp->wheel_taken;
+    GUI_CTX.temp->wheel_taken        = false;
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         GUI_CTX.temp->control_focus_ptr = NULL;
     }

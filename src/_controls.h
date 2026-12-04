@@ -44,7 +44,7 @@ void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStat
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputCaretY(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, float margin, float target, EGUI_Font font);
-float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scroll_y, EGUI_Font font);
+float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scroll_y, bool show_caret, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
 int  GUI_InputLineAt(const char *buffer, int line);
 int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, float scroll_y, EGUI_Font font);
@@ -591,10 +591,11 @@ float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scr
 }
 
 // Vertical scroll of a focused multiline input with the caret at byte
-// `caret`; the text is drawn shifted up by this amount. It keeps `scroll_y`
-// while the caret line is inside the input, scrolls just enough to show it
-// otherwise, and never scrolls past the last line.
-float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scroll_y, EGUI_Font font)
+// `caret`; the text is drawn shifted up by this amount. With `show_caret` it
+// keeps `scroll_y` while the caret line is inside the input and scrolls just
+// enough to show it otherwise (without it, as after the wheel, the caret may
+// stay hidden). It never scrolls past the last line.
+float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scroll_y, bool show_caret, EGUI_Font font)
 {
     GUI_FontSetup *setup = GUI_GetFontSetup(font);
     float scale     = GUI_CTX.state->scale;
@@ -603,9 +604,9 @@ float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scr
     float caret_y   = GUI_InputCaretY(buffer, caret, font);
     float end_y     = GUI_InputCaretY(buffer, StringSize(buffer), font);
 
-    if (caret_y + text_h - scroll_y > visible_h)
+    if (show_caret && caret_y + text_h - scroll_y > visible_h)
         scroll_y = caret_y + text_h - visible_h;
-    if (caret_y < scroll_y)
+    if (show_caret && caret_y < scroll_y)
         scroll_y = caret_y;
     if (scroll_y > end_y + text_h - visible_h)
         scroll_y = end_y + text_h - visible_h;
@@ -745,6 +746,29 @@ void GUI_DrawInput(
             }, ColorAlpha(theme_colors.tx_color_0, font_setup->blink_alpha));
         }
     EndScissorMode();
+
+    // Scrollbar of a multiline text taller than the input, like the one of
+    // the windows
+    float text_h    = GUI_MeasureText("a", font, scale).y;
+    float end_y     = GUI_InputCaretY(buffer, StringSize(buffer), font);
+    float visible_h = shape.height - (2.0f * border + font_setup->delta.y) * scale;
+    if (end_y > 0 && end_y + text_h > visible_h) {
+        Rectangle track = {
+            shape.x + shape.width - border * scale * 4,
+            shape.y + border * scale,
+            border * scale * 3,
+            shape.height - border * scale * 2
+        };
+        GUI_BeginControlScissor();
+            DrawRectangleRec(track, theme_colors.bg_color_2);
+            DrawRectangleRec((Rectangle){
+                track.x + border * scale,
+                track.y + scroll_y / (end_y + text_h) * track.height,
+                border * scale,
+                visible_h / (end_y + text_h) * track.height
+            }, theme_colors.tx_color_0);
+        EndScissorMode();
+    }
 }
 
 // Whether an input of `type` takes `codepoint` (typed or pasted). A float
@@ -1025,8 +1049,18 @@ void GUI_Input(
         float margin    = changed ? 0.1f : 0.0f;
         float target    = changed && just_focused ? 0.3f : margin;
         focus_status->scroll_x = GUI_InputScrollX(shape, buffer, blink_cursor, focus_status->scroll_x, margin, target, font);
+        // The wheel scrolls a multiline input under the mouse; the caret
+        // is kept visible only when it moved or the text changed
+        // (only when the text is taller than the input)
+        float text_h    = GUI_MeasureText("a", font, GUI_CTX.state->scale).y;
+        float visible_h = inner_bot - inner_top - GUI_GetFontSetup(font)->delta.y * GUI_CTX.state->scale;
+        bool  scrolls   = type == EGUI_Input_Multi && is_cursor_over &&
+                          GUI_InputCaretY(buffer, text_size, font) + text_h > visible_h;
+        float wheel     = scrolls ? GetMouseWheelMove() : 0.0f;
+        if (scrolls)
+            GUI_CTX.temp->wheel_taken = true;
         focus_status->scroll_y = type == EGUI_Input_Multi ?
-            GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y, font) : 0.0f;
+            GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_SCROLL_SPEED, changed || just_focused, font) : 0.0f;
 
         // Show the caret right after it moves
         if (moved) {

@@ -144,8 +144,8 @@ int main(void)
     ExpectScroll("erase all", 0.0f);
 
     // The caret is drawn on screen after scrolling
-    Focus(lines, PAGES, lines_shape, 29);
-    Frame();
+    Focus(lines, PAGES, lines_shape, 0);
+    CtrlKey(KEY_END);
     Image image = LoadImageFromTexture(gui_state.buffer.texture);
     ImageFlipVertical(&image);
     float caret_x = lines_shape.x + GUI_GetFontSetup(font)->border * gui_state.scale + GUI_InputCaretX(lines, 29, font);
