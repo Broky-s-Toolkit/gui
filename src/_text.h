@@ -132,23 +132,27 @@ int GUI_TextErase(char *buffer, int buffer_size, int start, int end)
 }
 
 // Start of the word before `offset` (Ctrl+Left): skips the spaces before it,
-// then the word. Words are separated by spaces, so the result is always a
-// codepoint boundary.
+// then the run of codepoints of the same class (GUI_TextClassAt), a word or a
+// run of signs.
 int GUI_TextWordPrev(const char *text, int size, int offset)
 {
-    offset = Clamp(offset, 0, size);
+    offset = GUI_Utf8Floor(text, size, Clamp(offset, 0, size));
     while (offset > 0 && text[offset - 1] == ' ') offset--;
-    while (offset > 0 && text[offset - 1] != ' ') offset--;
+    int kind = offset > 0 ? GUI_TextClassAt(text, size, GUI_Utf8Prev(text, size, offset)) : -1;
+    while (offset > 0 && GUI_TextClassAt(text, size, GUI_Utf8Prev(text, size, offset)) == kind)
+        offset = GUI_Utf8Prev(text, size, offset);
     return offset;
 }
 
 // End of the word after `offset` (Ctrl+Right): skips the spaces after it,
-// then the word.
+// then the run of codepoints of the same class, a word or a run of signs.
 int GUI_TextWordNext(const char *text, int size, int offset)
 {
-    offset = Clamp(offset, 0, size);
+    offset = GUI_Utf8Floor(text, size, Clamp(offset, 0, size));
     while (offset < size && text[offset] == ' ') offset++;
-    while (offset < size && text[offset] != ' ') offset++;
+    int kind = GUI_TextClassAt(text, size, offset);
+    while (offset < size && GUI_TextClassAt(text, size, offset) == kind)
+        offset = GUI_Utf8Next(text, size, offset);
     return offset;
 }
 

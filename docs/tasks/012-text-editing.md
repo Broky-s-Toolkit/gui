@@ -120,11 +120,13 @@ Status: done (#35, drag keeps the anchor, `tests/input_selection.c`)
 
 Status: done (#35, Shift+arrows/Home/End, `tests/input_selection.c`)
 
-- Note: Ctrl+Left/Right (with Shift, to select) jumps by space-separated
-  words; it ships in #38 at the user's request (`tests/input_words.c`).
-- Note: double-click selects the word under the mouse, up to a space or a
-  sign (`.`, `,`, `¿`...); on a sign or a space it selects that run. It ships
-  in #41 at the user's request (`GUI_TextWordAt`, `tests/input_double_click.c`).
+- Note: Ctrl+Left/Right (with Shift, to select) jumps by words; it ships in
+  #38 at the user's request (`tests/input_words.c`). Since #41 a word ends at
+  a space or a sign (`.`, `,`, `¿`...), and a run of signs is a stop of its
+  own.
+- Note: double-click selects the word under the mouse with the same rules; on
+  a sign or a space it selects that run. It ships in #41 at the user's
+  request (`GUI_TextWordAt`, `tests/input_double_click.c`).
 
 - Depends on: 016, 017.
 - Scope: implement Shift+Left/Right/Home/End and collapse selection on an
