@@ -90,6 +90,11 @@ Status: pending
 
 Status: pending
 
+- Note: at the user's request, a control outside the windows no longer
+  takes the mouse while a window covers it, and a window's panel buttons
+  only while no other window covers them (`GUI_Temp.window_drawing_id`,
+  `tests/window_covers_controls.c`).
+
 - Depends on: 025, 030, 033, 045.
 - Scope: define precedence among overlay, active drag, focused control, selected
   tab content and focused window; clear invalid focus when owners disappear.
