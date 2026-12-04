@@ -14,6 +14,23 @@ static void SplashContents(GUI_Window *window)
     GUI_Image(splash_texture, window->workspace);
 }
 
+// A window taller inside than outside, with a multiline input that scrolls
+// too: the wheel over the focused input scrolls the input, elsewhere the window
+#define INPUT_WINDOW_ID 2
+static char text_window[256] = "Focus me, then use the wheel\nline 2\nline 3\nline 4\n"
+                               "line 5\nline 6\nline 7\nline 8\nline 9\nline 10";
+
+static void InputWindowContents(GUI_Window *window)
+{
+    (void)window;
+    GUI_GridForY(30);
+    GUI_Input(GUI_MakeBox(GUI_GridBetween(0, 0, 0, 3)), text_window, text_window, sizeof(text_window), EGUI_Input_Multi);
+    for (int i = 0; i < 4; i++)     // The 4 rows of the input
+        GUI_GridNextY();
+    for (int i = 0; i < 8; i++)
+        GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Window content");
+}
+
 int main(void)
 {
     InitArtWorkingDirectory();
@@ -37,6 +54,8 @@ int main(void)
     GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Gray, NULL, true, SplashContents);
     splash->shape = (Rectangle){ 160, 20, 480, 410 };
     bool splash_closing = false;
+    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_Gray, NULL, false, InputWindowContents);
+    input_window->shape = (Rectangle){ 440, 190, 340, 240 };
 
     // Inputs to try by hand: focus, caret, typing, Backspace/Delete, capacity
     static char  text_empty[64]  = "";
