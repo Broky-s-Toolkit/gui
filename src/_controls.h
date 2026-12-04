@@ -648,6 +648,10 @@ void GUI_DrawInput(
     // Horizontal scroll, kept by GUI_Input
     float scroll_x          = 0.0f;
     float caret_x           = 0.0f;
+    // A multiline caret or selection covers one line of text, as drawn
+    bool  multiline         = GUI_CTX.temp->focus_status.multiline;
+    float line_h            = multiline ? GUI_MeasureText("a", font, scale).y : font_setup->blink_size.y * scale;
+    float line_top          = shape.y + (border + (multiline ? font_setup->delta.y : font_setup->blink_delta.y)) * scale;
     if (status == EGUI_ControlStatus_Focused) {
         int text_size   = StringSize(buffer);
         int cursor_idx  = Clamp(blink_cursor, 0, text_size);
@@ -656,20 +660,27 @@ void GUI_DrawInput(
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
-        // Selection of the focused input, behind the text
+        // Selection of the focused input, behind the text: one rectangle per
+        // line, with the width of a space for a selected newline
         if (status == EGUI_ControlStatus_Focused) {
             int text_size   = StringSize(buffer);
             int anchor      = Clamp(GUI_CTX.temp->focus_status.select_anchor, 0, text_size);
             int cursor_idx  = Clamp(blink_cursor, 0, text_size);
-            if (anchor != cursor_idx) {
-                float start_x   = GUI_InputCaretX(buffer, IntMin(anchor, cursor_idx), font);
-                float end_x     = GUI_InputCaretX(buffer, IntMax(anchor, cursor_idx), font);
+            int end         = IntMax(anchor, cursor_idx);
+            for (int start = IntMin(anchor, cursor_idx); start < end; ) {
+                int   line_end  = start;
+                while (line_end < end && buffer[line_end] != '\n') line_end++;
+                float start_x   = GUI_InputCaretX(buffer, start, font);
+                float end_x     = GUI_InputCaretX(buffer, line_end, font);
+                if (line_end < end)
+                    end_x += GUI_MeasureText(" ", font, scale).x;
                 DrawRectangleRec((Rectangle){
                     shape.x + border * scale + start_x - scroll_x,
-                    shape.y + (border + font_setup->blink_delta.y) * scale,
+                    line_top + GUI_InputCaretY(buffer, start, font),
                     end_x - start_x,
-                    font_setup->blink_size.y * scale
+                    line_h
                 }, ColorBrightness(theme_colors.bg_color_1, -0.5f));
+                start = line_end + 1;
             }
         }
 
@@ -683,9 +694,9 @@ void GUI_DrawInput(
         if (status == EGUI_ControlStatus_Focused && blink) {
             DrawRectangleRec((Rectangle){
                 shape.x + border * scale + caret_x - scroll_x,
-                shape.y + (border + font_setup->blink_delta.y) * scale + GUI_InputCaretY(buffer, blink_cursor, font),
+                line_top + GUI_InputCaretY(buffer, blink_cursor, font),
                 font_setup->blink_size.x * scale,
-                font_setup->blink_size.y * scale
+                line_h
             }, ColorAlpha(theme_colors.tx_color_0, font_setup->blink_alpha));
         }
     EndScissorMode();
@@ -969,6 +980,8 @@ void GUI_Input(
     focus_status->blink_cursor             = blink_cursor;
     focus_status->select_anchor            = select_anchor;
     focus_status->select_dragging          = select_dragging;
+    if (is_focused)
+        focus_status->multiline            = type == EGUI_Input_Multiline;
 
     GUI_DrawInput(box, buffer, blink_cursor, status, blink_state);
 }

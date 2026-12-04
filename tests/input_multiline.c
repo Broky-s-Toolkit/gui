@@ -128,6 +128,32 @@ int main(void)
     TEST_Expect("caret y on line 2",
         GUI_InputCaretY("a\nb\nc", 4, font) == 2.0f * GUI_InputCaretY(lines, 4, font));
 
+    // Drawing, read back from the GUI buffer: a selection from line 0 to line
+    // 1 is drawn on each line (with the selected newline), and the caret is
+    // one line high; both from the top of the text
+    Focus(lines, "abc\nde\nfgh", lines_shape, 5);
+    gui_temp.focus_status.select_anchor = 1;
+    Frame();
+    Image image = LoadImageFromTexture(gui_state.buffer.texture);
+    ImageFlipVertical(&image);
+    float x0     = lines_shape.x + GUI_GetFontSetup(font)->border * gui_state.scale;
+    float y0     = lines_shape.y + (GUI_GetFontSetup(font)->border + GUI_GetFontSetup(font)->delta.y) * gui_state.scale;
+    float line_h = GUI_InputCaretY("\n", 1, font);
+    Color bg     = GetImageColor(image, (int)(x0 + 250), (int)(y0 + 1));
+    #define PIXEL(offset, x, line, y) GetImageColor(image, \
+        (int)(x0 + GUI_InputCaretX(lines, offset, font) + (x)), (int)(y0 + (line) * line_h + (y)))
+    TEST_Expect("before the selection",     ColorIsEqual(PIXEL(0, 1, 0, 1), bg));
+    TEST_Expect("selection on line 0",      !ColorIsEqual(PIXEL(1, 1, 0, 1), bg));
+    TEST_Expect("selected newline",         !ColorIsEqual(PIXEL(3, 2, 0, 1), bg));
+    TEST_Expect("selection on line 1",      !ColorIsEqual(PIXEL(4, 1, 1, 1), bg));
+    TEST_Expect("after the selection",      ColorIsEqual(PIXEL(5, 3, 1, 1), bg));
+    TEST_Expect("line 2 not selected",      ColorIsEqual(PIXEL(7, 1, 2, 1), bg));
+    TEST_Expect("caret on its line",        !ColorIsEqual(PIXEL(5, 0, 1, 8), bg));
+    TEST_Expect("caret not on next line",   ColorIsEqual(PIXEL(5, 0, 2, 1), bg));
+    TEST_Expect("selection not above line 0", ColorIsEqual(PIXEL(1, 1, 0, -2), bg));
+    #undef PIXEL
+    UnloadImage(image);
+
     // A single-line input ignores Enter and drops pasted newlines
     Focus(single, "ab", single_shape, 1);
     Key(KEY_ENTER); Key(KEY_KP_ENTER);

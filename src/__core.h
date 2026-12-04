@@ -372,6 +372,7 @@ typedef struct {
     int             select_anchor;                  // Other end of the selection; equal to blink_cursor when empty
     bool            select_dragging;                // Left button held since it placed the caret
     float           scroll_x;                       // Horizontal scroll, kept between frames (GUI_InputScrollX)
+    bool            multiline;                      // The focused input is EGUI_Input_Multiline
 } GUI_FocusStatus;
 
 typedef struct {
