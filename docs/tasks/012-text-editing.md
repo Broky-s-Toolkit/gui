@@ -131,7 +131,7 @@ Status: done (#35, Shift+arrows/Home/End, `tests/input_selection.c`)
 
 ## Subtask 020 — Make edits replace the active selection
 
-Status: pending
+Status: in progress (#39)
 
 - Depends on: 014, 017.
 - Scope: insertion, Backspace and Delete first consume the selected range,
