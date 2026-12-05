@@ -78,6 +78,8 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     bool is_active = is_cursor_over && is_cursor_active;        \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
+    /* The window under it skips the wheel */                   \
+    if (is_cursor_over) GUI_CTX.temp->window_target_child = true;   \
 
 #define GUI_BASE_CONTROL_FOCUSED(value, shape) \
     /* > GUI_BASE_CONTROL_ACTIVATED                                         */\
@@ -99,6 +101,8 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     bool is_focused = GUI_CTX.temp->control_focus_ptr == value; \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
+    /* The window under it skips the wheel */                   \
+    if (is_cursor_over) GUI_CTX.temp->window_target_child = true;   \
 
 // < END BASE MACROS
 
@@ -1072,8 +1076,6 @@ void GUI_Input(
         bool  scrolls   = type == EGUI_Input_Multi && is_cursor_over &&
                           GUI_InputScrollbarW(shape, buffer, font) > 0;
         float wheel     = scrolls ? GetMouseWheelMove() : 0.0f;
-        if (scrolls)
-            GUI_CTX.temp->window_target_child = true;
         focus_status->scroll_y = type == EGUI_Input_Multi ?
             GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_SCROLL_SPEED, changed || just_focused, font) : 0.0f;
 

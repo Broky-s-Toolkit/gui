@@ -1,6 +1,7 @@
 // The mouse wheel scrolls only the target window, the top one under the
 // mouse: over two overlapping windows that both scroll, the covered one
 // stays still. Where only the back window is under the mouse, it scrolls.
+// Over a control of the window (a button) the window does not scroll.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -15,12 +16,15 @@
 static GUI_State    gui_state;
 static GUI_Temp     gui_temp;
 
+static Rectangle button_shape = { 110, 330, 100, 20 };    // In the back window, uncovered
+
 // Taller than the windows, so both scroll
 static void Contents(GUI_Window *window)
 {
-    (void)window;
     GUI_GridForY(800);
     GUI_GridNextY();
+    if (window->id == WIN_BACK)
+        GUI_Button(GUI_MakeBox(button_shape), "Button", NULL);
 }
 
 static void Frame(void)
@@ -72,6 +76,14 @@ int main(void)
     TEST_Wheel((Vector2){ 200, 250 }, -1.0f);   Frame();
     TEST_Expect("the back window scrolls where it is not covered", back->scroll_offset > 0.0f);
     TEST_Expect("the top window stays", top->scroll_offset == top_offset);
+
+    // Over a button of the back window, once focused: it does not scroll
+    gui_state.force_z_index = WIN_BACK;         Frame();
+    float back_offset = back->scroll_offset;
+    TEST_Wheel((Vector2){ 150, 340 }, -1.0f);   Frame();
+    TEST_Expect("no scroll over a button", back->scroll_offset == back_offset);
+    TEST_Wheel((Vector2){ 250, 340 }, -1.0f);   Frame();
+    TEST_Expect("scroll beside the button", back->scroll_offset > back_offset);
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);

@@ -1,7 +1,8 @@
 // Mouse wheel and scrollbar of a multiline input: the wheel scrolls the
 // focused input under the mouse, clamped to its text, without bringing the
 // caret back until it moves; meanwhile the window that holds the input does
-// not scroll, but it still does elsewhere or over an input whose text fits.
+// not scroll, but it still does elsewhere. Over an input whose text fits
+// neither scrolls: the mouse is over a control of the window.
 // A text taller than the input draws a scrollbar like the windows.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
@@ -143,7 +144,7 @@ int main(void)
         ColorIsEqual(Pixel(thumb_x, lines_shape.y + 10), Pixel(inside_x, lines_shape.y + 10)));
     TEST_Wheel(over_input, -1.0f);          Frame();
     ExpectFloat("input with fitting text does not scroll", ScrollY(), 0.0f);
-    TEST_Expect("window scrolls over a fitting input", window->scroll_offset > 0.0f);
+    ExpectFloat("window does not scroll over a fitting input", window->scroll_offset, 0.0f);
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
