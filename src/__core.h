@@ -394,13 +394,13 @@ typedef struct {
     Vector2         cursor_current;
     bool            cursor_over_gui;                // True if the pointer is over any of the elements in the GUI
     bool            cursor_double_click;            // The left button was double-clicked this frame
-    bool            wheel_taken;                    // A control of the current window took the wheel: the window skips it
     double          click_time;                     // GetTime() of the last single click, 0 after a double click
     Vector2         click_position;                 // Cursor position of the last click
     Vector2         cursor_trail[GUI_MAX_TRAIL];
     // Window
     int                 window_current_id;          // ID of the window that is being processed
     int                 window_target_id;           // Targeted window. SEE: UPDATE WINDOW TARGET ID inside _window.h
+    bool                window_wheel_child;         // A child of the current window under the mouse takes the wheel (a multiline input with scroll): the window skips it
     EGUI_WindowAction   window_current_action;
 } GUI_Temp;
 
@@ -475,6 +475,12 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
     int focused_window_id   = state->z_index[0];
     bool outside_window     = window == NULL || focused_window_id == GUI_NO_WIN;
     if (outside_window) {
+        // Windows are drawn over the controls outside them
+        for (int j = 0; window == NULL && j < GUI_MAX_OPEN_WINS; ++j) {
+            GUI_Window *open = GUI_GetWindow(state->z_index[j]);
+            if (open != NULL && CheckCollisionPointRec(cursor, open->shape))
+                return false;
+        }
         return CheckCollisionPointRec(cursor, shape);
     }
 

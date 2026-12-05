@@ -31,6 +31,24 @@ static void InputWindowContents(GUI_Window *window)
         GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Window content");
 }
 
+// A second window taller inside than outside, over the first one: the wheel
+// scrolls only the window on top, and the controls of the covered window do
+// not take the mouse
+#define BUTTONS_WINDOW_ID 3
+static int buttons_pressed = 0;
+
+static void ButtonsWindowContents(GUI_Window *window)
+{
+    (void)window;
+    static char label[32];
+    GUI_GridForY(30);
+    snprintf(label, sizeof(label), "Pressed: %d", buttons_pressed);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), label);
+    for (int i = 0; i < 10; i++)
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
+            buttons_pressed++;
+}
+
 int main(void)
 {
     InitArtWorkingDirectory();
@@ -56,6 +74,8 @@ int main(void)
     bool splash_closing = false;
     GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_Gray, NULL, false, InputWindowContents);
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
+    GUI_Window *buttons_window = GUI_OpenWindow(BUTTONS_WINDOW_ID, "Buttons", EGUI_ThemeColor_Gray, NULL, false, ButtonsWindowContents);
+    buttons_window->shape = (Rectangle){ 300, 120, 340, 240 };
 
     // Inputs to try by hand: focus, caret, typing, Backspace/Delete, capacity
     static char  text_empty[64]  = "";

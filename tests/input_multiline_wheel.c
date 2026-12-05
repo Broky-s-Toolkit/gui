@@ -2,6 +2,8 @@
 // focused input under the mouse, clamped to its text, without bringing the
 // caret back until it moves; meanwhile the window that holds the input does
 // not scroll, but it still does elsewhere or over an input whose text fits.
+// Without focus, the wheel over a multiline input gives it the focus, with
+// the caret under the mouse as a click, and scrolls it from the start.
 // A text taller than the input draws a scrollbar like the windows.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
@@ -127,6 +129,19 @@ int main(void)
                       + (ScrollY() / (max_scroll + visible_h)) * (lines_shape.height - 2 * setup->border * scale) + 1;
     TEST_Expect("scrollbar thumb drawn",
         !ColorIsEqual(Pixel(thumb_x, thumb_y), Pixel(inside_x, thumb_y)));
+
+    // Without focus, the wheel gives the input the focus and scrolls it
+    TEST_Click(over_window);                Frame();
+    Frame();
+    TEST_Expect("input unfocused", gui_temp.control_focus_ptr != lines);
+    TEST_Wheel(over_input, -1.0f);          Frame();
+    TEST_Expect("the wheel focuses the input", gui_temp.control_focus_ptr == lines);
+    ExpectFloat("and scrolls it from the start", ScrollY(), GUI_SCROLL_SPEED);
+    ExpectFloat("the window does not scroll with it", window->scroll_offset, 0.0f);
+    Frame();
+    TEST_Expect("the caret under the mouse", gui_temp.focus_status.blink_cursor ==
+        GUI_InputHitTestMouse(lines_shape, lines, 0.0f, 0.0f, font));
+    ExpectFloat("the caret does not bring it back", ScrollY(), GUI_SCROLL_SPEED);
 
     // Elsewhere in the window the wheel scrolls the window
     TEST_Wheel(over_window, -1.0f);         Frame();

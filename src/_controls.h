@@ -840,6 +840,19 @@ void GUI_Input(
         font = GUI_GetFont();
     }
 
+    // A multiline input whose text is taller than it takes the wheel before
+    // its window. Without focus, the wheel gives it the focus as a click
+    // there does, and scrolls it this frame
+    bool wheel_child = type == EGUI_Input_Multi && is_cursor_over &&
+                       GUI_InputScrollbarW(shape, buffer, font) > 0;
+    if (wheel_child)
+        GUI_CTX.temp->window_wheel_child = true;
+    if (wheel_child && GetMouseWheelMove() != 0.0f && !is_focused) {
+        GUI_CTX.temp->control_focus_ptr = owner;
+        is_focused                      = true;
+        just_focused                    = true;
+    }
+
     // Gain focus
     if (just_focused) {
         // Activate blink cursor
@@ -1072,8 +1085,6 @@ void GUI_Input(
         bool  scrolls   = type == EGUI_Input_Multi && is_cursor_over &&
                           GUI_InputScrollbarW(shape, buffer, font) > 0;
         float wheel     = scrolls ? GetMouseWheelMove() : 0.0f;
-        if (scrolls)
-            GUI_CTX.temp->wheel_taken = true;
         focus_status->scroll_y = type == EGUI_Input_Multi ?
             GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_SCROLL_SPEED, changed || just_focused, font) : 0.0f;
 
