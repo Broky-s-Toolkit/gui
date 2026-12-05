@@ -18,11 +18,11 @@ Status: pending
 
 Status: pending
 
-- Note: at the user's request, the wheel scrolls only the target window
-  (the top one under the mouse), not a window covered by another one
-  (`tests/window_wheel_target.c`). Windows already clamp their offset to
-  the content; a multiline input with scroll takes the wheel before its
-  window (`GUI_Temp.window_wheel_child`). Pending: the reusable region (026).
+- Note: at the user's request, #49 makes the wheel scroll only the target
+  window (the top one under the mouse), not a window covered by another
+  one, also over its buttons (`tests/window_wheel_target.c`). Windows
+  already clamp their offset to the content. Pending: the reusable region
+  (026).
 
 - Depends on: 026.
 - Scope: calculate content/viewport limits, clamp y offset and consume wheel
@@ -52,6 +52,13 @@ Status: pending
 ## Subtask 030 — Support nested scroll clipping and input
 
 Status: pending
+
+- Note: #49 adds `GUI_Temp.window_wheel_child`: a child of the window
+  under the mouse that takes the wheel (today only a multiline input whose
+  text is taller than it, see [024](024-multiline-wrap.md)) makes the
+  window skip it, set before the window reads the wheel. Set it from the
+  regions too. Pending: hand the wheel to the parent when the child is at
+  its end (today the child keeps it).
 
 - Depends on: 027, 029.
 - Scope: intersect scissor rectangles and route wheel/drag input to the deepest
@@ -96,10 +103,14 @@ Status: pending
 
 Status: pending
 
-- Note: at the user's request, a control outside the windows no longer
-  takes the mouse while a window covers it, and a window's panel buttons
-  only while no other window covers them (`GUI_Temp.window_drawing_id`,
-  `tests/window_covers_controls.c`).
+- Note: at the user's request, #49 routes the mouse by window in
+  `GUI_CheckCollisionCursorControl`: a control outside the windows does not
+  take it while a window is under the mouse, and a window's frame (title,
+  panel) is drawn as its current window, so its buttons follow the rule of
+  its contents: only on the target window, with hover once it has the
+  focus (the focusing click presses them). Tests:
+  `window_covers_controls.c`, `window_target_controls.c`,
+  `window_workspace_controls.c`, `overlay_covers_controls.c`.
 
 - Depends on: 025, 030, 033, 045.
 - Scope: define precedence among overlay, active drag, focused control, selected

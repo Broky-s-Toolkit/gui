@@ -66,6 +66,10 @@ Status: pending
 
 Status: pending
 
+- Note: a window covered by another one already takes no pointer, control
+  or wheel input (#49, see the note under
+  [034](026-scrolling-dropdowns-focus.md)). Pending: minimized windows.
+
 - Depends on: 043, 044.
 - Scope: ensure raise, close, minimize, overlays and active drags update target
   and z-order consistently during the same frame.
