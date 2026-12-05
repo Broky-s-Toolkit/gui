@@ -40,7 +40,7 @@ Status: pending
   is taller than it; the window that holds it skips the wheel meanwhile
   (`GUI_Temp.window_wheel_child`, `tests/input_multiline_wheel.c`). Without
   focus, the wheel over it gives it the focus (#49). General scroll
-  regions are task 03.
+  regions are task 09.
 - Note: in a multiline input the horizontal scroll stops at the end of the
   widest line (not of the last one) and leaves out the scrollbar (#47,
   `GUI_InputScrollbarW`, `tests/input_multiline_both.c`).
