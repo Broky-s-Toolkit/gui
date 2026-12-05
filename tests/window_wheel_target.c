@@ -1,7 +1,8 @@
 // The mouse wheel scrolls only the target window, the top one under the
 // mouse: over two overlapping windows that both scroll, the covered one
 // stays still. Where only the back window is under the mouse, it scrolls.
-// Over a control of the window (a button) the window does not scroll.
+// Over a control of the window (a button, or the close button of its frame)
+// the window does not scroll.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -84,6 +85,15 @@ int main(void)
     TEST_Expect("no scroll over a button", back->scroll_offset == back_offset);
     TEST_Wheel((Vector2){ 250, 340 }, -1.0f);   Frame();
     TEST_Expect("scroll beside the button", back->scroll_offset > back_offset);
+
+    // Over the close button of its frame: it does not scroll
+    Rectangle   panel   = GUI_GetWindowPanel(back->shape);
+    float       border  = GUI_GetFontSetup(EGUI_Font_GUI)->border * gui_state.scale;
+    float       icon    = GUI_GetIconSmallWidth();
+    Vector2     close   = { panel.x + border + icon / 2, panel.y + icon / 2 };
+    back_offset = back->scroll_offset;
+    TEST_Wheel(close, -1.0f);                   Frame();
+    TEST_Expect("no scroll over the close button", back->scroll_offset == back_offset);
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
