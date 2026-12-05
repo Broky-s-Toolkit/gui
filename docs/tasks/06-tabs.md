@@ -1,55 +1,55 @@
-# Task 07 — Immediate-mode tabs
+# Task 06 — Immediate-mode tabs
 
 Status: pending
 
 ---
 
-## Subtask 07-A — Add the immediate-mode tab API
+## Subtask 06-A — Add the immediate-mode tab API
 
 Status: pending
 
-- Depends on: 06-A.
+- Depends on: 05-A.
 - Scope: create `src/_tabs.h` with tab descriptions, selected index pointer and one
   content callback per tab, following the overlay callback style.
 - Accept: only the selected callback executes in a frame; there is no retained
   widget tree or tab-manager allocation.
 - Verify: callbacks increment separate counters in the demo.
 
-## Subtask 07-B — Draw themed RCT2-style tabs
+## Subtask 06-B — Draw themed RCT2-style tabs
 
 Status: pending
 
-- Depends on: 07-A.
+- Depends on: 06-A.
 - Scope: add compact pixel-aligned bevels, active/inactive states, icons and
   optional labels using existing theme/font/icon primitives.
 - Accept: tabs remain legible at supported GUI scales and theme colors.
 - Verify: capture active/inactive states under every built-in theme.
 
-## Subtask 07-C — Handle tab layout, clipping and overflow
+## Subtask 06-C — Handle tab layout, clipping and overflow
 
 Status: pending
 
-- Depends on: 07-B.
+- Depends on: 06-B.
 - Scope: lay out horizontal tabs, clip them to their strip and allow simple
   scrolling when they exceed available width.
 - Accept: switching tabs does not leak grid, scissor or scroll state.
 - Verify: resize a window containing more tabs than fit.
 
-## Subtask 07-D — Integrate tabs with focus and scroll state
+## Subtask 06-D — Integrate tabs with focus and scroll state
 
 Status: pending
 
-- Depends on: 06-A, 07-C.
+- Depends on: 05-A, 06-C.
 - Scope: clear or restore focus safely when selected content changes and keep
   independent content scroll offsets where the API promises it.
 - Accept: hidden tab controls cannot receive input or draw overlays.
 - Verify: switch tabs while editing, scrolling and while a dropdown is open.
 
-## Subtask 07-E — Add optional icon animation
+## Subtask 06-E — Add optional icon animation
 
 Status: pending (low priority: optional)
 
-- Depends on: 07-B.
+- Depends on: 06-B.
 - Scope: expose a small time/frame hook in tab descriptions without requiring
   an animation system or retained tab objects.
 - Accept: static icons pay no behavioral cost and animation is opt-in.

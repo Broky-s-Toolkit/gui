@@ -2,8 +2,8 @@
 
 Status: pending (low priority: internal cleanup)
 
-Added at the user's request, out of the scrolling task (03): the
-reusable scroll region (`GUI_ScrollRegion`, 03-A) lands next to the two
+Added at the user's request, out of the scrolling task (09): the
+reusable scroll region (`GUI_ScrollRegion`, 09-A) lands next to the two
 scrolls that already exist, without touching them. Until these subtasks,
 three implementations draw their own scrollbar:
 
@@ -11,7 +11,7 @@ three implementations draw their own scrollbar:
   `GUI_AfterWindowContents`, scrollbar in `GUI_DrawWindow`;
 - the multiline input: `GUI_FocusStatus.scroll_x/scroll_y`, moved by the
   caret and the wheel (`GUI_InputScrollY`), scrollbar in `GUI_DrawInput`;
-- scroll regions (task 03).
+- scroll regions (task 09).
 
 ---
 
@@ -19,13 +19,13 @@ three implementations draw their own scrollbar:
 
 Status: pending
 
-- Depends on: 03-E.
+- Depends on: 09-E.
 - Scope: make the window wheel, clamping and scrollbar (drawing and drag)
   use the scroll region functions instead of their own code. Keep
   `GUI_Window.scroll_offset` and `content_height` working for existing
   callers.
 - Accept: a window scrolls exactly as before, and its scrollbar gains the
-  region's drag and track clicks (03-C).
+  region's drag and track clicks (09-C).
 - Verify: the window scroll tests (`window_wheel_target.c`,
   `window_workspace_controls.c`, `input_multiline_wheel.c`) pass
   unchanged; drag a window scrollbar.
