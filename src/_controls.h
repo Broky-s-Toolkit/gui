@@ -846,9 +846,9 @@ void GUI_Input(
 
     // The wheel over a multiline input whose text is taller than it gives
     // it the focus as a click there does, and scrolls it this frame
-    bool wheel_focus = type == EGUI_Input_Multi && is_cursor_over && !is_focused &&
+    bool wheel_focus = type == EGUI_Input_Multi && is_cursor_over &&
                        GetMouseWheelMove() != 0.0f && GUI_InputScrollbarW(shape, buffer, font) > 0;
-    if (wheel_focus) {
+    if (wheel_focus && !is_focused) {
         GUI_CTX.temp->control_focus_ptr = owner;
         is_focused                      = true;
         just_focused                    = true;

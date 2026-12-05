@@ -112,11 +112,12 @@ void GUI_ProcessWindow(GUI_Window* window, Rectangle limits)
     window->shape.width     = FloatMax(min_size.width, window->shape.width);
     window->shape.height    = FloatMax(min_size.height, window->shape.height);
 
-    // The frame (title, panel) is drawn out of the workspace; its buttons
-    // are children of the window too
+    // The frame (title, panel) is drawn out of the workspace
     GUI_CTX.temp->window_current_id     = window->id;
-    GUI_CTX.temp->window_target_child   = false;
     GUI_CTX.temp->grid.force_overflow   = true;
+    // Reset the window target child flag before the frame: its buttons are
+    // children of the window too
+    GUI_CTX.temp->window_target_child   = false;
     GUI_UpdateAndDrawWindow(window, limits);
 
     GUI_GridReset(window->workspace);
