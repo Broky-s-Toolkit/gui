@@ -400,7 +400,7 @@ typedef struct {
     // Window
     int                 window_current_id;          // ID of the window that is being processed
     int                 window_target_id;           // Targeted window. SEE: UPDATE WINDOW TARGET ID inside _window.h
-    bool                window_target_child;        // The mouse is over a control of the current window: the window skips the wheel
+    bool                window_wheel_child;         // A child of the current window under the mouse takes the wheel (a multiline input with scroll): the window skips it
     EGUI_WindowAction   window_current_action;
 } GUI_Temp;
 

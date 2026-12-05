@@ -78,8 +78,6 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     bool is_active = is_cursor_over && is_cursor_active;        \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
-    /* The window under it skips the wheel */                   \
-    if (is_cursor_over) GUI_CTX.temp->window_target_child = true;   \
 
 #define GUI_BASE_CONTROL_FOCUSED(value, shape) \
     /* > GUI_BASE_CONTROL_ACTIVATED                                         */\
@@ -101,8 +99,6 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     bool is_focused = GUI_CTX.temp->control_focus_ptr == value; \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
-    /* The window under it skips the wheel */                   \
-    if (is_cursor_over) GUI_CTX.temp->window_target_child = true;   \
 
 // < END BASE MACROS
 
@@ -844,11 +840,14 @@ void GUI_Input(
         font = GUI_GetFont();
     }
 
-    // The wheel over a multiline input whose text is taller than it gives
-    // it the focus as a click there does, and scrolls it this frame
-    bool wheel_focus = type == EGUI_Input_Multi && is_cursor_over &&
-                       GetMouseWheelMove() != 0.0f && GUI_InputScrollbarW(shape, buffer, font) > 0;
-    if (wheel_focus && !is_focused) {
+    // A multiline input whose text is taller than it takes the wheel before
+    // its window. Without focus, the wheel gives it the focus as a click
+    // there does, and scrolls it this frame
+    bool wheel_child = type == EGUI_Input_Multi && is_cursor_over &&
+                       GUI_InputScrollbarW(shape, buffer, font) > 0;
+    if (wheel_child)
+        GUI_CTX.temp->window_wheel_child = true;
+    if (wheel_child && GetMouseWheelMove() != 0.0f && !is_focused) {
         GUI_CTX.temp->control_focus_ptr = owner;
         is_focused                      = true;
         just_focused                    = true;

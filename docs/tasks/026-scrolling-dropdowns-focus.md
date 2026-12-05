@@ -22,7 +22,7 @@ Status: pending
   (the top one under the mouse), not a window covered by another one
   (`tests/window_wheel_target.c`). Windows already clamp their offset to
   the content; a multiline input with scroll takes the wheel before its
-  window (`GUI_Temp.window_target_child`). Pending: the reusable region (026).
+  window (`GUI_Temp.window_wheel_child`). Pending: the reusable region (026).
 
 - Depends on: 026.
 - Scope: calculate content/viewport limits, clamp y offset and consume wheel

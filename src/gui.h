@@ -115,9 +115,9 @@ void GUI_ProcessWindow(GUI_Window* window, Rectangle limits)
     // The frame (title, panel) is drawn out of the workspace
     GUI_CTX.temp->window_current_id     = window->id;
     GUI_CTX.temp->grid.force_overflow   = true;
-    // Reset the window target child flag before the frame: its buttons are
+    // Reset the window wheel child flag before the frame: its controls are
     // children of the window too
-    GUI_CTX.temp->window_target_child   = false;
+    GUI_CTX.temp->window_wheel_child    = false;
     GUI_UpdateAndDrawWindow(window, limits);
 
     GUI_GridReset(window->workspace);
@@ -140,7 +140,7 @@ void GUI_AfterWindowContents(GUI_Window* window)
     bool vertical_scroll    = window->workspace.height < window->content_height;
     bool is_cursor_over     = CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape) &&
                               GUI_IsCurrentWindowTarget(window->id);   // Not under another window
-    if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->window_target_child) {
+    if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->window_wheel_child) {
         float wheel = GetMouseWheelMove();
         if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_SCROLL_SPEED;
         window->scroll_offset = Clamp(window->scroll_offset, 0, window->content_height - window->workspace.height);
