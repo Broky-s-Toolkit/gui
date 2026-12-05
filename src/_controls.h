@@ -845,23 +845,13 @@ void GUI_Input(
     }
 
     // The wheel over a multiline input whose text is taller than it gives
-    // it the focus, with the caret at the start, and scrolls it this frame.
-    // Not a caret move: the caret is not brought back into view.
+    // it the focus as a click there does, and scrolls it this frame
     bool wheel_focus = type == EGUI_Input_Multi && is_cursor_over && !is_focused &&
                        GetMouseWheelMove() != 0.0f && GUI_InputScrollbarW(shape, buffer, font) > 0;
     if (wheel_focus) {
         GUI_CTX.temp->control_focus_ptr = owner;
         is_focused                      = true;
-        blink_state                     = true;
-        blink_timer                     = 0;
-        last_buffer                     = buffer;
-        blink_cursor                    = 0;
-        select_anchor                   = 0;
-        select_dragging                 = false;
-        focus_status->blink_cursor      = 0;
-        focus_status->multi_goal_x      = 0;
-        focus_status->scroll_x          = 0;
-        focus_status->scroll_y          = 0;
+        just_focused                    = true;
     }
 
     // Gain focus
