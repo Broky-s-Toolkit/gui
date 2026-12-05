@@ -70,7 +70,6 @@ GUI_Temp GUI_MakeTempDefault(void)
         .cursor_trail               = {{0}},
         .window_current_id          = GUI_NO_WIN,
         .window_target_id           = GUI_NO_WIN,
-        .window_drawing_id          = GUI_NO_WIN,
         .window_current_action      = EGUI_WindowAction_None,
     };
     return temp;
@@ -113,12 +112,12 @@ void GUI_ProcessWindow(GUI_Window* window, Rectangle limits)
     window->shape.width     = FloatMax(min_size.width, window->shape.width);
     window->shape.height    = FloatMax(min_size.height, window->shape.height);
 
-    GUI_CTX.temp->window_drawing_id = window->id;
+    // The frame (title, panel) is drawn out of the workspace
+    GUI_CTX.temp->window_current_id     = window->id;
+    GUI_CTX.temp->grid.force_overflow   = true;
     GUI_UpdateAndDrawWindow(window, limits);
-    GUI_CTX.temp->window_drawing_id = GUI_NO_WIN;
 
     GUI_GridReset(window->workspace);
-    GUI_CTX.temp->window_current_id = window->id;
     GUI_SetFont(EGUI_Font_GUI);
     GUI_SetThemeColors(window->colors);
 

@@ -400,7 +400,6 @@ typedef struct {
     // Window
     int                 window_current_id;          // ID of the window that is being processed
     int                 window_target_id;           // Targeted window. SEE: UPDATE WINDOW TARGET ID inside _window.h
-    int                 window_drawing_id;          // Window whose frame (title, panel) is being drawn
     bool                window_target_child;        // A child of the current window (an input with scroll) took the wheel: the window skips it
     EGUI_WindowAction   window_current_action;
 } GUI_Temp;
@@ -476,13 +475,7 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
     int focused_window_id   = state->z_index[0];
     bool outside_window     = window == NULL || focused_window_id == GUI_NO_WIN;
     if (outside_window) {
-        // Windows are drawn over the controls outside them; the frame of a
-        // window only under the windows above it (the target is the top one
-        // under the cursor)
-        int drawing_id = GUI_CTX.temp->window_drawing_id;
-        int target_id  = GUI_CTX.temp->window_target_id;
-        if (window == NULL && drawing_id != GUI_NO_WIN)
-            return (target_id == GUI_NO_WIN || target_id == drawing_id) && CheckCollisionPointRec(cursor, shape);
+        // Windows are drawn over the controls outside them
         for (int j = 0; window == NULL && j < GUI_MAX_OPEN_WINS; ++j) {
             GUI_Window *open = GUI_GetWindow(state->z_index[j]);
             if (open != NULL && CheckCollisionPointRec(cursor, open->shape))
