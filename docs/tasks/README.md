@@ -6,32 +6,38 @@ authorization to redesign the library.
 
 ## Format
 
-Each file is a **Task** (a milestone) made of numbered **Subtasks**. Both
+Each file is a **Task** with one number, its priority: the file name starts
+with it, so the files list in the order to work on them. A Task is made of
+**Subtasks** named by that number and a letter: `03-A`, `03-B`, ... Both
 start with a `Status:` line:
 
 ```md
-# Task: Foundation and extraction (001–011)
+# Task 01 — Foundation and extraction
 
 Status: in progress (3/11 done)
 
 ---
 
-## Subtask 003 — Inventory non-raylib GUI dependencies
+## Subtask 01-C — Inventory non-raylib GUI dependencies
 
 Status: pending
 
-- Depends on: 002.
+- Depends on: 01-B.
 - Scope: ...
 - Accept: ...
 - Verify: ...
 ```
 
 - Subtask status: `pending`, `in progress (#PR)`, `done (#PR, evidence)` or
-  `not needed (#PR, reason)`.
+  `not needed (#PR, reason)`. A low priority task or subtask says so and
+  why: `pending (low priority, ...)`.
 - Task status: `pending`, `in progress (n/total done)` or `done`. Update it
   with every subtask status change.
 - When every subtask of a Task is done or not needed, move its file to `done/` with a pure
   `git mv` commit (see `AGENTS.md`) and update the links below.
+- Low priority tasks live in `low-priority/`, numbered after the others. A new
+  task takes the number of its place in the priority list; renumbering the
+  ones after it is a pure `git mv` commit followed by the text changes.
 
 ## Baseline
 
@@ -66,26 +72,44 @@ Every subtask is one reviewable change:
 - Build with the scripts in `run/`; add focused demo coverage when requested.
 - A task is complete only when its acceptance and verification bullets pass.
 
-## Ordered tasks
+## Tasks
 
-1. [Foundation and extraction](done/001-foundation-and-extraction.md) (done) — subtasks 001–011
-2. [Text editing](done/012-text-editing.md) (done) — subtasks 012–023
-3. [Multiline wrapping](024-multiline-wrap.md) — subtasks 024–025
-4. [Scrolling, dropdowns and focus](026-scrolling-dropdowns-focus.md) — subtasks 026–034
-5. [Immediate-mode tabs](035-tabs.md) — subtasks 035–039
-6. [Window lifecycle and docking](040-windows-and-docking.md) — subtasks 040–054
-7. [Demo, verification and documentation](055-demo-verification-docs.md) — subtasks 055–058
+In order of priority (the task number):
 
-Work in numerical order unless a task explicitly says it can be done in
-parallel. Later task files assume the APIs accepted in earlier reviews.
+- [01 — Foundation and extraction](done/01-foundation-and-extraction.md) (done)
+- [02 — Text editing](done/02-text-editing.md) (done)
+- [03 — Scrolling](03-scrolling.md): scroll regions, wheel, scrollbar drag,
+  horizontal and nested scrolling.
+- [04 — Dropdowns](04-dropdowns.md): placement, mouse and keyboard of
+  `GUI_ButtonMenu`.
+- [05 — Window lifecycle](05-windows.md): window options, minimize, maximize,
+  z-order. Can run in parallel with 03 and 04.
+- [06 — Focus and input routing](06-focus-routing.md): after 03, 04 and 05.
+- [07 — Immediate-mode tabs](07-tabs.md): after 06.
+- [08 — Docking](08-docking.md): after 05; dock tab groups (08-F) also need
+  tabs (07).
+- [09 — Demo, verification and documentation](09-demo-verification-docs.md)
 
-The "Depends on" lines decide what can start. After foundation (001–011),
-three tracks can advance in parallel and meet at 034 (focus and input routing):
+Low priority (`low-priority/`: technical or optional; no other task waits for
+them):
 
-- text editing: 012–023 (012 can start after 002), then multiline
-  wrapping: 024–025;
-- scrolling and dropdowns: 026–033;
-- windows: 040–045 (040 starts after 010).
+- [10 — Multiline wrapping](low-priority/10-multiline-wrap.md), at the user's
+  request.
+- [11 — Enhance scrolls](low-priority/11-enhance-scrolls.md): move the window
+  and multiline input scrolls onto the scroll region of 03.
+- 07-E — Tab icon animation (optional), inside task 07.
 
-Tabs (035–039) follow 034; docking (046–054) follows 045, and dock tab groups
-(051) also need tabs (035). Undocking (052) comes before dock tab groups.
+The "Depends on" lines of each subtask decide what can start. Later tasks
+assume the APIs accepted in earlier reviews.
+
+## Old numbers
+
+Pull requests up to #50, commits and some test comments use older numbers.
+Pull requests before #50 number every subtask on its own (`027`, `045`...):
+that subtask is the one in the task with the highest old number not above it,
+in the same order (027 is the second subtask of old task 026, so 03-B; 014a
+and 014b are 02-D and 02-E). Old task numbers:
+
+| Old | 001 | 012 | 024 | 026 | 031 | 034 | 035 | 040 | 046 | 055 | 059 |
+|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| New | 01  | 02  | 10  | 03  | 04  | 06  | 07  | 05  | 08  | 09  | 11  |

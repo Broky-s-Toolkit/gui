@@ -1,6 +1,6 @@
 # Current GUI behavior
 
-Record of what the GUI does today (task 001), before any extraction change.
+Record of what the GUI does today (task 01-A), before any extraction change.
 Each claim links to the header that implements it. "Missing" lists what the
 backlog still has to add; it is not a bug list.
 
@@ -49,7 +49,9 @@ The caller owns three structs; the GUI keeps pointers to them in the static
 - `GUI_Temp` (per-context, between frames): status, focused control pointer,
   text editing state of the focused input (`GUI_FocusStatus`: caret,
   blink, last focused buffer), current style, grid, overlay, cursor and
-  window interaction ([__core.h:365-393](../src/__core.h#L365-L393)).
+  window interaction: the window being processed, the target window under
+  the mouse and whether a child of the window takes the wheel
+  (`window_wheel_child`) ([__core.h:380-405](../src/__core.h#L380-L405)).
 - `GUI_SetContext` switches all three at once and marks the outgoing temp
   `Off` and the incoming one `Ready` ([gui.h:76-89](../src/gui.h#L76-L89)).
 - Windows are stored by value in `GUI_State.window_s`; slot `id == 0` is
@@ -100,10 +102,21 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 
 - Buttons report a click on the press frame and draw hover/pressed states
   ([_controls.h:411-424](../src/_controls.h#L411-L424)).
-- Controls ignore input while a window is being moved or resized, and
-  only the target window (or the focused one, where windows overlap)
-  accepts the cursor ([_controls.h:56-70](../src/_controls.h#L56-L70),
-  [__core.h:449-482](../src/__core.h#L449-L482)).
+- Controls ignore input while a window is being moved or resized. Which
+  control takes the mouse is decided in `GUI_CheckCollisionCursorControl`
+  ([__core.h:462-501](../src/__core.h#L462-L501)):
+  - while the mouse is over an open overlay, only the overlay's controls;
+  - outside the windows, none while a window is under the mouse (windows
+    are drawn over them);
+  - in a window, only when it is the target (the top one under the mouse)
+    and has the focus, and only inside its workspace (not the part
+    scrolled under the title bar or out of the window). The click that
+    focuses a window already presses the control under it.
+  - The window frame (title, panel) is drawn as the current window with
+    the grid in overflow, so its buttons follow the same rule
+    ([gui.h:106-128](../src/gui.h#L106-L128)).
+  Tests: `window_covers_controls.c`, `window_target_controls.c`,
+  `window_workspace_controls.c`, `overlay_covers_controls.c`.
 - One overlay at a time, owned by a pointer; `GUI_ButtonMenu` opens and
   closes it and closes it on mouse wheel; a click outside closes it
   ([_controls.h:427-457](../src/_controls.h#L427-L457),
@@ -116,7 +129,14 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - Vertical wheel scrolling inside a window when content is taller than
   the workspace, with a drawn (not draggable) scrollbar
   ([_window.h:268-281](../src/_window.h#L268-L281),
-  [_window.h:161-181](../src/_window.h#L161-L181)).
+  [_window.h:161-181](../src/_window.h#L161-L181)). Only the target
+  window scrolls, also over its buttons
+  ([gui.h:131-153](../src/gui.h#L131-L153), `window_wheel_target.c`).
+- A multiline input whose text is taller than it takes the wheel before
+  its window (`GUI_Temp.window_wheel_child`); without focus, the wheel
+  gives it the focus as a click there does
+  ([_controls.h:843-857](../src/_controls.h#L843-L857),
+  `input_multiline_wheel.c`).
 - `GUI_Input`: printable ASCII, integer or float filtering, sign toggle
   with `-`, Backspace, Delete, Left, Right, Home, End, click to place the
   caret ([_controls.h:604-777](../src/_controls.h#L604-L777)).
@@ -128,14 +148,14 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 ## Missing behavior
 
 - Asset paths are fixed at compile time ([global.h:3-7](../src/global.h#L3-L7)).
-  Subtask 005 (configurable paths) is not needed.
-- Text state is one caret per context, ASCII only, with no selection,
-  clipboard, multiline or persistent horizontal scroll. Tasks 013–025.
-- No horizontal scroll, scrollbar drag or nested scroll regions; scrolling
-  exists only per window. Tasks 026–030.
-- The overlay has no edge placement or keyboard navigation. Tasks 031–033.
-- No keyboard focus routing; focus is only gained by clicking. Task 034.
+  Subtask 01-E (configurable paths) is not needed.
+- Text editing (UTF-8, selection, clipboard, multiline by explicit lines)
+  ships with task 02; wrapping long lines does not. Task 10.
+- No reusable scroll region, horizontal scroll, scrollbar drag or nested
+  scroll regions; scrolling exists per window and per text input. Task 03.
+- The overlay has no edge placement or keyboard navigation. Task 04.
+- No keyboard focus routing; focus is only gained by clicking. Task 06.
 - The minimize icon is drawn but does nothing
-  ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 035–054.
-- The smoke demo only draws one button; windows, overlays and inputs are
-  not exercised by any example in this repository.
+  ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 05, 07 and 08.
+- The smoke demo draws inputs and overlapping windows with scroll, but no
+  overlay.

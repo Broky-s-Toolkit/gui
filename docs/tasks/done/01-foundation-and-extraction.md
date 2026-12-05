@@ -1,10 +1,10 @@
-# Task: Foundation and extraction (001–011)
+# Task 01 — Foundation and extraction
 
 Status: done (8/11 done, 3 not needed)
 
 ---
 
-## Subtask 001 — Record the current GUI behavior
+## Subtask 01-A — Record the current GUI behavior
 
 Status: done (#11, [`docs/current-behavior.md`](../../current-behavior.md))
 
@@ -13,31 +13,31 @@ Status: done (#11, [`docs/current-behavior.md`](../../current-behavior.md))
   links each claim to the relevant GUI header.
 - Verify: review the note against the demo without changing runtime code.
 
-## Subtask 002 — Add a minimal standalone GUI smoke demo
+## Subtask 01-B — Add a minimal standalone GUI smoke demo
 
 Status: done (#1, `examples/smoke.c`)
 
-- Depends on: 001.
+- Depends on: 01-A.
 - Scope: open raylib, create GUI state/setup/temp, draw one control and exit.
 - Accept: the demo imports `gui.h` and no `src/game/` header.
 - Verify: build and run it through a dedicated `run/` script.
 
-## Subtask 003 — Inventory non-raylib GUI dependencies
+## Subtask 01-C — Inventory non-raylib GUI dependencies
 
 Status: done (#19, [`docs/dependencies.md`](../../dependencies.md))
 
-- Depends on: 002.
+- Depends on: 01-B.
 - Scope: list every symbol and macro used by the GUI headers that comes from
   `global.h`, `rayext` or Broky game configuration.
 - Accept: each dependency is classified as kept (`global.h`, `rayext`),
   public option or demo-only dependency.
 - Verify: compare the inventory with compiler errors from an isolated include.
 
-## Subtask 004 — Keep the GUI helpers in `rayext`
+## Subtask 01-D — Keep the GUI helpers in `rayext`
 
 Status: done (no PR; the GUI already built this way)
 
-- Depends on: 003.
+- Depends on: 01-C.
 - Scope: keep `src/rayext/rayext.h` as the helper header the GUI uses. Do not
   copy, move, rename or remove helpers (unused ones included), so each helper
   keeps its history in that file.
@@ -45,76 +45,76 @@ Status: done (no PR; the GUI already built this way)
   `3rd/stb_truetype.h` from this repository only.
 - Verify: build and run the smoke example with the scripts in `run/`.
 
-## Subtask 005 — Make asset paths configurable
+## Subtask 01-E — Make asset paths configurable
 
 Status: not needed (#19; Broky's fixed `art/broky` paths stay)
 
-- Depends on: 003.
+- Depends on: 01-C.
 - Scope: replace direct `BROKY_FNT_ROOT` and `BROKY_ICO_ROOT` use with setup
   options or documented compile-time defaults.
 - Accept: existing Broky paths remain a compatible default for the old app.
 - Verify: run the smoke demo with an alternate asset root.
 
-## Subtask 006 — Define texture and font ownership
+## Subtask 01-F — Define texture and font ownership
 
 Status: done (#24, docs only: the setup owns what it holds; see
 [`docs/current-behavior.md`](../../current-behavior.md#state-ownership))
 
-- Depends on: 005.
+- Depends on: 01-E.
 - Scope: make it explicit whether setup loads assets or accepts caller-owned
   assets; add the smallest API needed for both paths.
 - Accept: ownership and lifetime are unambiguous and double-unload is avoided.
 - Verify: exercise default-loaded and caller-supplied assets in the demo.
 
-## Subtask 007 — Add GUI resource cleanup
+## Subtask 01-G — Add GUI resource cleanup
 
 Status: done (#24, `GUI_UnloadSetup`, `GUI_UnloadState`, `tests/setup_unload.c`)
 
-- Depends on: 006.
+- Depends on: 01-F.
 - Scope: unload render textures, GUI-owned textures and GUI-owned fonts.
 - Accept: cleanup is safe after partial setup and does not unload caller-owned
   assets.
 - Verify: close the demo under a graphics/resource diagnostic build.
 
-## Subtask 008 — Keep Broky art as the overridable default
+## Subtask 01-H — Keep Broky art as the overridable default
 
 Status: done (#24, #26: default art loaded and unloaded in
 `tests/setup_unload.c`; replacing assets in
 [`docs/integration.md`](../../integration.md#assets))
 
-- Depends on: 006.
+- Depends on: 01-F.
 - Scope: Broky's art (icons, fonts and cursors, including Face, Dog and AGS)
-  stays the default setup; callers can replace any of it through 005/006.
+  stays the default setup; callers can replace any of it through 01-E/01-F.
 - Accept: the default setup loads Broky's art unchanged, and a caller can
   replace one icon and one cursor without editing the library.
 - Verify: run the smoke example with the defaults and with replacements.
 
-## Subtask 009 — Make the standalone target C99
+## Subtask 01-I — Make the standalone target C99
 
 Status: not needed (#26)
 
-- Depends on: 004, 008.
+- Depends on: 01-D, 01-H.
 - Scope: compile the reusable library and the smoke example using
   `-std=c99`.
 - Accept: no C11/C17 language feature remains in the reusable GUI path.
 - Verify: the dedicated Linux script completes with pedantic warnings enabled.
 
-## Subtask 010 — Stabilize the single public entrypoint
+## Subtask 01-J — Stabilize the single public entrypoint
 
 Status: not needed (#26)
 
-- Depends on: 009.
+- Depends on: 01-I.
 - Scope: keep `src/gui.h` as the only public include and mark the remaining headers
   as internal unity-build modules.
 - Accept: a consumer includes one header and controls implementation emission
   with the established build convention.
 - Verify: compile two small translation-unit arrangements to catch duplicates.
 
-## Subtask 011 — Document minimal integration
+## Subtask 01-K — Document minimal integration
 
 Status: done (#26, [`docs/integration.md`](../../integration.md))
 
-- Depends on: 010.
+- Depends on: 01-J.
 - Scope: document required raylib version, include paths, implementation macro,
   setup/frame/cleanup order and asset configuration.
 - Accept: the smoke demo can be recreated from the instructions alone.
