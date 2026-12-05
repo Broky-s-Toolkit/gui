@@ -8,6 +8,10 @@ Status: pending
 
 Status: pending
 
+- Note: at the user's request, the region does not replace the window and
+  multiline input scrolls; moving them onto it is
+  [Enhance scrolls](059-enhance-scrolls.md) (059–060).
+
 - Depends on: 010.
 - Scope: introduce a small reusable state with content extent, viewport,
   x/y offsets and active scrollbar capture.

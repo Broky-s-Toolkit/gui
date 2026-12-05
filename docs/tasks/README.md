@@ -75,6 +75,8 @@ Every subtask is one reviewable change:
 5. [Immediate-mode tabs](035-tabs.md) — subtasks 035–039
 6. [Window lifecycle and docking](040-windows-and-docking.md) — subtasks 040–054
 7. [Demo, verification and documentation](055-demo-verification-docs.md) — subtasks 055–058
+8. [Enhance scrolls](059-enhance-scrolls.md) — subtasks 059–060 (added later;
+   can start after 030)
 
 Work in numerical order unless a task explicitly says it can be done in
 parallel. Later task files assume the APIs accepted in earlier reviews.
@@ -84,7 +86,7 @@ three tracks can advance in parallel and meet at 034 (focus and input routing):
 
 - text editing: 012–023 (012 can start after 002), then multiline
   wrapping: 024–025;
-- scrolling and dropdowns: 026–033;
+- scrolling and dropdowns: 026–033, then enhance scrolls: 059–060;
 - windows: 040–045 (040 starts after 010).
 
 Tabs (035–039) follow 034; docking (046–054) follows 045, and dock tab groups
