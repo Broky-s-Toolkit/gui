@@ -1,24 +1,24 @@
-# Task 026 — Scrolling
+# Task 03 — Scrolling
 
 Status: pending
 
 ---
 
-## Subtask 026-A — Define explicit scroll-region state
+## Subtask 03-A — Define explicit scroll-region state
 
 Status: pending
 
 - Note: at the user's request, the region does not replace the window and
   multiline input scrolls; moving them onto it is
-  task [059](059-enhance-scrolls.md).
+  task [11](low-priority/11-enhance-scrolls.md).
 
-- Depends on: 001-J.
+- Depends on: 01-J.
 - Scope: introduce a small reusable state with content extent, viewport,
   x/y offsets and active scrollbar capture.
 - Accept: a region can exist inside or outside a window without global statics.
 - Verify: instantiate two independent regions with different offsets.
 
-## Subtask 026-B — Implement vertical wheel scrolling and clamping
+## Subtask 03-B — Implement vertical wheel scrolling and clamping
 
 Status: pending
 
@@ -26,45 +26,45 @@ Status: pending
   window (the top one under the mouse), not a window covered by another
   one, also over its buttons (`tests/window_wheel_target.c`). Windows
   already clamp their offset to the content. Pending: the reusable region
-  (026-A).
+  (03-A).
 
-- Depends on: 026-A.
+- Depends on: 03-A.
 - Scope: calculate content/viewport limits, clamp y offset and consume wheel
   input only for the topmost eligible region.
 - Accept: a short region does not scroll and long content reaches exact ends.
 - Verify: test regions with content smaller, equal to and larger than viewport.
 
-## Subtask 026-C — Implement vertical scrollbar interaction
+## Subtask 03-C — Implement vertical scrollbar interaction
 
 Status: pending
 
-- Depends on: 026-B.
+- Depends on: 03-B.
 - Scope: derive thumb size/position, drag the thumb and support track clicks.
 - Accept: minimum thumb size and offset conversion remain stable at extremes.
 - Verify: drag slowly/quickly, resize viewport and click above/below the thumb.
 
-## Subtask 026-D — Add horizontal scrolling
+## Subtask 03-D — Add horizontal scrolling
 
 Status: pending
 
-- Depends on: 026-A, 026-C.
+- Depends on: 03-A, 03-C.
 - Scope: mirror the vertical calculations and interaction on the x axis,
   keeping horizontal and vertical offsets independent.
 - Accept: either or both bars can appear without obscuring content corners.
 - Verify: exercise wide, tall and wide+tall content.
 
-## Subtask 026-E — Support nested scroll clipping and input
+## Subtask 03-E — Support nested scroll clipping and input
 
 Status: pending
 
 - Note: #49 adds `GUI_Temp.window_wheel_child`: a child of the window
   under the mouse that takes the wheel (today only a multiline input whose
-  text is taller than it, see [024](024-multiline-wrap.md)) makes the
+  text is taller than it, see [10](low-priority/10-multiline-wrap.md)) makes the
   window skip it, set before the window reads the wheel. Set it from the
   regions too. Pending: hand the wheel to the parent when the child is at
   its end (today the child keeps it).
 
-- Depends on: 026-B, 026-D.
+- Depends on: 03-B, 03-D.
 - Scope: intersect scissor rectangles and route wheel/drag input to the deepest
   hovered region that can move in the requested direction.
 - Accept: an exhausted child may hand wheel input to its parent predictably.

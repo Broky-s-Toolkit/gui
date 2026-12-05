@@ -1,10 +1,10 @@
-# Task 034 — Focus and input routing
+# Task 06 — Focus and input routing
 
 Status: pending
 
 ---
 
-## Subtask 034-A — Centralize focus and input routing
+## Subtask 06-A — Centralize focus and input routing
 
 Status: pending
 
@@ -17,8 +17,8 @@ Status: pending
   `window_covers_controls.c`, `window_target_controls.c`,
   `window_workspace_controls.c`, `overlay_covers_controls.c`.
 
-- Depends on: 026-E, 031-C, 040-F. Does not wait for multiline wrapping
-  (024, low priority).
+- Depends on: 03-E, 04-C, 05-F. Does not wait for multiline wrapping
+  (10, low priority).
 - Scope: define precedence among overlay, active drag, focused control, selected
   tab content and focused window; clear invalid focus when owners disappear.
 - Accept: only one eligible target handles a keyboard or pointer event.

@@ -1,6 +1,6 @@
 # Current GUI behavior
 
-Record of what the GUI does today (task 001-A), before any extraction change.
+Record of what the GUI does today (task 01-A), before any extraction change.
 Each claim links to the header that implements it. "Missing" lists what the
 backlog still has to add; it is not a bug list.
 
@@ -148,14 +148,14 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 ## Missing behavior
 
 - Asset paths are fixed at compile time ([global.h:3-7](../src/global.h#L3-L7)).
-  Subtask 001-E (configurable paths) is not needed.
+  Subtask 01-E (configurable paths) is not needed.
 - Text editing (UTF-8, selection, clipboard, multiline by explicit lines)
-  ships with task 012; wrapping long lines does not. Task 024.
+  ships with task 02; wrapping long lines does not. Task 10.
 - No reusable scroll region, horizontal scroll, scrollbar drag or nested
-  scroll regions; scrolling exists per window and per text input. Task 026.
-- The overlay has no edge placement or keyboard navigation. Task 031.
-- No keyboard focus routing; focus is only gained by clicking. Task 034.
+  scroll regions; scrolling exists per window and per text input. Task 03.
+- The overlay has no edge placement or keyboard navigation. Task 04.
+- No keyboard focus routing; focus is only gained by clicking. Task 06.
 - The minimize icon is drawn but does nothing
-  ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 035, 040 and 046.
+  ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 05, 07 and 08.
 - The smoke demo draws inputs and overlapping windows with scroll, but no
   overlay.
