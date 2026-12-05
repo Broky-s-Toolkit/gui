@@ -38,7 +38,8 @@ Status: pending
 - Note: at the user's request, #45 adds a scrollbar drawn
   like the windows' and mouse wheel scrolling to a multiline input whose text
   is taller than it; the window that holds it skips the wheel meanwhile
-  (`GUI_Temp.window_target_child`, `tests/input_multiline_wheel.c`). General scroll
+  (`GUI_Temp.window_target_child`, `tests/input_multiline_wheel.c`). Without
+  focus, the wheel over it gives it the focus (#49). General scroll
   regions are still 026–030.
 - Note: in a multiline input the horizontal scroll stops at the end of the
   widest line (not of the last one) and leaves out the scrollbar (#47,
