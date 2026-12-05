@@ -1,10 +1,10 @@
 # GUI dependencies outside raylib
 
-Inventory for subtask 003: every symbol and macro that the GUI headers
+Inventory for subtask 001-C: every symbol and macro that the GUI headers
 (`src/gui.h`, `src/__core.h`, `src/_*.h`) take from somewhere other than
 raylib, and how each one is kept.
 
-- **Kept**: stays where it is; the GUI builds with it (subtask 004).
+- **Kept**: stays where it is; the GUI builds with it (subtask 001-D).
 - **Public option**: the caller may set it at compile time.
 - **Demo-only**: used by `examples/` or `tests/`, not by the GUI headers.
 
@@ -20,7 +20,7 @@ raylib, and how each one is kept.
 
 ## `src/rayext/rayext.h`
 
-All kept (subtask 004).
+All kept (subtask 001-D).
 
 | Symbol | Used by |
 |---|---|
