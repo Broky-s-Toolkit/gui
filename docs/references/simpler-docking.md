@@ -1,7 +1,7 @@
 # Reference: docking in `simpler`
 
 The `simpler` video editor (local checkout `~/source/simpler`, commit
-`e22c405`) docks Broky GUI windows. Read it before tasks 05 and 08. It is a
+`e22c405`) docks Broky GUI windows. Read it before tasks 04 and 07. It is a
 reference, not a design decision for this library. Paths starting with
 `simpler/` are in that repository, not in this one.
 
@@ -55,7 +55,7 @@ Docking is implemented entirely in the application. Its vendored GUI copy
   current shape), so the size and position it had before docking are lost.
 
 This library should provide an explicit undock that restores the window's
-previous floating rectangle (see subtasks 05-D to 05-F, 08-A and 08-B).
+previous floating rectangle (see subtasks 04-D to 04-F, 07-A and 07-B).
 
 ## Missing: Broky's contextual mouse cursors
 
@@ -77,5 +77,5 @@ call `GUI_DrawCursorTrail()` and `GUI_DrawCursor()` last in each frame, inside
 
 ## Differences with this backlog
 
-Task 08 plans a binary split tree in a new `src/_dock.h` (not written yet); `simpler` uses flat slot
-layouts per monitor. Decide which model to follow before starting 08.
+Task 07 plans a binary split tree in a new `src/_dock.h` (not written yet); `simpler` uses flat slot
+layouts per monitor. Decide which model to follow before starting 07.
