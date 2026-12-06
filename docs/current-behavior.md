@@ -119,10 +119,14 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   `window_workspace_controls.c`, `overlay_covers_controls.c`.
 - One overlay at a time, owned by a pointer; `GUI_ButtonMenu` opens and
   closes it and closes it on mouse wheel; a click outside closes it
-  ([_controls.h:427-457](../src/_controls.h#L427-L457),
-  [_overlay.h:122-136](../src/_overlay.h#L122-L136)).
+  ([_controls.h:437-469](../src/_controls.h#L437-L469),
+  [_overlay.h:156-170](../src/_overlay.h#L156-L170)).
 - `GUI_ButtonMenuContents` lists every item except the selected one and
-  writes the chosen value ([_controls.h:460-500](../src/_controls.h#L460-L500)).
+  writes the chosen value ([_controls.h:471-517](../src/_controls.h#L471-L517)).
+  The list goes below its button and stays on the screen: above the button
+  when it overflows the bottom and fits there, shifted left or right when it
+  overflows a side (`GUI_OverlayFitOffset`,
+  [_overlay.h:106-135](../src/_overlay.h#L106-L135); `dropdown_placement.c`).
 - Windows: move by the title, resize from the bottom bar (minimum
   320x240), close button, click-to-front z-order, clamped to `limits`
   ([_window.h:191-291](../src/_window.h#L191-L291)).
@@ -153,9 +157,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   ships with task 02; wrapping long lines does not. Task 10.
 - No reusable scroll region, horizontal scroll, scrollbar drag or nested
   scroll regions; scrolling exists per window and per text input. Task 09.
-- The overlay has no edge placement or keyboard navigation. Task 03.
+- Dropdowns have no keyboard navigation nor scrollbar for long lists. Task 03.
 - No keyboard focus routing; focus is only gained by clicking. Task 05.
 - The minimize icon is drawn but does nothing
   ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 04, 06 and 07.
-- The smoke demo draws inputs and overlapping windows with scroll, but no
-  overlay.
+- The smoke demo draws inputs, overlapping windows with scroll and one
+  dropdown near the bottom edge.
