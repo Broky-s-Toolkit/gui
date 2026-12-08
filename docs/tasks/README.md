@@ -100,6 +100,8 @@ them):
   and multiline input scrolls onto the scroll region of 09.
 - [12 — Dropdown scroll](low-priority/12-dropdown-scroll.md): long dropdown
   lists scroll inside the screen, on the scroll region of 09.
+- [13 — Keyboard and gamepad navigation](low-priority/13-keyboard-gamepad.md):
+  dropdowns and the rest of the GUI without the mouse.
 - 06-E — Tab icon animation (optional), inside task 06.
 
 The "Depends on" lines of each subtask decide what can start. Later tasks

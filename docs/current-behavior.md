@@ -160,9 +160,10 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   ships with task 02; wrapping long lines does not. Task 10.
 - No reusable scroll region, horizontal scroll, scrollbar drag or nested
   scroll regions; scrolling exists per window and per text input. Task 09.
-- Dropdowns have no keyboard navigation (task 03) nor scroll for lists
+- Dropdowns have no keyboard navigation (task 13) nor scroll for lists
   taller than the screen (task 12).
-- No keyboard focus routing; focus is only gained by clicking. Task 05.
+- No keyboard focus routing; focus is only gained by clicking. Task 05;
+  moving the focus with the keyboard or a gamepad is task 13.
 - The minimize icon is drawn but does nothing
   ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 04, 06 and 07.
 - The smoke demo draws inputs, overlapping windows with scroll and one

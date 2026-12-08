@@ -1,6 +1,6 @@
 # Task 03 — Dropdowns
 
-Status: in progress (2/3 done)
+Status: done
 
 The dropdown is the existing `GUI_ButtonMenu` / `GUI_ButtonMenuContents`;
 extend it rather than adding a new control.
@@ -53,7 +53,9 @@ Status: done (#53, `tests/dropdown_select_first_last.c`,
 
 ## Subtask 03-C — Add dropdown keyboard behavior
 
-Status: pending
+Status: not needed (#53, moved at the user's request to the low priority
+task [13](low-priority/13-keyboard-gamepad.md), subtask 13-B, with the
+keyboard and gamepad navigation of the rest of the GUI)
 
 - Depends on: 03-B.
 - Scope: open/focus with keyboard, move with arrows, accept with Enter and close

@@ -25,8 +25,8 @@ Status: pending
   - Scroll by whole rows, so no item is cut and no scissor is needed.
   - The wheel over the list scrolls it; outside the list it still closes it.
   - A thin scrollbar shows the position; dragging it comes from 09-C.
-  - Keyboard (03-C) moves the offset to keep the highlighted item visible,
-    if 03-C is done by then.
+  - Keyboard and gamepad (13-B) move the offset to keep the highlighted
+    item visible, if 13-B is done by then.
 - Accept: every item of a list longer than the screen can be reached and
   selected; short lists open exactly as today.
 - Verify: a 20-item list in a 450 px window: scroll to the end, select the

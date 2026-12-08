@@ -8,8 +8,9 @@ Status: pending
 
 Status: pending
 
-- Depends on: 03-C, 06-D. Scroll regions (09), multiline wrapping (10) and
-  tab icon animation (06-E) are low priority: add them to the demo when they
+- Depends on: 03-B, 06-D. Scroll regions (09), multiline wrapping (10),
+  dropdown scroll (12), keyboard and gamepad navigation (13) and tab icon
+  animation (06-E) are low priority: add them to the demo when they
   ship.
 - Scope: demonstrate selection/clipboard, multiline wrapping/navigation, nested
   scrolling, dropdowns, tabs and the contextual mouse cursors (default, text,
