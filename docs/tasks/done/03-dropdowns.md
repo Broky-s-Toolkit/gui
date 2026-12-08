@@ -41,7 +41,7 @@ Status: done (#53, `tests/dropdown_select_first_last.c`,
   also reaches the control under the mouse (it is pressed by that click).
   The wheel closes the list.
 - Moved out at the user's request: the scrollbar for long option lists is
-  task [12](low-priority/12-dropdown-scroll.md), after the reusable scroll
+  task [12](../low-priority/12-dropdown-scroll.md), after the reusable scroll
   region (09). Until then a list taller than the room above and below its
   button stays below and leaves the screen.
 
@@ -54,7 +54,7 @@ Status: done (#53, `tests/dropdown_select_first_last.c`,
 ## Subtask 03-C — Add dropdown keyboard behavior
 
 Status: not needed (#53, moved at the user's request to the low priority
-task [13](low-priority/13-keyboard-gamepad.md), subtask 13-B, with the
+task [13](../low-priority/13-keyboard-gamepad.md), subtask 13-B, with the
 keyboard and gamepad navigation of the rest of the GUI)
 
 - Depends on: 03-B.
