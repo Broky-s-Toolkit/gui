@@ -6,7 +6,7 @@ Status: in progress (1/6 done)
 
 ## Subtask 04-A — Add an options-based window constructor
 
-Status: done (#PR, `tests/window_open_options.c`)
+Status: done (#54, `tests/window_open_options.c`)
 
 - Done: `GUI_WindowOpt` (`__core.h`), `GUI_MakeWindowOpt(id, contents)` for
   the defaults and `GUI_OpenWindowOpt(opt)`, following
