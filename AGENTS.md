@@ -8,8 +8,9 @@
 - Every behavior change comes with a test that runs the real GUI
   (`sh run/test-linux.sh`, see `docs/testing.md`).
 - Never push to `main`. Every change goes through a pull request that the user
-  reviews by hand; no pull request over 200 changed lines of code. Tests
-  (`tests/`) and documentation (`docs/`, Markdown) do not count; a pull request
+  reviews by hand; no pull request over 200 changed lines of code. Only the
+  library code (`src/`) counts: tests (`tests/`), examples (`examples/`) and
+  documentation (`docs/`, Markdown) do not; a pull request
   that only deletes whole files is the other accepted exception.
 - Pull requests are always merged with a merge commit, never squashed or
   rebased, so every branch commit stays in `main` (the pure `git mv` commits

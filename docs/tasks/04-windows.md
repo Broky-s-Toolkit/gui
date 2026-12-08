@@ -1,6 +1,6 @@
 # Task 04 — Window lifecycle
 
-Status: in progress (1/6 done)
+Status: in progress (2/6 done)
 
 ---
 
@@ -22,7 +22,17 @@ Status: done (#54, `tests/window_open_options.c`)
 
 ## Subtask 04-B — Focus an existing stable-ID window
 
-Status: pending
+Status: done (#PR, `tests/window_open_raise.c`; "Open Buttons window" in
+`examples/smoke.c`)
+
+- Done: `GUI_OpenWindowOpt` (and `GUI_OpenWindow` through it) raises the
+  window with `GUI_ForceZindex`, so it takes the z-priority, the focus and
+  the target where windows overlap, in the next `GUI_UpdateAndDrawWindows`.
+  An id already open is returned unchanged (shape, scroll, contents). At the
+  user's request a new window also opens in front: before, it took the first
+  free z-index slot, behind the open windows. Of several windows opened
+  before the same `GUI_UpdateAndDrawWindows`, the last one is in front, so
+  the smoke demo opens its splash last.
 
 - Depends on: 04-A.
 - Scope: make open-by-ID return and raise/focus the existing window without

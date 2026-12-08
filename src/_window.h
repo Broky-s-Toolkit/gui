@@ -479,12 +479,16 @@ GUI_WindowOpt GUI_MakeWindowOpt(int id, void (*contents)(GUI_Window*))
     return opt;
 }
 
-// Opens window `opt.id`; if it is already open, returns it unchanged.
+// Opens window `opt.id` in front of the others; if it is already open,
+// raises it and returns it unchanged. The raise applies in the next
+// GUI_UpdateAndDrawWindows; of several opened before it, the last is in front.
 GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
 {
     GUI_Window *existing = GUI_GetWindow(opt.id);
-    if (existing)
+    if (existing) {
+        GUI_ForceZindex(opt.id);
         return existing;
+    }
 
     for (int i = 0; i < GUI_MAX_OPEN_WINS; ++i) {
         GUI_Window* window = &GUI_CTX.state->window_s[i];
@@ -496,6 +500,7 @@ GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
             window->icon            = opt.icon;
             window->focused_face    = opt.focused_face;
             window->contents        = opt.contents;
+            GUI_ForceZindex(opt.id);
             return window;
         }
     }
