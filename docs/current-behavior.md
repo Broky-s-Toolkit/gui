@@ -21,6 +21,7 @@ backlog still has to add; it is not a bug list.
 | Overlay | `GUI_OverlayOpenFor`, `GUI_OverlaySetDrawCall`, `GUI_BeginOverlay`, `GUI_EndOverlay`, ... | [_overlay.h:9-20](../src/_overlay.h#L9-L20) |
 | Controls | `GUI_Button`, `GUI_ButtonMenu`, `GUI_ButtonMenuContents`, `GUI_Text`, `GUI_Input`, `GUI_Float`, `GUI_Check`, `GUI_Icon`, `GUI_IconButton`, `GUI_Face`, `GUI_Image` | [_controls.h:16-47](../src/_controls.h#L16-L47) |
 | Cursor drawing | `GUI_DrawCursor`, `GUI_DrawCursorFor`, `GUI_DrawCursorTrail` | [_controls.h:23-25](../src/_controls.h#L23-L25) |
+| Tabs | `GUI_TabView`, `GUI_TabStrip`, `GUI_DrawTab`, `GUI_TabStripHeight` | [_tabs.h](../src/_tabs.h) |
 | Windows | `GUI_OpenWindow`, `GUI_MakeWindowOpt`, `GUI_OpenWindowOpt`, `GUI_RemoveWindow`, `GUI_GetWindow`, `GUI_ForceZindex`, `GUI_UpdateAndDrawWindows` | [_window.h:12-39](../src/_window.h#L12-L39) |
 | Font atlas | `GUI_LoadFontAtlasASCII`, `GUI_UnloadFontAtlas` | [_font.h:8-9](../src/_font.h#L8-L9) |
 
@@ -124,6 +125,12 @@ As used by [examples/smoke.c](../examples/smoke.c) and
     ([gui.h:106-128](../src/gui.h#L106-L128)).
   Tests: `window_covers_controls.c`, `window_target_controls.c`,
   `window_workspace_controls.c`, `overlay_covers_controls.c`.
+- `GUI_TabView` draws a tab strip and a panel, and runs only the contents
+  callback of the selected tab, on a grid reset to the panel; the caller's
+  grid and style are restored. Tabs that do not fit scroll with the wheel
+  over the strip. Changing tabs closes the open overlay, drops the focus and
+  scrolls the window to the top (`tabs_api.c`, `tabs_draw.c`,
+  `tabs_overflow.c`, `tabs_focus.c`).
 - One overlay at a time, owned by a pointer; `GUI_ButtonMenu` opens and
   closes it and closes it on mouse wheel; a click outside closes it and
   also presses the control under the mouse (`dropdown_outside_click.c`)
@@ -178,7 +185,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - No keyboard focus routing; focus is only gained by clicking. Task 05;
   moving the focus with the keyboard or a gamepad is task 18.
 - The minimize icon is drawn but does nothing
-  ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 04, 06 and 07.
+  ([_window.h:86](../src/_window.h#L86)); no docking. Tasks 04 and 07.
 - Themes are a fixed enum of four palettes built in a `switch`; no dark or
   retro theme. Tasks 09 and 10.
 - The GUI font is an ASCII atlas and the others a raylib Latin-1 font at a
@@ -186,7 +193,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - The GUI only knows its raylib window: no monitor regions or fullscreen
   modes (task 12) and no saved workspace (task 13).
 - The whole GUI redraws into its buffer every frame, also when idle. Task 19.
-- The smoke demo follows the frame order: windows (Inputs, Scroll, Buttons
-  and a splash) between a top bar (dropdown opening below, buttons that open
-  or raise the Buttons and Inputs windows) and a bottom bar (dropdown opening
-  above).
+- The smoke demo follows the frame order: global tabs as the desktop under
+  the windows, windows (Inputs, Scroll, Buttons, Tabs and a splash) under
+  the tab strip, a top bar (dropdown opening below, buttons that open or
+  raise the Buttons, Inputs and Tabs windows) and a bottom bar (dropdown
+  opening above, and a pixel probe: the GUI pixel under the mouse with its
+  color, as text on the right and a square on the left).
