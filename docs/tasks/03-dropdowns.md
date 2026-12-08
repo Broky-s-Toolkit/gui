@@ -1,6 +1,6 @@
 # Task 03 — Dropdowns
 
-Status: pending
+Status: in progress (1/3 done)
 
 The dropdown is the existing `GUI_ButtonMenu` / `GUI_ButtonMenuContents`;
 extend it rather than adding a new control.
@@ -9,7 +9,16 @@ extend it rather than adding a new control.
 
 ## Subtask 03-A — Position dropdown overlays from their owner
 
-Status: pending
+Status: done (#52, `tests/dropdown_placement.c`; bottom-edge and top-edge
+dropdowns in `examples/smoke.c`)
+
+- Done: `GUI_ButtonMenu` records the button (`GUI_Overlay.owner_shape`) and
+  `GUI_ButtonMenuContents` moves the list by `GUI_OverlayFitOffset`. The
+  limits are the screen, not the window: the overlay is drawn over every
+  window and could already leave it. When the list fits neither below nor
+  above, it stays below. `GUI_OverlaySetDrawCall` clears `owner_shape`, so an
+  overlay that replaces an open menu without `GUI_ButtonMenu` has no owner.
+  No API change.
 
 - Depends on: 02 (done). Does not wait for scrolling (09, low priority):
   scrolled content means the window scroll that exists today.

@@ -359,6 +359,7 @@ typedef struct {
     EGUI_ThemeColor colors;             // Colors when the overlay draw was queued
     bool            just_enabled;       // TRUE if the overlay was JUST ENABLED on this frame
     Rectangle       final_shape;        // Final shape of the overlay
+    Rectangle       owner_shape;        // Shape of the control that opened it (GUI_ButtonMenu), to place it
     bool            is_drawing;         // True if *function is being executed
     void            (*function)(void);  // Draw function
 }  GUI_Overlay;
