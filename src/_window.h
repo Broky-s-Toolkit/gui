@@ -25,6 +25,8 @@ void            GUI_UpdateAndDrawWindows(Rectangle limits);
 GUI_Window*     GUI_OpenWindow(
                     int id, const char *title, EGUI_ThemeColor colors,
                     Texture2D *icon, bool focused_face, void (*contents)(GUI_Window*));
+GUI_WindowOpt   GUI_MakeWindowOpt(int id, void (*contents)(GUI_Window*));
+GUI_Window*     GUI_OpenWindowOpt(GUI_WindowOpt opt);
 void            GUI_RemoveWindow(int id);
 
 GUI_Window*     GUI_GetWindow(int id);
@@ -455,20 +457,45 @@ GUI_Window* GUI_OpenWindow(
     int id, const char *title, EGUI_ThemeColor colors,
     Texture2D *icon, bool focused_face, void (*contents)(GUI_Window*))
 {
-    GUI_Window *existing = GUI_GetWindow(id);
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(id, contents);
+    opt.title           = title;
+    opt.colors          = colors;
+    opt.icon            = icon;
+    opt.focused_face    = focused_face;
+    return GUI_OpenWindowOpt(opt);
+}
+
+GUI_WindowOpt GUI_MakeWindowOpt(int id, void (*contents)(GUI_Window*))
+{
+    GUI_WindowOpt opt = {
+        .id             = id,
+        .title          = "",
+        .colors         = EGUI_ThemeColor_Gray,
+        .icon           = NULL,
+        .shape          = GUI_MIN_WIN_RECT,
+        .focused_face   = true,
+        .contents       = contents,
+    };
+    return opt;
+}
+
+// Opens window `opt.id`; if it is already open, returns it unchanged.
+GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
+{
+    GUI_Window *existing = GUI_GetWindow(opt.id);
     if (existing)
         return existing;
 
     for (int i = 0; i < GUI_MAX_OPEN_WINS; ++i) {
         GUI_Window* window = &GUI_CTX.state->window_s[i];
         if (window->id == 0) {
-            window->id              = id;
-            window->shape           = GUI_MIN_WIN_RECT;
-            window->colors          = colors;
-            window->title           = title;
-            window->icon            = icon;
-            window->focused_face    = focused_face;
-            window->contents        = contents;
+            window->id              = opt.id;
+            window->shape           = opt.shape;
+            window->colors          = opt.colors;
+            window->title           = opt.title;
+            window->icon            = opt.icon;
+            window->focused_face    = opt.focused_face;
+            window->contents        = opt.contents;
             return window;
         }
     }
