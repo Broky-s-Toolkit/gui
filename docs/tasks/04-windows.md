@@ -22,7 +22,7 @@ Status: done (#54, `tests/window_open_options.c`)
 
 ## Subtask 04-B — Focus an existing stable-ID window
 
-Status: done (#PR, `tests/window_open_raise.c`; "Open Buttons window" in
+Status: done (#56, `tests/window_open_raise.c`; "Open Buttons window" in
 `examples/smoke.c`)
 
 - Done: `GUI_OpenWindowOpt` (and `GUI_OpenWindow` through it) raises the
