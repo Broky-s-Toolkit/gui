@@ -29,7 +29,7 @@ dropdowns in `examples/smoke.c`)
 
 ## Subtask 03-B — Complete dropdown mouse behavior
 
-Status: done (#PR, `tests/dropdown_select_first_last.c`,
+Status: done (#53, `tests/dropdown_select_first_last.c`,
 `tests/dropdown_over_window.c`, `tests/dropdown_outside_click.c`)
 
 - Done: the mouse behavior already shipped; this subtask adds its tests, no
