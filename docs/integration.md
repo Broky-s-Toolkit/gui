@@ -75,12 +75,19 @@ int main(void)
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
     while (!WindowShouldClose()) {
+        // Below a 40 px bar of controls outside the windows
+        Rectangle window_limits = { 0, 40, (float)GetScreenWidth(), (float)GetScreenHeight() - 40 };
+
         // Frame: the GUI draws into its own buffer
         BeginTextureMode(gui_state.buffer);
         GUI_BeginDraw(EGUI_Cursor_Default);
-            GUI_Button(GUI_MakeBox((Rectangle){ 40, 40, 240, 40 }), "Hello", NULL);
-            GUI_UpdateAndDrawWindows(GetScreenRect());     // If you open windows
-        GUI_EndDraw();
+            // Windows first (if you open any), limited to the area that the
+            // controls outside them do not use
+            GUI_UpdateAndDrawWindows(window_limits);
+            // Then the controls outside the windows, drawn over them
+            GUI_ResetStyleDefaults();
+            GUI_Button(GUI_MakeBox((Rectangle){ 0, 0, 240, 40 }), "Hello", NULL);
+        GUI_EndDraw();      // Draws the overlay they opened, over everything
         EndTextureMode();
 
         // Then draw the buffer (flipped) and the cursor on screen

@@ -83,19 +83,26 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 3. `GUI_BeginDraw(cursor)`: asserts `Ready`, sets `Drawing`, resets
    `cursor_over_gui`, samples the mouse and drops focus on a left press
    ([gui.h:165-177](../src/gui.h#L165-L177)).
-4. Controls outside windows, then `GUI_UpdateAndDrawWindows(limits)`, which
-   cleans the z-index, raises the clicked or forced window, picks the
-   window under the cursor as target, and draws windows back to front. For
-   each window it calls `GUI_ProcessWindow`, `contents(window)` and
-   `GUI_AfterWindowContents`, which draws a pending overlay
+4. `GUI_UpdateAndDrawWindows(limits)`, which cleans the z-index, raises the
+   clicked or forced window, picks the window under the cursor as target,
+   and draws windows back to front. For each window it calls
+   `GUI_ProcessWindow`, `contents(window)` and `GUI_AfterWindowContents`,
+   which draws a pending overlay: a dropdown opened in that window is drawn
+   in its layer, and a window in front covers it
    ([_window.h:342-423](../src/_window.h#L342-L423),
    [gui.h:104-135](../src/gui.h#L104-L135)).
-5. `GUI_EndDraw`: stores the last cursor position, draws the pending overlay
-   and returns to `Ready` ([gui.h:186-193](../src/gui.h#L186-L193)).
-6. `EndTextureMode`, then inside `BeginDrawing` draw the buffer flipped,
+5. Then the controls outside the windows (a top bar), drawn over them; keep
+   `limits` off their area, since a window over such a control takes its
+   input. Controls drawn before step 4 are covered by the windows.
+6. `GUI_EndDraw`: stores the last cursor position, draws the pending overlay
+   (over everything) and returns to `Ready`
+   ([gui.h:186-193](../src/gui.h#L186-L193)). The application can call
+   `GUI_DrawOverlay` between its own layers for more of them (see its
+   comment in `_overlay.h`).
+7. `EndTextureMode`, then inside `BeginDrawing` draw the buffer flipped,
    then `GUI_DrawCursorTrail` (optional) and `GUI_DrawCursor` last
    ([smoke.c:34-40](../examples/smoke.c#L34-L40)).
-7. Once, before `CloseWindow`: `GUI_UnloadSetup`, `GUI_UnloadState`
+8. Once, before `CloseWindow`: `GUI_UnloadSetup`, `GUI_UnloadState`
    ([smoke.c:43-44](../examples/smoke.c#L43-L44)).
 
 ## Working behavior
@@ -106,8 +113,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   control takes the mouse is decided in `GUI_CheckCollisionCursorControl`
   ([__core.h:462-501](../src/__core.h#L462-L501)):
   - while the mouse is over an open overlay, only the overlay's controls;
-  - outside the windows, none while a window is under the mouse (windows
-    are drawn over them);
+  - outside the windows, none while a window is under the mouse (keep the
+    window `limits` off them, see step 5 of the frame order);
   - in a window, only when it is the target (the top one under the mouse)
     and has the focus, and only inside its workspace (not the part
     scrolled under the title bar or out of the window). The click that
@@ -179,5 +186,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - The GUI only knows its raylib window: no monitor regions or fullscreen
   modes (task 12) and no saved workspace (task 13).
 - The whole GUI redraws into its buffer every frame, also when idle. Task 19.
-- The smoke demo draws inputs, overlapping windows with scroll and one
-  dropdown near the bottom edge.
+- The smoke demo follows the frame order: windows (Inputs, Scroll, Buttons
+  and a splash) between a top bar (dropdown opening below, buttons that open
+  or raise the Buttons and Inputs windows) and a bottom bar (dropdown opening
+  above).

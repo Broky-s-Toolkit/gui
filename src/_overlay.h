@@ -39,6 +39,16 @@ GUI_Overlay GUI_MakeOverlay(void)
     return overlay;
 }
 
+// Draws the pending overlay (a dropdown list) now, in the current layer.
+// Layers are the drawing order, a design decision:
+// - GUI_AfterWindowContents calls it after each window: a dropdown opened in
+//   a window is drawn with that window, so a window in front covers it.
+// - Controls outside the windows go after GUI_UpdateAndDrawWindows, so they
+//   are drawn over the windows (as a top bar); GUI_EndDraw calls it last, so
+//   an overlay they open is drawn over everything.
+// - The application can call it between its own layers for more of them.
+// Controls drawn before GUI_UpdateAndDrawWindows are covered by the windows,
+// and so is an overlay they open.
 void GUI_DrawOverlay(void)
 {
     GUI_Overlay *overlay    = &GUI_CTX.temp->overlay;

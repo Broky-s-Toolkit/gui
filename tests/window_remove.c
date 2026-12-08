@@ -101,9 +101,9 @@ int main(void)
     Frame();
     TEST_Expect("a control works after the remove", button_pressed);
 
-    // The next window takes the z-priority
-    a = Open(WIN_A, 40);
+    // The next window takes the z-priority (A opens last, so it is in front)
     GUI_Window *b = Open(WIN_B, 420);
+    a = Open(WIN_A, 40);
     ExpectInt("z-priority before", gui_state.z_index[0], WIN_A);
     GUI_RemoveWindow(WIN_A);
     ExpectInt("z-priority after removing the top window", gui_state.z_index[0], WIN_B);

@@ -49,7 +49,10 @@ static void ButtonsWindowContents(GUI_Window *window)
             buttons_pressed++;
 }
 
-// A dropdown near the bottom edge: its list opens above the button
+// Height of the top and bottom bars, outside the windows
+#define BAR_H 40.0f
+
+// A dropdown in the bottom bar: its list opens above the button
 static int dropdown_owner;
 static int dropdown_value = 0;
 static const GUI_MenuItem dropdown_elements[] = {
@@ -68,7 +71,7 @@ static void DropdownContents(void)
     GUI_EndOverlay(final_shape);
 }
 
-// A dropdown near the top edge: its list opens below the button
+// A dropdown in the top bar: its list opens below the button
 static int dropdown_top_owner;
 static int dropdown_top_value = 0;
 static const GUI_MenuItem dropdown_top_elements[] = {
@@ -85,6 +88,67 @@ static void DropdownTopContents(void)
     GUI_BeginOverlay(false, true);
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &dropdown_top_items, &final_shape);
     GUI_EndOverlay(final_shape);
+}
+
+// Inputs to try by hand: focus, caret, typing, Backspace/Delete, capacity
+#define INPUTS_WINDOW_ID 4
+static char  text_empty[64]  = "";
+static char  text_ascii[64]  = "hello world";
+static char  text_utf8[64]   = "a\xC3\xB1" "b\xE2\x82\xAC" "c";   // "añb€c"
+static char  text_small[5]   = "abcd";                               // full: 4 bytes + NUL
+static char  text_int[16]    = "42";
+static float value_float     = 3.5f;
+static char  text_raylib[64] = "WiWm raylib font";
+static char  text_share[64]  = "WiWm ShareTech";
+static char  text_lines[128] = "first line\nsecond line\n\nfourth";
+
+// A row: label on the left, the input on the right
+static Rectangle InputRow(const char *label, int rows)
+{
+    Rectangle row = rows > 1 ? GUI_GridNextYn(rows) : GUI_GridNextY();
+    GUI_Text(GUI_MakeBox((Rectangle){ row.x, row.y, 150, 30 }), label);
+    return (Rectangle){ row.x + 155, row.y, row.width - 155, row.height };
+}
+
+static void InputsWindowContents(GUI_Window *window)
+{
+    (void)window;
+    GUI_GridForY(35);
+    GUI_Input(GUI_MakeBox(InputRow("Text (empty)", 1)), text_empty, text_empty, sizeof(text_empty), EGUI_Input_Text);
+    GUI_Input(GUI_MakeBox(InputRow("Text (ASCII)", 1)), text_ascii, text_ascii, sizeof(text_ascii), EGUI_Input_Text);
+    GUI_Input(GUI_MakeBox(InputRow("Text (UTF-8)", 1)), text_utf8, text_utf8, sizeof(text_utf8), EGUI_Input_Text);
+    GUI_Input(GUI_MakeBox(InputRow("Text (max 4)", 1)), text_small, text_small, sizeof(text_small), EGUI_Input_Text);
+    GUI_Input(GUI_MakeBox(InputRow("Int", 1)), text_int, text_int, sizeof(text_int), EGUI_Input_Int);
+    GUI_Float(GUI_MakeBox(InputRow("Float", 1)), &value_float, -100.0f, 100.0f);
+
+    // The same input with the other fonts, to compare caret placement
+    GUI_Box box_raylib  = GUI_MakeBox(InputRow("Font raylib", 1));
+    box_raylib.opt.font = EGUI_Font_GUI;
+    GUI_Input(box_raylib, text_raylib, text_raylib, sizeof(text_raylib), EGUI_Input_Text);
+    GUI_Box box_share   = GUI_MakeBox(InputRow("Font ShareTech", 1));
+    box_share.opt.font  = EGUI_Font_ShareTech;
+    GUI_Input(box_share, text_share, text_share, sizeof(text_share), EGUI_Input_Text);
+
+    // Enter inserts a newline
+    GUI_Input(GUI_MakeBox(InputRow("Multiline", 3)), text_lines, text_lines, sizeof(text_lines), EGUI_Input_Multi);
+}
+
+static GUI_WindowOpt InputsWindowOpt(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(INPUTS_WINDOW_ID, InputsWindowContents);
+    opt.title           = "Inputs";
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 5, BAR_H, 470, 360 };
+    return opt;
+}
+
+static GUI_WindowOpt ButtonsWindowOpt(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(BUTTONS_WINDOW_ID, ButtonsWindowContents);
+    opt.title           = "Buttons";
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 300, 120, 340, 240 };
+    return opt;
 }
 
 int main(void)
@@ -107,78 +171,56 @@ int main(void)
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
     splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
-    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Gray, NULL, true, SplashContents);
-    splash->shape = (Rectangle){ 160, 20, 480, 410 };
-    bool splash_closing = false;
+    GUI_OpenWindowOpt(InputsWindowOpt());
     GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_Gray, NULL, false, InputWindowContents);
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
-    GUI_Window *buttons_window = GUI_OpenWindow(BUTTONS_WINDOW_ID, "Buttons", EGUI_ThemeColor_Gray, NULL, false, ButtonsWindowContents);
-    buttons_window->shape = (Rectangle){ 300, 120, 340, 240 };
-
-    // Inputs to try by hand: focus, caret, typing, Backspace/Delete, capacity
-    static char  text_empty[64]  = "";
-    static char  text_ascii[64]  = "hello world";
-    static char  text_utf8[64]   = "a\xC3\xB1" "b\xE2\x82\xAC" "c";   // "añb€c"
-    static char  text_small[5]   = "abcd";                               // full: 4 bytes + NUL
-    static char  text_int[16]    = "42";
-    static float value_float     = 3.5f;
-    static char  text_raylib[64] = "WiWm raylib font";
-    static char  text_share[64]  = "WiWm ShareTech";
-    static char  text_lines[128] = "first line\nsecond line\n\nfourth";
+    GUI_OpenWindowOpt(ButtonsWindowOpt());
+    // Opened last, so it is in front
+    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Gray, NULL, true, SplashContents);
+    splash->shape = (Rectangle){ 160, BAR_H, 480, 360 };
+    bool splash_closing = false;
 
     while (!WindowShouldClose()) {
+        float screen_w = (float)GetScreenWidth();
+        float screen_h = (float)GetScreenHeight();
+        // Windows stay between the top and bottom bars, so they never cover
+        // the controls drawn outside them
+        Rectangle window_limits = { 0, BAR_H, screen_w, screen_h - 2 * BAR_H };
+
         BeginTextureMode(gui_state.buffer);
         ClearBackground(BLANK);     // Closed windows must not stay drawn
         GUI_BeginDraw(EGUI_Cursor_Default);
-        GUI_ResetStyleDefaults();   // Windows leave their font and grid set
-            GUI_Button(GUI_MakeBox((Rectangle){ 40, 40, 240, 40 }), "GUI smoke", NULL);
-
-            GUI_Text (GUI_MakeBox((Rectangle){ 40, 100, 160, 30 }), "Text (empty)");
-            GUI_Input(GUI_MakeBox((Rectangle){ 210, 100, 300, 30 }), text_empty, text_empty, sizeof(text_empty), EGUI_Input_Text);
-            GUI_Text (GUI_MakeBox((Rectangle){ 40, 140, 160, 30 }), "Text (ASCII)");
-            GUI_Input(GUI_MakeBox((Rectangle){ 210, 140, 300, 30 }), text_ascii, text_ascii, sizeof(text_ascii), EGUI_Input_Text);
-            GUI_Text (GUI_MakeBox((Rectangle){ 40, 180, 160, 30 }), "Text (UTF-8)");
-            GUI_Input(GUI_MakeBox((Rectangle){ 210, 180, 300, 30 }), text_utf8, text_utf8, sizeof(text_utf8), EGUI_Input_Text);
-            GUI_Text (GUI_MakeBox((Rectangle){ 40, 220, 160, 30 }), "Text (max 4)");
-            GUI_Input(GUI_MakeBox((Rectangle){ 210, 220, 300, 30 }), text_small, text_small, sizeof(text_small), EGUI_Input_Text);
-            GUI_Text (GUI_MakeBox((Rectangle){ 40, 260, 160, 30 }), "Int");
-            GUI_Input(GUI_MakeBox((Rectangle){ 210, 260, 300, 30 }), text_int, text_int, sizeof(text_int), EGUI_Input_Int);
-            GUI_Text (GUI_MakeBox((Rectangle){ 40, 300, 160, 30 }), "Float");
-            GUI_Float(GUI_MakeBox((Rectangle){ 210, 300, 300, 30 }), &value_float, -100.0f, 100.0f);
-
-            // The same input with the other fonts, to compare caret placement
-            GUI_Box box_raylib  = GUI_MakeBox((Rectangle){ 210, 340, 300, 30 });
-            box_raylib.opt.font = EGUI_Font_GUI;
-            GUI_Text (GUI_MakeBox((Rectangle){ 40, 340, 160, 30 }), "Font raylib");
-            GUI_Input(box_raylib, text_raylib, text_raylib, sizeof(text_raylib), EGUI_Input_Text);
-            GUI_Box box_share   = GUI_MakeBox((Rectangle){ 210, 380, 300, 30 });
-            box_share.opt.font  = EGUI_Font_ShareTech;
-            GUI_Text (GUI_MakeBox((Rectangle){ 40, 380, 160, 30 }), "Font ShareTech");
-            GUI_Input(box_share, text_share, text_share, sizeof(text_share), EGUI_Input_Text);
-
-            // Enter inserts a newline
-            GUI_Text (GUI_MakeBox((Rectangle){ 530, 100, 240, 30 }), "Multiline");
-            GUI_Input(GUI_MakeBox((Rectangle){ 530, 140, 240, 110 }), text_lines, text_lines, sizeof(text_lines), EGUI_Input_Multi);
-
-            Rectangle dropdown_shape = { 40, 415, 160, 30 };
-            GUI_GridReset(dropdown_shape);
-            GUI_GridForY(30);
-            GUI_ButtonMenu(GUI_MakeBox(dropdown_shape), &dropdown_owner,
-                GUI_MenuItemGetSelected(&dropdown_items)->label, NULL, DropdownContents);
-
-            Rectangle dropdown_top_shape = { 300, 45, 160, 30 };
-            GUI_GridReset(dropdown_top_shape);
-            GUI_GridForY(30);
-            GUI_ButtonMenu(GUI_MakeBox(dropdown_top_shape), &dropdown_top_owner,
-                GUI_MenuItemGetSelected(&dropdown_top_items)->label, NULL, DropdownTopContents);
-
-            GUI_UpdateAndDrawWindows(GetScreenRect());
+            // Frame order: windows first, then the controls outside them
+            // (drawn over the windows), then GUI_EndDraw draws the overlay
+            // they opened over everything
+            GUI_UpdateAndDrawWindows(window_limits);
             // Close the splash when the first click ends, so a move started
             // on its title bar finishes before the window is removed
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 splash_closing = true;
             if (splash_closing && !IsMouseButtonDown(MOUSE_BUTTON_LEFT))
                 GUI_RemoveWindow(SPLASH_WINDOW_ID);
+
+            GUI_ResetStyleDefaults();   // Windows leave their font and grid set
+            // Top bar
+            GUI_Button(GUI_MakeBox((Rectangle){ 5, 5, 150, 30 }), "GUI smoke", NULL);
+            Rectangle dropdown_top_shape = { 160, 5, 160, 30 };
+            GUI_GridReset(dropdown_top_shape);
+            GUI_GridForY(30);
+            GUI_ButtonMenu(GUI_MakeBox(dropdown_top_shape), &dropdown_top_owner,
+                GUI_MenuItemGetSelected(&dropdown_top_items)->label, NULL, DropdownTopContents);
+            // Open the window in front, or raise it if it is open
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 325, 5, 230, 30 }), "Open Buttons window", NULL))
+                GUI_OpenWindowOpt(ButtonsWindowOpt());
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 560, 5, 230, 30 }), "Open Inputs window", NULL))
+                GUI_OpenWindowOpt(InputsWindowOpt());
+
+            // Bottom bar
+            Rectangle dropdown_shape = { 5, screen_h - BAR_H + 5, 160, 30 };
+            GUI_GridReset(dropdown_shape);
+            GUI_GridForY(30);
+            GUI_ButtonMenu(GUI_MakeBox(dropdown_shape), &dropdown_owner,
+                GUI_MenuItemGetSelected(&dropdown_items)->label, NULL, DropdownContents);
         GUI_EndDraw();
         EndTextureMode();
 
