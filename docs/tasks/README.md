@@ -98,6 +98,8 @@ them):
   request.
 - [11 — Enhance scrolls](low-priority/11-enhance-scrolls.md): move the window
   and multiline input scrolls onto the scroll region of 09.
+- [12 — Dropdown scroll](low-priority/12-dropdown-scroll.md): long dropdown
+  lists scroll inside the screen, on the scroll region of 09.
 - 06-E — Tab icon animation (optional), inside task 06.
 
 The "Depends on" lines of each subtask decide what can start. Later tasks
