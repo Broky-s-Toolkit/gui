@@ -8,7 +8,7 @@ Status: pending
 
 Status: pending
 
-- Depends on: 01-J. Can run in parallel with tasks 09 and 03.
+- Depends on: 01-J. Can run in parallel with tasks 14 and 03.
 - Scope: define defaults for ID, title, colors, icon, initial geometry and
   callback; keep `GUI_OpenWindow()` as a compatible wrapper.
 - Accept: old callers compile unchanged and new callers can omit optional data.

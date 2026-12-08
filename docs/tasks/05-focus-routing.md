@@ -17,8 +17,8 @@ Status: pending
   `window_covers_controls.c`, `window_target_controls.c`,
   `window_workspace_controls.c`, `overlay_covers_controls.c`.
 
-- Depends on: 03-B, 04-F. Does not wait for scrolling (09), multiline
-  wrapping (10) nor keyboard and gamepad navigation (13), all low priority.
+- Depends on: 03-B, 04-F. Does not wait for scrolling (14), multiline
+  wrapping (15) nor keyboard and gamepad navigation (18), all low priority.
 - Scope: define precedence among overlay, active drag, focused control, selected
   tab content and focused window; clear invalid focus when owners disappear.
 - Accept: only one eligible target handles a keyboard or pointer event.

@@ -1,4 +1,4 @@
-# Task 10 — Multiline wrapping
+# Task 15 — Multiline wrapping
 
 Status: pending (low priority, at the user's request)
 
@@ -9,7 +9,7 @@ asked for already ships for explicit lines (#43–#47); see the notes.
 
 ---
 
-## Subtask 10-A — Add multiline layout and wrapping
+## Subtask 15-A — Add multiline layout and wrapping
 
 Status: pending
 
@@ -23,7 +23,7 @@ Status: pending
 - Accept: drawing and hit testing use the same line boundaries.
 - Verify: resize the editor and compare caret/selection with wrapped glyphs.
 
-## Subtask 10-B — Add vertical navigation and selection
+## Subtask 15-B — Add vertical navigation and selection
 
 Status: pending
 
@@ -31,7 +31,7 @@ Status: pending
   PageUp/PageDown keeping the x where the vertical move started
   (`GUI_FocusStatus.multi_goal_x`), Home/End per line (Ctrl+Home/End for the whole
   text) and their Shift variants (`tests/input_multiline_navigation.c`).
-  Pending: the same moves over wrapped lines (10-A).
+  Pending: the same moves over wrapped lines (15-A).
 - Note: the vertical scroll that keeps the caret visible ships in #44
   (`GUI_FocusStatus.scroll_y`, `GUI_InputScrollY`,
   `tests/input_multiline_scroll.c`).
@@ -40,12 +40,12 @@ Status: pending
   is taller than it; the window that holds it skips the wheel meanwhile
   (`GUI_Temp.window_wheel_child`, `tests/input_multiline_wheel.c`). Without
   focus, the wheel over it gives it the focus (#49). General scroll
-  regions are task 09.
+  regions are task 14.
 - Note: in a multiline input the horizontal scroll stops at the end of the
   widest line (not of the last one) and leaves out the scrollbar (#47,
   `GUI_InputScrollbarW`, `tests/input_multiline_both.c`).
 
-- Depends on: 10-A.
+- Depends on: 15-A.
 - Scope: implement Up/Down with a preferred x position, multiline Home/End,
   Shift variants and vertical caret visibility.
 - Accept: navigation crosses wrapped and explicit lines without corrupting

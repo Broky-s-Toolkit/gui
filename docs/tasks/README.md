@@ -79,7 +79,7 @@ In order of priority (the task number):
 - [01 — Foundation and extraction](done/01-foundation-and-extraction.md) (done)
 - [02 — Text editing](done/02-text-editing.md) (done)
 - [03 — Dropdowns](done/03-dropdowns.md) (done): placement and mouse of
-  `GUI_ButtonMenu`; keyboard moved to 13, long lists to 12.
+  `GUI_ButtonMenu`; keyboard moved to 18, long lists to 17.
 - [04 — Window lifecycle](04-windows.md): window options, minimize, maximize,
   z-order. Can run in parallel with 03.
 - [05 — Focus and input routing](05-focus-routing.md): after 03 and 04.
@@ -91,16 +91,16 @@ In order of priority (the task number):
 Low priority (`low-priority/`: technical or optional; no other task waits for
 them):
 
-- [09 — Scrolling](low-priority/09-scrolling.md): scroll regions, wheel,
+- [14 — Scrolling](low-priority/14-scrolling.md): scroll regions, wheel,
   scrollbar drag, horizontal and nested scrolling. Windows and multiline
   inputs already scroll with the wheel.
-- [10 — Multiline wrapping](low-priority/10-multiline-wrap.md), at the user's
+- [15 — Multiline wrapping](low-priority/15-multiline-wrap.md), at the user's
   request.
-- [11 — Enhance scrolls](low-priority/11-enhance-scrolls.md): move the window
-  and multiline input scrolls onto the scroll region of 09.
-- [12 — Dropdown scroll](low-priority/12-dropdown-scroll.md): long dropdown
-  lists scroll inside the screen, on the scroll region of 09.
-- [13 — Keyboard and gamepad navigation](low-priority/13-keyboard-gamepad.md):
+- [16 — Enhance scrolls](low-priority/16-enhance-scrolls.md): move the window
+  and multiline input scrolls onto the scroll region of 14.
+- [17 — Dropdown scroll](low-priority/17-dropdown-scroll.md): long dropdown
+  lists scroll inside the screen, on the scroll region of 14.
+- [18 — Keyboard and gamepad navigation](low-priority/18-keyboard-gamepad.md):
   dropdowns and the rest of the GUI without the mouse.
 - 06-E — Tab icon animation (optional), inside task 06.
 
@@ -109,15 +109,18 @@ assume the APIs accepted in earlier reviews.
 
 ## Old numbers
 
-Pull requests up to #50, commits and some test comments use older numbers.
+Pull requests up to #54, commits and some test comments use older numbers.
+Up to #54 the low priority tasks were 09 Scrolling, 10 Multiline wrapping,
+11 Enhance scrolls, 12 Dropdown scroll and 13 Keyboard and gamepad (now 14
+to 18); the tasks 09 to 13 that come after 08 were added then.
 In #50 the tasks after text editing were 03 Scrolling, 04 Dropdowns,
-05 Windows, 06 Focus, 07 Tabs, 08 Docking and 09 Demo (now 09, 03, 04, 05,
+05 Windows, 06 Focus, 07 Tabs, 08 Docking and 09 Demo (now 14, 03, 04, 05,
 06, 07 and 08).
 Pull requests before #50 number every subtask on its own (`027`, `045`...):
 that subtask is the one in the task with the highest old number not above it,
-in the same order (027 is the second subtask of old task 026, so 09-B; 014a
+in the same order (027 is the second subtask of old task 026, so 14-B; 014a
 and 014b are 02-D and 02-E). Old task numbers:
 
 | Old | 001 | 012 | 024 | 026 | 031 | 034 | 035 | 040 | 046 | 055 | 059 |
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
-| New | 01  | 02  | 10  | 09  | 03  | 05  | 06  | 04  | 07  | 08  | 11  |
+| New | 01  | 02  | 15  | 14  | 03  | 05  | 06  | 04  | 07  | 08  | 16  |
