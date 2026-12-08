@@ -166,5 +166,11 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   moving the focus with the keyboard or a gamepad is task 18.
 - The minimize icon is drawn but does nothing
   ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 04, 06 and 07.
+- Themes are a fixed enum of four palettes built in a `switch`; no dark or
+  retro theme. Tasks 09 and 10.
+- The GUI font is an ASCII atlas and the others a raylib Latin-1 font at a
+  fixed size, scaled when drawn. Task 11.
+- The GUI only knows its raylib window: no monitor regions or fullscreen
+  modes (task 12) and no saved workspace (task 13).
 - The smoke demo draws inputs, overlapping windows with scroll and one
   dropdown near the bottom edge.

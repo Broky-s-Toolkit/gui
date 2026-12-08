@@ -87,6 +87,15 @@ In order of priority (the task number):
 - [07 — Docking](07-docking.md): after 04; dock tab groups (07-F) also need
   tabs (06).
 - [08 — Demo, verification and documentation](08-demo-verification-docs.md)
+- [09 — Theme construction](09-theme-construction.md): palettes from a
+  description, runtime themes and style values.
+- [10 — Modern dark and retro themes](10-themes.md): after 09.
+- [11 — Font rendering](11-font-rendering.md): one glyph path, sharp text at
+  any scale, kerning and wider coverage.
+- [12 — Multi-monitor and fullscreen](12-monitors.md): monitor regions,
+  fullscreen modes and one window over several monitors, as `simpler`.
+- [13 — Built-in workspace persistence](13-workspace-persistence.md): save
+  and restore windows, docking (07-I), monitors and theme; after 07 and 12.
 
 Low priority (`low-priority/`: technical or optional; no other task waits for
 them):

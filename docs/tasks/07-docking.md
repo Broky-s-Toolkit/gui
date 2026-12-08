@@ -102,3 +102,6 @@ Status: pending
   state and floating/previous geometry; validate before applying loaded data.
 - Accept: unknown/missing IDs degrade to a usable normalized layout.
 - Verify: round-trip a mixed layout and load malformed/older-version samples.
+- Note: at the user's request, task
+  [13](13-workspace-persistence.md) builds the rest of the workspace (windows,
+  monitors, theme) on this format.
