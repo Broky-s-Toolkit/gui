@@ -288,6 +288,17 @@ typedef struct GUI_Window {
     void (*contents) (struct GUI_Window*);
 } GUI_Window;
 
+// Options to open a window (GUI_OpenWindowOpt); GUI_MakeWindowOpt fills the defaults
+typedef struct {
+    int             id;
+    const char      *title;
+    EGUI_ThemeColor colors;
+    Texture2D       *icon;
+    Rectangle       shape;          // Initial shape, only when the window is created
+    bool            focused_face;
+    void (*contents) (GUI_Window*);
+} GUI_WindowOpt;
+
 // < END SUBMODULE: WINDOW
 
 // > TYPES

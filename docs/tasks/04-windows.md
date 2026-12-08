@@ -1,12 +1,18 @@
 # Task 04 — Window lifecycle
 
-Status: pending
+Status: in progress (1/6 done)
 
 ---
 
 ## Subtask 04-A — Add an options-based window constructor
 
-Status: pending
+Status: done (#PR, `tests/window_open_options.c`)
+
+- Done: `GUI_WindowOpt` (`__core.h`), `GUI_MakeWindowOpt(id, contents)` for
+  the defaults and `GUI_OpenWindowOpt(opt)`, following
+  `GUI_MakeBox`/`GUI_MakeBoxEx`. The initial `shape` applies only when the
+  window is created; an id already open returns its window unchanged (raising
+  it is 04-B). `GUI_OpenWindow` keeps its signature as a wrapper.
 
 - Depends on: 01-J. Can run in parallel with tasks 09 and 03.
 - Scope: define defaults for ID, title, colors, icon, initial geometry and

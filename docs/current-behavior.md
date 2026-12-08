@@ -21,7 +21,7 @@ backlog still has to add; it is not a bug list.
 | Overlay | `GUI_OverlayOpenFor`, `GUI_OverlaySetDrawCall`, `GUI_BeginOverlay`, `GUI_EndOverlay`, ... | [_overlay.h:9-20](../src/_overlay.h#L9-L20) |
 | Controls | `GUI_Button`, `GUI_ButtonMenu`, `GUI_ButtonMenuContents`, `GUI_Text`, `GUI_Input`, `GUI_Float`, `GUI_Check`, `GUI_Icon`, `GUI_IconButton`, `GUI_Face`, `GUI_Image` | [_controls.h:16-47](../src/_controls.h#L16-L47) |
 | Cursor drawing | `GUI_DrawCursor`, `GUI_DrawCursorFor`, `GUI_DrawCursorTrail` | [_controls.h:23-25](../src/_controls.h#L23-L25) |
-| Windows | `GUI_OpenWindow`, `GUI_RemoveWindow`, `GUI_GetWindow`, `GUI_ForceZindex`, `GUI_UpdateAndDrawWindows` | [_window.h:12-37](../src/_window.h#L12-L37) |
+| Windows | `GUI_OpenWindow`, `GUI_MakeWindowOpt`, `GUI_OpenWindowOpt`, `GUI_RemoveWindow`, `GUI_GetWindow`, `GUI_ForceZindex`, `GUI_UpdateAndDrawWindows` | [_window.h:12-39](../src/_window.h#L12-L39) |
 | Font atlas | `GUI_LoadFontAtlasASCII`, `GUI_UnloadFontAtlas` | [_font.h:8-9](../src/_font.h#L8-L9) |
 
 ## State ownership
@@ -133,6 +133,12 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - Windows: move by the title, resize from the bottom bar (minimum
   320x240), close button, click-to-front z-order, clamped to `limits`
   ([_window.h:191-291](../src/_window.h#L191-L291)).
+- `GUI_OpenWindowOpt` opens a window from a `GUI_WindowOpt`;
+  `GUI_MakeWindowOpt(id, contents)` fills the defaults (empty title, gray,
+  no icon, face shown, `GUI_MIN_WIN_RECT`), so a caller sets only what it
+  needs, including the initial shape. `GUI_OpenWindow` is a wrapper over it.
+  An id already open returns its window unchanged
+  (`window_open_options.c`).
 - Vertical wheel scrolling inside a window when content is taller than
   the workspace, with a drawn (not draggable) scrollbar
   ([_window.h:268-281](../src/_window.h#L268-L281),
