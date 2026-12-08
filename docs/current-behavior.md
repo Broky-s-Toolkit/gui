@@ -157,14 +157,21 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - Asset paths are fixed at compile time ([global.h:3-7](../src/global.h#L3-L7)).
   Subtask 01-E (configurable paths) is not needed.
 - Text editing (UTF-8, selection, clipboard, multiline by explicit lines)
-  ships with task 02; wrapping long lines does not. Task 10.
+  ships with task 02; wrapping long lines does not. Task 15.
 - No reusable scroll region, horizontal scroll, scrollbar drag or nested
-  scroll regions; scrolling exists per window and per text input. Task 09.
-- Dropdowns have no keyboard navigation (task 13) nor scroll for lists
-  taller than the screen (task 12).
+  scroll regions; scrolling exists per window and per text input. Task 14.
+- Dropdowns have no keyboard navigation (task 18) nor scroll for lists
+  taller than the screen (task 17).
 - No keyboard focus routing; focus is only gained by clicking. Task 05;
-  moving the focus with the keyboard or a gamepad is task 13.
+  moving the focus with the keyboard or a gamepad is task 18.
 - The minimize icon is drawn but does nothing
   ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 04, 06 and 07.
+- Themes are a fixed enum of four palettes built in a `switch`; no dark or
+  retro theme. Tasks 09 and 10.
+- The GUI font is an ASCII atlas and the others a raylib Latin-1 font at a
+  fixed size, scaled when drawn. Task 11.
+- The GUI only knows its raylib window: no monitor regions or fullscreen
+  modes (task 12) and no saved workspace (task 13).
+- The whole GUI redraws into its buffer every frame, also when idle. Task 19.
 - The smoke demo draws inputs, overlapping windows with scroll and one
   dropdown near the bottom edge.

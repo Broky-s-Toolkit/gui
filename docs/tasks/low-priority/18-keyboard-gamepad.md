@@ -1,4 +1,4 @@
-# Task 13 — Keyboard and gamepad navigation
+# Task 18 — Keyboard and gamepad navigation
 
 Status: pending (low priority, at the user's request)
 
@@ -14,7 +14,7 @@ added to `WRAP` in `run/test-linux.sh` and to `tests/input.h`
 
 ---
 
-## Subtask 13-A — Map keyboard and gamepad to navigation actions
+## Subtask 18-A — Map keyboard and gamepad to navigation actions
 
 Status: pending
 
@@ -28,25 +28,25 @@ Status: pending
   multiline).
 - Verify: script each action from the keyboard and from the gamepad.
 
-## Subtask 13-B — Add dropdown keyboard and gamepad behavior
+## Subtask 18-B — Add dropdown keyboard and gamepad behavior
 
 Status: pending
 
 - Note: was 03-C.
-- Depends on: 13-A.
+- Depends on: 18-A.
 - Scope: open the focused dropdown with accept, move the highlighted item with
   up/down, select with accept and close with cancel, keeping the highlighted
-  item visible (with 12-A, if it is done).
+  item visible (with 17-A, if it is done).
 - Accept: mouse, keyboard and gamepad share one selected/highlighted state
   model; the value changes once per selection.
 - Verify: complete a selection without the mouse, from the keyboard and
   from the gamepad.
 
-## Subtask 13-C — Move the focus between controls and windows
+## Subtask 18-C — Move the focus between controls and windows
 
 Status: pending
 
-- Depends on: 13-A.
+- Depends on: 18-A.
 - Scope: next/previous move the focus through the controls of the focused
   window in drawing order, and directions to the nearest control that way;
   accept presses the focused button or toggles a check; a visible focus

@@ -173,8 +173,8 @@ Status: done (#43, `EGUI_Input_Multi`, `tests/input_multiline.c`)
 - Note: #43 adds `EGUI_Input_Multi` and draws the caret (one line high)
   and the selection (one rectangle per line) on their lines
   (`GUI_InputCaretY`, `GUI_FocusStatus.type`).
-- Note: at the user's request #43 also ships parts of 10-A and 10-B; see
-  their notes in [Multiline wrapping](../low-priority/10-multiline-wrap.md).
+- Note: at the user's request #43 also ships parts of 15-A and 15-B; see
+  their notes in [Multiline wrapping](../low-priority/15-multiline-wrap.md).
 
 - Depends on: 02-C, 02-M.
 - Scope: add an input option or additive control that accepts newline insertion
