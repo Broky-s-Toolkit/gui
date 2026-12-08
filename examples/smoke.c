@@ -68,6 +68,25 @@ static void DropdownContents(void)
     GUI_EndOverlay(final_shape);
 }
 
+// A dropdown near the top edge: its list opens below the button
+static int dropdown_top_owner;
+static int dropdown_top_value = 0;
+static const GUI_MenuItem dropdown_top_elements[] = {
+    { .value = 0, .label = "Opens below" },
+    { .value = 1, .label = "One" },
+    { .value = 2, .label = "Two" },
+    { .value = 3, .label = "Three" },
+};
+static GUI_MenuItems dropdown_top_items = { &dropdown_top_value, 4, dropdown_top_elements };
+
+static void DropdownTopContents(void)
+{
+    Rectangle final_shape;
+    GUI_BeginOverlay(false, true);
+    GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &dropdown_top_items, &final_shape);
+    GUI_EndOverlay(final_shape);
+}
+
 int main(void)
 {
     InitArtWorkingDirectory();
@@ -146,6 +165,12 @@ int main(void)
             GUI_GridForY(30);
             GUI_ButtonMenu(GUI_MakeBox(dropdown_shape), &dropdown_owner,
                 GUI_MenuItemGetSelected(&dropdown_items)->label, NULL, DropdownContents);
+
+            Rectangle dropdown_top_shape = { 300, 45, 160, 30 };
+            GUI_GridReset(dropdown_top_shape);
+            GUI_GridForY(30);
+            GUI_ButtonMenu(GUI_MakeBox(dropdown_top_shape), &dropdown_top_owner,
+                GUI_MenuItemGetSelected(&dropdown_top_items)->label, NULL, DropdownTopContents);
 
             GUI_UpdateAndDrawWindows(GetScreenRect());
             // Close the splash when the first click ends, so a move started
