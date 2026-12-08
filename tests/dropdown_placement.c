@@ -25,6 +25,8 @@ static GUI_MenuItems items          = { &selected, 3, elements };
 static Rectangle    menu_shape;         // Button of the screen menu; none if width is 0
 static int          menu_x_end;         // Last grid column of the list
 static Rectangle    win_menu_shape;     // Button of the menu inside the window, as drawn
+static int          plain_owner;
+static Rectangle    plain_shape;        // Overlay opened without GUI_ButtonMenu; none if width is 0
 
 static void MenuContents(void)
 {
@@ -59,6 +61,15 @@ static void Frame(void)
             GUI_GridForX(menu_shape.width);
             GUI_GridForY(ROW_H);
             GUI_ButtonMenu(GUI_MakeBox(menu_shape), &menu_owner, "Menu", NULL, MenuContents);
+        }
+        if (plain_shape.width > 0) {
+            GUI_GridReset(plain_shape);
+            GUI_GridForX(plain_shape.width);
+            GUI_GridForY(ROW_H);
+            bool just_enabled = !GUI_OverlayOpenedBy(&plain_owner);
+            if (just_enabled)
+                GUI_OverlayOpenFor(&plain_owner);
+            GUI_OverlaySetDrawCall(just_enabled, EGUI_ThemeColor_Gray, MenuContents);
         }
         GUI_UpdateAndDrawWindows(GetScreenRect());
     GUI_EndDraw();
@@ -118,6 +129,22 @@ int main(void)
     // At the bottom edge: above its button
     menu_shape = (Rectangle){ 40, 410, 300, ROW_H };
     OpenAndSelect("above the button at the bottom edge", menu_shape, (Rectangle){ 40, 330, 300, 2 * ROW_H });
+
+    // An overlay opened without GUI_ButtonMenu, replacing an open menu, has
+    // no owner: it does not move above the button of that menu
+    Click(Center(menu_shape));
+    Frame();
+    TEST_Expect("the menu opens", GUI_OverlayOpenedBy(&menu_owner));
+    plain_shape = (Rectangle){ 40, 410, 300, ROW_H };
+    Frame();
+    Frame();
+    Rectangle plain = gui_temp.overlay.final_shape;
+    TEST_Expect("an overlay without owner stays below", GUI_OverlayOpenedBy(&plain_owner) && plain.y == 450);
+    if (plain.y != 450)
+        printf("  list y %.0f, expected 450\n", plain.y);
+    plain_shape = (Rectangle){ 0 };
+    GUI_OverlayClose();
+    Frame();
 
     // Wider than the room on its right: shifted left to the right edge
     menu_shape = (Rectangle){ 500, 40, 300, ROW_H };

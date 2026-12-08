@@ -87,6 +87,7 @@ void GUI_OverlaySetDrawCall(bool just_enabled, EGUI_ThemeColor colors, void (*dr
     GUI_CTX.temp->overlay.just_enabled     = just_enabled;
     GUI_CTX.temp->overlay.colors           = colors;
     GUI_CTX.temp->overlay.function         = draw_function;
+    GUI_CTX.temp->overlay.owner_shape      = (Rectangle){0,0,0,0};   // GUI_ButtonMenu sets it after this
 }
 
 void GUI_OverlaySetFinalShape(Rectangle shape)
