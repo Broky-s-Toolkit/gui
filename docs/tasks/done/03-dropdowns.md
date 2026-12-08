@@ -1,6 +1,6 @@
 # Task 03 — Dropdowns
 
-Status: in progress (1/3 done)
+Status: done
 
 The dropdown is the existing `GUI_ButtonMenu` / `GUI_ButtonMenuContents`;
 extend it rather than adding a new control.
@@ -29,7 +29,21 @@ dropdowns in `examples/smoke.c`)
 
 ## Subtask 03-B — Complete dropdown mouse behavior
 
-Status: pending
+Status: done (#53, `tests/dropdown_select_first_last.c`,
+`tests/dropdown_over_window.c`, `tests/dropdown_outside_click.c`)
+
+- Done: the mouse behavior already shipped; this subtask adds its tests, no
+  code change. Each item is a `GUI_Button` (hover); a click on an item
+  changes the value once and closes the list, also over a window, whose
+  controls under the list are not pressed nor moved
+  (`overlay_covers_controls.c`, `dropdown_over_window.c`). A click outside
+  closes the list without changing the value and, at the user's request,
+  also reaches the control under the mouse (it is pressed by that click).
+  The wheel closes the list.
+- Moved out at the user's request: the scrollbar for long option lists is
+  task [12](../low-priority/12-dropdown-scroll.md), after the reusable scroll
+  region (09). Until then a list taller than the room above and below its
+  button stays below and leaves the screen.
 
 - Depends on: 03-A.
 - Scope: hover, select, close, outside-click and scrollbar behavior for long
@@ -39,7 +53,9 @@ Status: pending
 
 ## Subtask 03-C — Add dropdown keyboard behavior
 
-Status: pending
+Status: not needed (#53, moved at the user's request to the low priority
+task [13](../low-priority/13-keyboard-gamepad.md), subtask 13-B, with the
+keyboard and gamepad navigation of the rest of the GUI)
 
 - Depends on: 03-B.
 - Scope: open/focus with keyboard, move with arrows, accept with Enter and close

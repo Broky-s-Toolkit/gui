@@ -118,7 +118,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   Tests: `window_covers_controls.c`, `window_target_controls.c`,
   `window_workspace_controls.c`, `overlay_covers_controls.c`.
 - One overlay at a time, owned by a pointer; `GUI_ButtonMenu` opens and
-  closes it and closes it on mouse wheel; a click outside closes it
+  closes it and closes it on mouse wheel; a click outside closes it and
+  also presses the control under the mouse (`dropdown_outside_click.c`)
   ([_controls.h:437-469](../src/_controls.h#L437-L469),
   [_overlay.h:156-170](../src/_overlay.h#L156-L170)).
 - `GUI_ButtonMenuContents` lists every item except the selected one and
@@ -127,6 +128,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   when it overflows the bottom and fits there, shifted left or right when it
   overflows a side (`GUI_OverlayFitOffset`,
   [_overlay.h:106-135](../src/_overlay.h#L106-L135); `dropdown_placement.c`).
+  A click on an item changes the value once and closes the list, also over
+  a window (`dropdown_select_first_last.c`, `dropdown_over_window.c`).
 - Windows: move by the title, resize from the bottom bar (minimum
   320x240), close button, click-to-front z-order, clamped to `limits`
   ([_window.h:191-291](../src/_window.h#L191-L291)).
@@ -157,8 +160,10 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   ships with task 02; wrapping long lines does not. Task 10.
 - No reusable scroll region, horizontal scroll, scrollbar drag or nested
   scroll regions; scrolling exists per window and per text input. Task 09.
-- Dropdowns have no keyboard navigation nor scrollbar for long lists. Task 03.
-- No keyboard focus routing; focus is only gained by clicking. Task 05.
+- Dropdowns have no keyboard navigation (task 13) nor scroll for lists
+  taller than the screen (task 12).
+- No keyboard focus routing; focus is only gained by clicking. Task 05;
+  moving the focus with the keyboard or a gamepad is task 13.
 - The minimize icon is drawn but does nothing
   ([_window.h:86](../src/_window.h#L86)); no tabs or docking. Tasks 04, 06 and 07.
 - The smoke demo draws inputs, overlapping windows with scroll and one

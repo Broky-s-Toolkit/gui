@@ -78,8 +78,8 @@ In order of priority (the task number):
 
 - [01 — Foundation and extraction](done/01-foundation-and-extraction.md) (done)
 - [02 — Text editing](done/02-text-editing.md) (done)
-- [03 — Dropdowns](03-dropdowns.md): placement, mouse and keyboard of
-  `GUI_ButtonMenu`.
+- [03 — Dropdowns](done/03-dropdowns.md) (done): placement and mouse of
+  `GUI_ButtonMenu`; keyboard moved to 13, long lists to 12.
 - [04 — Window lifecycle](04-windows.md): window options, minimize, maximize,
   z-order. Can run in parallel with 03.
 - [05 — Focus and input routing](05-focus-routing.md): after 03 and 04.
@@ -98,6 +98,10 @@ them):
   request.
 - [11 — Enhance scrolls](low-priority/11-enhance-scrolls.md): move the window
   and multiline input scrolls onto the scroll region of 09.
+- [12 — Dropdown scroll](low-priority/12-dropdown-scroll.md): long dropdown
+  lists scroll inside the screen, on the scroll region of 09.
+- [13 — Keyboard and gamepad navigation](low-priority/13-keyboard-gamepad.md):
+  dropdowns and the rest of the GUI without the mouse.
 - 06-E — Tab icon animation (optional), inside task 06.
 
 The "Depends on" lines of each subtask decide what can start. Later tasks
