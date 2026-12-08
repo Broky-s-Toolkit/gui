@@ -172,5 +172,6 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   fixed size, scaled when drawn. Task 11.
 - The GUI only knows its raylib window: no monitor regions or fullscreen
   modes (task 12) and no saved workspace (task 13).
+- The whole GUI redraws into its buffer every frame, also when idle. Task 19.
 - The smoke demo draws inputs, overlapping windows with scroll and one
   dropdown near the bottom edge.

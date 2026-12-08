@@ -111,6 +111,8 @@ them):
   lists scroll inside the screen, on the scroll region of 14.
 - [18 — Keyboard and gamepad navigation](low-priority/18-keyboard-gamepad.md):
   dropdowns and the rest of the GUI without the mouse.
+- [19 — Avoid redraws](low-priority/19-redraw-performance.md): skip idle
+  frames and cache windows; not a bottleneck yet.
 - 06-E — Tab icon animation (optional), inside task 06.
 
 The "Depends on" lines of each subtask decide what can start. Later tasks
