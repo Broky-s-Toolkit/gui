@@ -5,12 +5,16 @@ Status: pending
 Added at the user's request: improve how text is drawn. Today there are two
 paths (`_font.h`, `_setup.h`):
 
-- the GUI font uses an stb_truetype atlas of `GUI_FONT_ATLAS_GLYPHS` (128,
+- ShareTech uses an stb_truetype atlas of `GUI_FONT_ATLAS_GLYPHS` (128,
   ASCII) packed with 2x oversampling and drawn with `SnapFloat` positions;
   other codepoints draw as `?`;
 - the other fonts load through raylib (`GUI_LoadFontLatin1`, printable
   Latin-1 plus €, at a fixed size of 16 and scaled), with the setup's texture
   filter.
+
+Since the tabs pull request, at the user's request, the whole GUI uses one
+font, `GUI_Setup.font` (Unifont by default); before, windows used raylib's
+built-in font (`EGUI_Font_GUI`) and the rest Unifont.
 
 Text is scaled by `GUI_State.scale`, so it blurs or loses detail at sizes far
 from the one it was rasterized at.

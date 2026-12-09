@@ -188,6 +188,7 @@ typedef struct {
     GUI_IconSetup       icons;
     GUI_FontSetup       fonts[EGUI_Font_Count];
     GUI_CursorSetup     cursors[EGUI_Cursor_Count];
+    EGUI_Font           font;           // The whole GUI's font: windows, titles and outside them
 } GUI_Setup;
 // < END SUBMODULE: SETUP
 

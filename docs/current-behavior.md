@@ -34,7 +34,10 @@ The caller owns three structs; the GUI keeps pointers to them in the static
   the z-order ([__core.h:395-404](../src/__core.h#L395-L404)).
   `GUI_MakeStateDefault` creates the buffer with point filtering and
   `GUI_UnloadState` unloads it ([gui.h:27-50](../src/gui.h#L27-L50)).
-- `GUI_Setup` (assets and style): theme, icons, fonts and cursors
+- `GUI_Setup` (assets and style): theme, icons, fonts, cursors and `font`, the
+  one font of the whole GUI (Unifont, `EGUI_Font_Default`, by default): window
+  contents, titles and the controls outside windows use it; a box can still
+  pick another (`box.opt.font`) (`font_setup.c`).
   ([__core.h:185-190](../src/__core.h#L185-L190)). `GUI_LoadSetupDefault`
   loads all of them from the fixed `BROKY_FNT_ROOT` / `BROKY_ICO_ROOT` paths
   ([_setup.h:496-514](../src/_setup.h#L496-L514),
@@ -190,8 +193,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   ([_window.h:86](../src/_window.h#L86)); no docking. Tasks 04 and 07.
 - Themes are a fixed enum of four palettes built in a `switch`; no dark or
   retro theme. Tasks 09 and 10.
-- The GUI font is an ASCII atlas and the others a raylib Latin-1 font at a
-  fixed size, scaled when drawn. Task 11.
+- The `EGUI_Font_GUI` font is raylib's built-in ASCII font, ShareTech an
+  ASCII atlas and Unifont a raylib Latin-1 font at a fixed size, scaled when
+  drawn. Task 11.
 - The GUI only knows its raylib window: no monitor regions or fullscreen
   modes (task 12) and no saved workspace (task 13).
 - The whole GUI redraws into its buffer every frame, also when idle. Task 19.

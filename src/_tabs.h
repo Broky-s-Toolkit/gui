@@ -79,7 +79,6 @@ void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Recta
         if (active) DrawRectangleRec((Rectangle){ shape.x + border, shape.y + shape.height - border, shape.width - border * 2, border * 2 }, colors.bg_color_1);
         if (active) DrawRectangleRec((Rectangle){ shape.x + shape.width - border, shape.y + shape.height - border, border, border * 2 }, colors.bg_color_2);
     EndScissorMode();
-
     float icon_w    = tab->icon != NULL ? GUI_GetIconWidthForShape(shape, border / scale) : 0;
     Vector2 pos     = { shape.x + border * (icon_w > 0 ? 1 : 2), shape.y + border };   // The icon fills it, as a button's
     BeginScissorModeRect(RectIntersection(AddRect(shape, border, border, -border * 2, -border * 2), clip));
@@ -117,7 +116,6 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
         tabs->scroll = Clamp(tabs->scroll, selected_x + selected_w - strip.width, selected_x);
     }
     tabs->scroll = Clamp(tabs->scroll, 0, max_scroll);
-
     float x = strip.x - tabs->scroll;
     for (int i = 0; i < tabs->count; i++) {
         float w         = GUI_TabWidth(&tabs->tabs[i], strip.height, box.opt.font);
@@ -125,12 +123,10 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
         x += w;
         Rectangle visible = RectIntersection(shape, clip);
         if (visible.width <= 0 || visible.height <= 0) continue;
-
         GUI_BASE_CONTROL_ACTIVATED(visible);
         if (is_active) *tabs->selected = i;
         GUI_DrawTab((GUI_Box){ shape, box.opt }, &tabs->tabs[i], i == *tabs->selected, is_cursor_over, clip);
     }
-
     // Overflow: a horizontal scrollbar over the top of the tabs, as the window's vertical one
     if (max_scroll > 0) {
         GUI_ThemeColors colors  = GUI_GetThemeColors(box.opt.colors);

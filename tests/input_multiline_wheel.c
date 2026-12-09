@@ -83,7 +83,7 @@ int main(void)
     strcpy(lines, PAGES);
     Frame();
 
-    EGUI_Font       font        = EGUI_Font_GUI;    // Windows draw with it
+    EGUI_Font       font        = gui_setup.font;   // Windows draw with it
     GUI_FontSetup   *setup      = GUI_GetFontSetup(font);
     float           scale       = gui_state.scale;
     float           text_h      = GUI_MeasureText("a", font, scale).y;
