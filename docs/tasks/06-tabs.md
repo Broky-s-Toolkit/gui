@@ -101,15 +101,18 @@ Status: pending (low priority: optional)
 - Accept: static icons pay no behavioral cost and animation is opt-in.
 - Verify: animate one demo tab while other tabs remain static.
 
-## Follow-up — Save and restore the temp style and grid with one helper
+## Follow-up — Get and set the style and grid with one helper
 
-Status: pending (next pull request after #57, at the user's request)
+Status: done
 
 - Depends on: #57 merged.
-- Scope: `GUI_TempGlobals` (a struct with `GUI_Temp.opt` and `GUI_Temp.grid`),
-  `GUI_GetTempGlobals()` and `GUI_SetTempGlobals()`; `GUI_TabView` saves the
-  caller's style and grid with them and restores them after the contents.
-  Kept out of #57 only because that pull request is at the 200-line limit.
-- Accept: the caller's style and grid come back after a tab view, as today.
-- Verify: `tabs_overflow.c` (grid and style restored) passes unchanged, plus
-  a test of the helper itself.
+- Scope: `GUI_DrawState` (the style `GUI_Temp.opt` and the grid
+  `GUI_Temp.grid`), `GUI_GetDrawState()` and `GUI_SetDrawState()`. Get and
+  set, not save and restore: whoever needs the caller's back gets them before
+  changing them and sets them when done. `GUI_TabView` does so around its
+  contents; the overlay gets them when queued (`GUI_OverlaySetDrawCall`) and
+  sets them in `GUI_BeginOverlay`, so its contents now take the style where it
+  was opened, with or without `restore_grid`.
+- Accept: the caller's style and grid come back after a tab view, as before.
+- Verify: `tabs_overflow.c` passes unchanged; `draw_state.c` tests the helper
+  and `overlay_style.c` the overlay's style.
