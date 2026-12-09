@@ -100,3 +100,16 @@ Status: pending (low priority: optional)
   an animation system or retained tab objects.
 - Accept: static icons pay no behavioral cost and animation is opt-in.
 - Verify: animate one demo tab while other tabs remain static.
+
+## Follow-up — Save and restore the temp style and grid with one helper
+
+Status: pending (next pull request after #57, at the user's request)
+
+- Depends on: #57 merged.
+- Scope: `GUI_TempGlobals` (a struct with `GUI_Temp.opt` and `GUI_Temp.grid`),
+  `GUI_GetTempGlobals()` and `GUI_SetTempGlobals()`; `GUI_TabView` saves the
+  caller's style and grid with them and restores them after the contents.
+  Kept out of #57 only because that pull request is at the 200-line limit.
+- Accept: the caller's style and grid come back after a tab view, as today.
+- Verify: `tabs_overflow.c` (grid and style restored) passes unchanged, plus
+  a test of the helper itself.
