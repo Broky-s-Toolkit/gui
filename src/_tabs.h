@@ -146,8 +146,8 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
 // overlay closes, the focus drops and a window scrolled past the strip backs up.
 bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
 {
-    GUI_GridTemp grid       = GUI_CTX.temp->grid;
-    GUI_Opt opt             = GUI_CTX.temp->opt;
+    GUI_GridTemp grid       = GUI_CTX.temp->grid;  // The caller's grid: the contents get the panel's, then it comes back
+    GUI_Opt opt             = GUI_CTX.temp->opt;   // The caller's style: the contents may change it, then it comes back
     float strip_h           = GUI_TabStripHeight(box.opt.font);
     float border            = SnapFloat(GUI_GetFontSetup(box.opt.font)->border * GUI_CTX.state->scale);
     Rectangle panel         = { box.shape.x, box.shape.y + strip_h - border, box.shape.width, FloatMax(box.shape.height, tabs->height) - strip_h + border };
@@ -162,19 +162,19 @@ bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
 
     bool changed = *tabs->selected != tabs->shown;
     if (changed) {
-        if (GUI_CTX.temp->overlay.id_ptr != NULL) GUI_OverlayClose();
-        GUI_CTX.temp->control_focus_ptr = NULL;
+        if (GUI_CTX.temp->overlay.id_ptr != NULL) GUI_OverlayClose();   // A dropdown of the hidden tab would stay open
+        GUI_CTX.temp->control_focus_ptr = NULL;     // An input of the hidden tab would keep taking the keys
         GUI_Window *window = GUI_GetWindow(GUI_CTX.temp->window_current_id);
         if (window != NULL)     // Only back up to the strip: a view lower in the window keeps its place
             window->scroll_offset = FloatMax(0, window->scroll_offset - FloatMax(0, window->workspace.y - box.shape.y));
-        tabs->shown = *tabs->selected;
-        tabs->height = 0;
+        tabs->shown = *tabs->selected;              // Detects the next switch, by a click or by the caller
+        tabs->height = 0;                           // The new contents measure themselves below
     }
 
     const GUI_Tab *tab = &tabs->tabs[*tabs->selected];
     if (tab->contents != NULL) {
         GUI_GridReset(AddRect(box.shape, border, strip_h, -border * 2, -strip_h - border));   // Not the grown panel
-        GUI_CTX.temp->opt = box.opt;
+        GUI_CTX.temp->opt = box.opt;                // As a window does: the contents' GUI_MakeBox take the view's style
         tab->contents();
         GUI_GridAutoJump();
         tabs->height = strip_h + border * 2 + GUI_CTX.temp->grid.used_height;
