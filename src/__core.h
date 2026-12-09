@@ -324,6 +324,12 @@ typedef struct {
 } GUI_GridTemp;
 // < END SUBMODULE: GRID
 
+// Style and grid the next controls draw with (GUI_GetDrawState)
+typedef struct {
+    GUI_Opt         opt;
+    GUI_GridTemp    grid;
+} GUI_DrawState;
+
 //
 // <<<<<<< END SUBMODULES
 //
@@ -447,6 +453,8 @@ GUI_Temp        GUI_MakeTempDefault(void);
 void            GUI_SetContext(GUI_State* state, GUI_Setup* setup, GUI_Temp* temp);
 GUI_State*      GUI_GetState(void);
 GUI_Setup*      GUI_GetSetup(void);
+GUI_DrawState   GUI_GetDrawState(void);
+void            GUI_SetDrawState(GUI_DrawState draw_state);
 // > WINDOW RUNTIME EVENTS
 void            GUI_ProcessWindow(GUI_Window* window, Rectangle limits);
 void            GUI_AfterWindowContents(GUI_Window* window);
