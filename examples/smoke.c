@@ -31,6 +31,9 @@ static void ScrollMenuContents(void)
 {
     Rectangle final_shape;
     GUI_BeginOverlay(false, true);
+    // Repaint the button as opened: the overlay is drawn after the window,
+    // so the window's workspace does not cut it
+    GUI_Button(GUI_MakeBox(GUI_GridAt(0, 0)), GUI_MenuItemGetSelected(&scroll_menu_items)->label, NULL);
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &scroll_menu_items, &final_shape);
     GUI_EndOverlay(final_shape);
 }

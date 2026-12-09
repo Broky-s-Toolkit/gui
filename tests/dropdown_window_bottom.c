@@ -1,6 +1,7 @@
 // A dropdown on the last row of a window scrolled to the bottom (as in the
 // "Scroll" window of examples/smoke.c): its list touches its button, above it
 // near the bottom of the screen, stays on the screen, and its items select.
+// The overlay repaints the button, whole even where the workspace cuts it.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -27,7 +28,8 @@ static Rectangle    menu_shape;         // Button of the menu, as drawn
 static void MenuContents(void)
 {
     Rectangle final_shape;
-    GUI_BeginOverlay(false, true);
+    GUI_BeginOverlay(false, true);  // As in examples/smoke.c: the button repainted whole
+    GUI_Button(GUI_MakeBox(GUI_GridAt(0, 0)), GUI_MenuItemGetSelected(&items)->label, NULL);
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &items, &final_shape);
     GUI_EndOverlay(final_shape);
 }
@@ -113,6 +115,35 @@ int main(void)
     TEST_Expect("the last item selects", selected == 2);
     Frame();
     TEST_Expect("the menu closes", !GUI_OverlayOpenedBy(&menu_owner));
+
+    // Scrolled up until the workspace cuts the button: the open list still
+    // touches it, and the button is repainted whole over the window's edge
+    for (int i = 0; i < 30; i++) {
+        float bottom = window->workspace.y + window->workspace.height;
+        if (menu_shape.y < bottom && menu_shape.y + menu_shape.height > bottom + 4) break;
+        TEST_Wheel(Center(window->workspace), 0.2f);
+        Frame();
+        Frame();    // The new offset is drawn next frame
+    }
+    owner = menu_shape;
+    float bottom = window->workspace.y + window->workspace.height;
+    TEST_Expect("the workspace cuts the button", owner.y < bottom && owner.y + owner.height > bottom + 4);
+    Click(Center((Rectangle){ owner.x, owner.y, owner.width, bottom - owner.y }));
+    Frame();
+    list = gui_temp.overlay.final_shape;
+    TEST_Expect("menu open with the button cut", GUI_OverlayOpenedBy(&menu_owner));
+    TEST_Expect("the list touches the button",
+        list.y == owner.y + owner.height || list.y + list.height == owner.y);
+    printf("  button %.0f %.0f %.0f %.0f, list %.0f %.0f %.0f %.0f, workspace bottom %.0f\n",
+        owner.x, owner.y, owner.width, owner.height, list.x, list.y, list.width, list.height, bottom);
+    // Repainted: past the workspace, the button has the same background as inside
+    Image image     = LoadImageFromTexture(gui_state.buffer.texture);
+    ImageFlipVertical(&image);
+    int x           = (int)(owner.x + owner.width - 10);
+    Color inside    = GetImageColor(image, x, (int)owner.y + 10);
+    Color past      = GetImageColor(image, x, (int)bottom + 2);
+    UnloadImage(image);
+    TEST_Expect("the button is repainted past the workspace", ColorIsEqual(inside, past));
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
