@@ -1,7 +1,6 @@
 // Themed tabs (GUI_DrawTab, RCT2-like): under every built-in theme and at
-// scale 1 and 2, the active tab is as tall as the strip and filled with the
-// panel color, open towards the panel; an inactive tab is lower (the strip
-// background shows above it) and darker; labels draw text in their tab. As
+// scale 1 and 2, every tab is as tall as the strip; the active one is filled
+// with the panel color, open towards the panel; an inactive tab is darker; labels draw text in their tab. As
 // windows, a tab leaves its top corner pixels empty, and the panel its
 // bottom ones too.
 #define IDE_SYNTAX_HL 0
@@ -73,11 +72,11 @@ int main(void)
             Color active_top    = GetImageColor(image, (int)(view_shape.x + border * 1.5f), (int)(view_shape.y + border * 1.5f));
             Color active_join   = GetImageColor(image, (int)(view_shape.x + active_w / 2), (int)(view_shape.y + strip_h - 1));
             Color panel         = GetImageColor(image, (int)(view_shape.x + 100), (int)(view_shape.y + strip_h + 100));
-            Color above_inactive = GetImageColor(image, (int)(inactive_x + inactive_w / 2), (int)(view_shape.y + border / 2));
             Color inactive_fill = GetImageColor(image, (int)(inactive_x + border * 1.5f), (int)(view_shape.y + strip_h - border * 1.5f));
             Color active_corner = GetImageColor(image, (int)view_shape.x, (int)view_shape.y);
             Color active_corner_r = GetImageColor(image, (int)(view_shape.x + active_w - 1), (int)view_shape.y);
-            Color inactive_corner = GetImageColor(image, (int)inactive_x, (int)(view_shape.y + border * 2));
+            Color inactive_corner = GetImageColor(image, (int)inactive_x, (int)view_shape.y);
+            Color inactive_top  = GetImageColor(image, (int)(inactive_x + inactive_w / 2), (int)(view_shape.y + border / 2));
             float join_y        = view_shape.y + strip_h - border;     // Row where the tab meets the panel
             Color join_left     = GetImageColor(image, (int)view_shape.x, (int)join_y);
             Color join_right    = GetImageColor(image, (int)(view_shape.x + active_w - border), (int)join_y);
@@ -94,8 +93,8 @@ int main(void)
             TEST_Expect(name, SameColor(active_top, colors.bg_color_1));
             snprintf(name, sizeof(name), "theme %d scale %.0f: active tab open towards the panel", t, scales[s]);
             TEST_Expect(name, SameColor(active_join, panel));
-            snprintf(name, sizeof(name), "theme %d scale %.0f: inactive tab is lower", t, scales[s]);
-            TEST_Expect(name, SameColor(above_inactive, BLACK));
+            snprintf(name, sizeof(name), "theme %d scale %.0f: inactive tab is as tall as the active one", t, scales[s]);
+            TEST_Expect(name, SameColor(inactive_top, colors.bg_color_0));
             snprintf(name, sizeof(name), "theme %d scale %.0f: inactive tab is darker", t, scales[s]);
             TEST_Expect(name, !SameColor(inactive_fill, colors.bg_color_1) &&
                 inactive_fill.r + inactive_fill.g + inactive_fill.b < colors.bg_color_1.r + colors.bg_color_1.g + colors.bg_color_1.b);

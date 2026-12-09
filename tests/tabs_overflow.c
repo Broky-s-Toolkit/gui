@@ -1,6 +1,6 @@
 // Tabs that do not fit their strip (GUI_TabStrip in a window): they are
-// clipped to the strip and the window, a light arrow marks each side with
-// more tabs, the wheel over the strip scrolls the tabs and not the window, and
+// clipped to the strip and the window, a scrollbar over the strip shows
+// where they are, the wheel over the strip scrolls the tabs and not the window, and
 // a selected tab scrolls into view. Drawing the
 // tab view leaves the caller's grid and style as they were, also after a
 // switch, so the controls after it keep their place.
@@ -26,6 +26,8 @@ static GUI_Opt      opt_before;
 static GUI_Opt      opt_after;
 static Rectangle    view_shape;
 static GUI_Window   *window;
+
+static bool SameColor(Color a, Color b) { return a.r == b.r && a.g == b.g && a.b == b.b; }
 
 static void TallContents(void)
 {
@@ -97,28 +99,23 @@ int main(void)
     TEST_Expect("the style is restored", opt_after.font == opt_before.font && opt_after.colors == opt_before.colors);
     TEST_Expect("taller contents grow the caller's grid", grid_after.used_height > grid_before.used_height);
 
-    // A light arrow marks the side with more tabs
+    // A horizontal scrollbar over the top of the strip: a dark track and a
+    // light thumb at the start
     float strip_h   = GUI_TabStripHeight(GUI_GetFont());
-    Color light     = GUI_GetThemeColors(EGUI_ThemeColor_Gray).tx_color_0;
-    Rectangle clip  = RectIntersection((Rectangle){ view_shape.x, view_shape.y, view_shape.width, strip_h }, window->workspace);
-    // Inside each triangle, as GUI_TabStrip draws them
+    GUI_ThemeColors colors = GUI_GetThemeColors(EGUI_ThemeColor_Gray);
     float border    = SnapFloat(GUI_GetFontSetup(GUI_GetFont())->border * gui_state.scale);
-    float size      = SnapFloat(strip_h / 3);
-    Vector2 right_arrow = { clip.x + clip.width - border * 2 - size / 2, view_shape.y + strip_h / 2 };
-    Vector2 left_arrow  = { clip.x + border * 2 + size / 2, view_shape.y + strip_h / 2 };
+    float thumb_y   = view_shape.y + border * 1.5f;
+    float track_y   = view_shape.y + border * 0.5f;
+    Vector2 first   = { view_shape.x + border, thumb_y };
+    Vector2 last    = { window->workspace.x + window->workspace.width - border * 2, thumb_y };
     image = LoadImageFromTexture(gui_state.buffer.texture);
     ImageFlipVertical(&image);
-    // The dark corner behind each arrow, above the triangle
-    Color dark      = ColorBrightness(GUI_GetThemeColors(EGUI_ThemeColor_Gray).bg_color_2, -0.3f);
-    Vector2 right_back  = { right_arrow.x, view_shape.y + border * 3 };
-    Vector2 left_back   = { left_arrow.x, view_shape.y + border * 3 };
-    Color at_right  = GetImageColor(image, (int)right_arrow.x, (int)right_arrow.y);
-    Color at_left_back = GetImageColor(image, (int)left_back.x, (int)left_back.y);
-    Color at_right_back = GetImageColor(image, (int)right_back.x, (int)right_back.y);
+    Color at_first  = GetImageColor(image, (int)first.x, (int)first.y);
+    Color at_last   = GetImageColor(image, (int)last.x, (int)last.y);
+    Color at_track  = GetImageColor(image, (int)last.x, (int)track_y);
     UnloadImage(image);
-    TEST_Expect("an arrow on the right while more tabs are there", at_right.r == light.r && at_right.g == light.g && at_right.b == light.b &&
-        at_right_back.r == dark.r && at_right_back.g == dark.g && at_right_back.b == dark.b);
-    TEST_Expect("no arrow on the left before scrolling", !(at_left_back.r == dark.r && at_left_back.g == dark.g && at_left_back.b == dark.b));
+    TEST_Expect("a scrollbar over the strip, its thumb at the start", SameColor(at_first, colors.tx_color_0) &&
+        SameColor(at_last, colors.bg_color_2) && SameColor(at_track, colors.bg_color_2));
 
     // The wheel over the strip scrolls the tabs, not the window
     Vector2 strip   = { view_shape.x + 100, view_shape.y + strip_h / 2 };
@@ -131,13 +128,10 @@ int main(void)
     TEST_Expect("the scroll stops at the last tab", tabs.scroll == max_scroll && max_scroll > 0);
     image = LoadImageFromTexture(gui_state.buffer.texture);
     ImageFlipVertical(&image);
-    Color at_left   = GetImageColor(image, (int)left_arrow.x, (int)left_arrow.y);
-    at_left_back    = GetImageColor(image, (int)left_back.x, (int)left_back.y);
-    at_right_back   = GetImageColor(image, (int)right_back.x, (int)right_back.y);
+    at_first        = GetImageColor(image, (int)first.x, (int)first.y);
+    at_last         = GetImageColor(image, (int)last.x, (int)last.y);
     UnloadImage(image);
-    TEST_Expect("an arrow on the left at the end", at_left.r == light.r && at_left.g == light.g && at_left.b == light.b &&
-        at_left_back.r == dark.r && at_left_back.g == dark.g && at_left_back.b == dark.b);
-    TEST_Expect("no arrow on the right at the end", !(at_right_back.r == dark.r && at_right_back.g == dark.g && at_right_back.b == dark.b));
+    TEST_Expect("the thumb at the end", SameColor(at_first, colors.bg_color_2) && SameColor(at_last, colors.tx_color_0));
 
     // A selected tab scrolls into view
     for (int i = 0; i < 50; i++) { TEST_Wheel(strip, 1.0f); Frame(); }

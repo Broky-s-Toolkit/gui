@@ -26,6 +26,7 @@ typedef struct {
     const GUI_Tab   *tabs;
     float           scroll;             // Horizontal scroll of the strip when the tabs do not fit
     int             shown;              // Tab whose contents ran last; set by GUI_TabView
+    float           height;             // Height its contents took last frame: the panel grows to it
 } GUI_Tabs;
 
 // > INDEX
@@ -45,7 +46,7 @@ static float GUI_TabWidth(const GUI_Tab *tab, float height, EGUI_Font font)
     float border    = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
     float icon_w    = tab->icon != NULL ? GUI_GetIconWidthForShape((Rectangle){ 0, 0, 0, height }, border / GUI_CTX.state->scale) : 0;
     float label_w   = tab->label != NULL ? GUI_MeasureAdjustedText(tab->label, font).x + border * 2 : 0;
-    return SnapFloat(FloatMax(height, icon_w + label_w + border * 4));
+    return SnapFloat(FloatMax(height, icon_w + label_w + border * (label_w > 0 ? 4 : 2)));   // Icon only: square
 }
 
 // Bevel with the four corner pixels empty (GUI_DrawBorders keeps the bottom ones)
@@ -57,8 +58,8 @@ static void GUI_TabBorders(Rectangle shape, Color top_left, Color bottom_right, 
     DrawRectangleRec((Rectangle){ shape.x + border, shape.y + shape.height - border, shape.width - border * 2, border }, bottom_right);
 }
 
-// RCT2-like tab: the active one is as tall as the strip and merges with the
-// panel under it; the others are lower and darker. `clip` limits the drawing.
+// RCT2-like tab, as tall as the strip: the active one merges with the panel
+// under it; the others are darker. `clip` limits the drawing.
 void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Rectangle clip)
 {
     GUI_ThemeColors colors  = GUI_GetThemeColors(box.opt.colors);
@@ -66,7 +67,6 @@ void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Recta
     float scale             = GUI_CTX.state->scale;
     float border            = SnapFloat(GUI_GetFontSetup(box.opt.font)->border * scale);
     Rectangle shape         = box.shape;
-    if (!active) shape = AddRect(shape, 0, border * 2, 0, -border * 2);
 
     Color fill = active ? colors.bg_color_1 : ColorBrightness(colors.bg_color_2, -theme->color_change);
     if (hover && !active) fill = ColorBrightness(fill, theme->color_change * 2);
@@ -74,17 +74,14 @@ void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Recta
         // Inset as the window background: the top corner pixels stay empty
         DrawRectangleRec(AddRect(shape, border, border, -border * 2, -border), ColorAlpha(fill, theme->bg_alpha));
         GUI_TabBorders(shape, colors.bg_color_0, colors.bg_color_2, border);
-        if (active) {   // Open towards the panel: its side borders run down to the panel's
-            DrawRectangleRec((Rectangle){ shape.x + border, shape.y + shape.height - border, shape.width - border * 2, border * 2 }, colors.bg_color_1);
-            DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height - border, border, border }, colors.bg_color_0);
-            DrawRectangleRec((Rectangle){ shape.x + shape.width - border, shape.y + shape.height - border, border * 2, border * 2 }, colors.bg_color_2);
-        }
-        if (!active)    // Its dark bottom border reaches both corners, but the panel's left edge
-            DrawRectangleRec((Rectangle){ shape.x + (shape.x > clip.x ? 0 : border), shape.y + shape.height - border, shape.width - (shape.x > clip.x ? 0 : border), border }, colors.bg_color_2);
+        // The panel's light top border runs under it; the active tab opens it, its sides run down
+        DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height - border, shape.width, border }, colors.bg_color_0);
+        if (active) DrawRectangleRec((Rectangle){ shape.x + border, shape.y + shape.height - border, shape.width - border * 2, border * 2 }, colors.bg_color_1);
+        if (active) DrawRectangleRec((Rectangle){ shape.x + shape.width - border, shape.y + shape.height - border, border, border * 2 }, colors.bg_color_2);
     EndScissorMode();
 
     float icon_w    = tab->icon != NULL ? GUI_GetIconWidthForShape(shape, border / scale) : 0;
-    Vector2 pos     = { shape.x + border * 2, shape.y + border };
+    Vector2 pos     = { shape.x + border * (icon_w > 0 ? 1 : 2), shape.y + border };   // The icon fills it, as a button's
     BeginScissorModeRect(RectIntersection(AddRect(shape, border, border, -border * 2, -border * 2), clip));
         if (icon_w > 0)     // As GUI_DrawIcon, without its scissor (it would end this one)
             DrawTextureEx(*tab->icon, Vector2Add(pos, GUI_CTX.setup->icons.icon_delta), 0, icon_w / (float)tab->icon->height, WHITE);
@@ -95,7 +92,7 @@ void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Recta
 }
 
 // Draws the tabs left to right, clipped to the strip (and the window), scrolled
-// by the wheel when they do not fit. Returns true when a click selected a tab.
+// by the wheel (with a scrollbar) when they do not fit. Returns true when a click selected a tab.
 bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
 {
     Assert(tabs != NULL && tabs->selected != NULL && tabs->count > 0);
@@ -134,37 +131,30 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
         GUI_DrawTab((GUI_Box){ shape, box.opt }, &tabs->tabs[i], i == *tabs->selected, is_cursor_over, clip);
     }
 
-    // A light arrow on a dark corner of each side with more tabs
-    GUI_ThemeColors colors  = GUI_GetThemeColors(box.opt.colors);
-    float border            = SnapFloat(GUI_GetFontSetup(box.opt.font)->border * GUI_CTX.state->scale);
-    float size              = SnapFloat(strip.height / 3), cy = strip.y + strip.height / 2;
-    float left              = clip.x + border * 2, right = clip.x + clip.width - border * 2;
-    Rectangle back          = { 0, strip.y + border * 2, size + border * 4, strip.height - border * 2 };
-    Color dark              = ColorBrightness(colors.bg_color_2, -0.3f);
-    BeginScissorModeRect(clip);
-        if (tabs->scroll > 0) {
-            DrawRectangleRec(AddRect(back, clip.x, 0, 0, 0), dark);
-            DrawTriangle((Vector2){ left, cy }, (Vector2){ left + size, cy + size / 2 }, (Vector2){ left + size, cy - size / 2 }, colors.tx_color_0);
-        }
-        if (tabs->scroll < max_scroll) {
-            DrawRectangleRec(AddRect(back, clip.x + clip.width - back.width, 0, 0, 0), dark);
-            DrawTriangle((Vector2){ right - size, cy - size / 2 }, (Vector2){ right - size, cy + size / 2 }, (Vector2){ right, cy }, colors.tx_color_0);
-        }
-    EndScissorMode();
+    // Overflow: a horizontal scrollbar over the top of the tabs, as the window's vertical one
+    if (max_scroll > 0) {
+        GUI_ThemeColors colors  = GUI_GetThemeColors(box.opt.colors);
+        float border            = SnapFloat(GUI_GetFontSetup(box.opt.font)->border * GUI_CTX.state->scale);
+        BeginScissorModeRect(clip);
+            DrawRectangleRec((Rectangle){ strip.x, strip.y, strip.width, border * 3 }, colors.bg_color_2);
+            DrawRectangleRec((Rectangle){ SnapFloat(strip.x + tabs->scroll / total * strip.width), strip.y + border,
+                SnapFloat(strip.width / total * strip.width), border }, colors.tx_color_0);
+        EndScissorMode();
+    }
     return *tabs->selected != selected;
 }
 
 // A tab strip on top of `box` and a panel with the selected tab's contents, on
 // a grid reset to the panel; the caller's grid and style are restored, and
-// taller contents grow the caller's grid (a window scrolls). When the selection
-// changes, the overlay closes, the focus drops and the window scrolls to the top.
+// taller contents grow the caller's grid (a window scrolls). On a switch the
+// overlay closes, the focus drops and a window scrolled past the strip backs up.
 bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
 {
     GUI_GridTemp grid       = GUI_CTX.temp->grid;
     GUI_Opt opt             = GUI_CTX.temp->opt;
     float strip_h           = GUI_TabStripHeight(box.opt.font);
     float border            = SnapFloat(GUI_GetFontSetup(box.opt.font)->border * GUI_CTX.state->scale);
-    Rectangle panel         = AddRect(box.shape, 0, strip_h - border, 0, -(strip_h - border));
+    Rectangle panel         = { box.shape.x, box.shape.y + strip_h - border, box.shape.width, FloatMax(box.shape.height, tabs->height) - strip_h + border };
     GUI_ThemeColors colors  = GUI_GetThemeColors(box.opt.colors);
 
     GUI_BeginControlScissor();
@@ -179,19 +169,21 @@ bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
         if (GUI_CTX.temp->overlay.id_ptr != NULL) GUI_OverlayClose();
         GUI_CTX.temp->control_focus_ptr = NULL;
         GUI_Window *window = GUI_GetWindow(GUI_CTX.temp->window_current_id);
-        if (window != NULL) window->scroll_offset = 0;
+        if (window != NULL)     // Only back up to the strip: a view lower in the window keeps its place
+            window->scroll_offset = FloatMax(0, window->scroll_offset - FloatMax(0, window->workspace.y - box.shape.y));
         tabs->shown = *tabs->selected;
+        tabs->height = 0;
     }
 
     const GUI_Tab *tab = &tabs->tabs[*tabs->selected];
     if (tab->contents != NULL) {
-        GUI_GridReset(AddRect(panel, border, border, -border * 2, -border * 2));
+        GUI_GridReset(AddRect(box.shape, border, strip_h, -border * 2, -strip_h - border));   // Not the grown panel
         GUI_CTX.temp->opt = box.opt;
         tab->contents();
         GUI_GridAutoJump();
-        float used = strip_h + border * 2 + GUI_CTX.temp->grid.used_height;
+        tabs->height = strip_h + border * 2 + GUI_CTX.temp->grid.used_height;
         GUI_CTX.temp->grid = grid;
-        GUI_CTX.temp->grid.used_height += FloatMax(0, used - box.shape.height);
+        GUI_CTX.temp->grid.used_height += FloatMax(0, tabs->height - box.shape.height);
         GUI_CTX.temp->opt = opt;
     }
     return changed;

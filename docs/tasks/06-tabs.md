@@ -31,14 +31,18 @@ Status: done (#PR, `tests/tabs_api.c`; global tabs and a Tabs window in
 
 Status: done (#PR, `tests/tabs_draw.c`)
 
-- Done: `GUI_DrawTab`. The active tab is as tall as the strip, filled with
-  the panel color (`bg_color_1`) and open towards the panel; inactive tabs
-  are lower and darker, lighter on hover. Bevels use `GUI_DrawBorders` with
+- Done: `GUI_DrawTab`. Every tab is as tall as the strip (at the user's
+  request, the height does not change with the selection). The active tab is
+  filled with the panel color (`bg_color_1`) and open towards the panel;
+  inactive tabs are darker, lighter on hover. Bevels use `GUI_DrawBorders` with
   the window's colors; at the user's request the top corner pixels stay
   empty, as windows, and the panel's bottom ones too. Where a tab meets the
   panel: the active tab's light left border and dark right border run down
-  into the panel's top border; an inactive tab's dark bottom border reaches
-  both corners (but the panel's left edge, which stays light). Icon, label or both. Checked under every built-in
+  into the panel's top border; the panel's light top border runs under the
+  inactive tabs, so the strip line is light up to the active tab and after
+  it (an inactive tab's dark right border stops above it, at the user's request). Icon, label or both; an icon-only tab is square and its icon fills it inside the borders, as a button's. The tab
+  view takes its theme from `box.opt.colors`, as every control; the smoke's
+  Tabs window shows one per built-in theme (its Themes tab). Checked under every built-in
   theme at scale 1 and 2.
 
 - Depends on: 06-A.
@@ -54,7 +58,9 @@ Status: done (#PR, `tests/tabs_overflow.c`)
 - Done: tabs laid out left to right, clipped to the strip and the window
   workspace. When they do not fit, the wheel over the strip scrolls them
   (`GUI_Tabs.scroll`; the window does not scroll, `window_wheel_child`), a
-  light arrow on a dark corner marks each side with more tabs, and a newly
+  horizontal scrollbar over the top of the tabs (at the user's request, in
+  the window scrollbar's style: dark track, light thumb) shows where they
+  are, and a newly
   selected tab scrolls into view. The contents run on a grid reset
   to the panel; the caller's grid and style (`GUI_Temp.opt`) are restored,
   and contents taller than the panel grow the caller's grid, so a window
@@ -73,7 +79,9 @@ Status: done (#PR, `tests/tabs_focus.c`)
 
 - Done: when the selection changes (a click or the caller; `GUI_Tabs.shown`
   keeps the last shown tab), the open overlay closes, the focus drops and the
-  window scrolls to the top. Hidden tab contents do not run, so their
+  window scrolls back up to the strip if it was scrolled past it (at the
+  user's request, a tab view lower in a window, like the smoke's themed
+  ones, keeps the window's scroll). Hidden tab contents do not run, so their
   controls take no input and open no overlay. Scroll offsets are not kept
   per tab: the contents share the window's scroll.
 

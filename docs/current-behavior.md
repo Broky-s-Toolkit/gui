@@ -127,9 +127,11 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   `window_workspace_controls.c`, `overlay_covers_controls.c`.
 - `GUI_TabView` draws a tab strip and a panel, and runs only the contents
   callback of the selected tab, on a grid reset to the panel; the caller's
-  grid and style are restored. Tabs that do not fit scroll with the wheel
+  grid and style are restored. The panel grows to contents taller than the box (their height from
+  the last frame, `GUI_Tabs.height`). Tabs that do not fit scroll with the wheel
   over the strip. Changing tabs closes the open overlay, drops the focus and
-  scrolls the window to the top (`tabs_api.c`, `tabs_draw.c`,
+  scrolls the window back up to the strip when it is scrolled past it; a
+  tab view lower in a window keeps the scroll (`tabs_api.c`, `tabs_draw.c`,
   `tabs_overflow.c`, `tabs_focus.c`).
 - One overlay at a time, owned by a pointer; `GUI_ButtonMenu` opens and
   closes it and closes it on mouse wheel; a click outside closes it and
@@ -195,7 +197,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - The whole GUI redraws into its buffer every frame, also when idle. Task 19.
 - The smoke demo follows the frame order: global tabs as the desktop under
   the windows, windows (Inputs, Scroll, Buttons, Tabs and a splash) under
-  the tab strip, a top bar (dropdown opening below, buttons that open or
+  the tab strip (the Tabs window has a tab view per built-in theme), a top bar (dropdown opening below, buttons that open or
   raise the Buttons, Inputs and Tabs windows) and a bottom bar (dropdown
   opening above, and a pixel probe: the GUI pixel under the mouse with its
   color, as text on the right and a square on the left).

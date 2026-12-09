@@ -243,8 +243,33 @@ static void WinTabMenu(void)
     GUI_GridNextY();
 }
 
-static GUI_Tab win_tab_list[7];
-static GUI_Tabs win_tabs = { &win_tab_selected, 7, win_tab_list, 0, 0 };
+// A tab view in each built-in theme (box.opt.colors), one under the other
+static int  theme_selected[EGUI_ThemeColor_Count];
+static GUI_Tabs theme_tabs[EGUI_ThemeColor_Count];
+
+static void ThemeTabContents(void)
+{
+    GUI_GridForY(30);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Themed panel");
+    GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Button", NULL);
+}
+
+static const GUI_Tab theme_tab_list[] = {
+    { "One", NULL, ThemeTabContents }, { "Two", NULL, ThemeTabContents }, { "Three", NULL, ThemeTabContents },
+};
+
+static void WinTabThemes(void)
+{
+    GUI_GridForY(130);
+    for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
+        if (theme_tabs[i].tabs == NULL)
+            theme_tabs[i] = (GUI_Tabs){ &theme_selected[i], 3, theme_tab_list, 0, 0 };
+        GUI_TabView(GUI_MakeBoxColor(AddRect(GUI_GridNextY(), 0, 0, 0, -10), (EGUI_ThemeColor)i), &theme_tabs[i]);
+    }
+}
+
+static GUI_Tab win_tab_list[8];
+static GUI_Tabs win_tabs = { &win_tab_selected, 8, win_tab_list, 0, 0 };
 
 static void TabsWindowContents(GUI_Window *window)
 {
@@ -290,12 +315,13 @@ int main(void)
     desktop_tab_list[1] = (GUI_Tab){ "Counters", NULL, DesktopCounters };
     desktop_tab_list[2] = (GUI_Tab){ "About", &icons->Setup, DesktopAbout };
     win_tab_list[0]     = (GUI_Tab){ "General", NULL, WinTabGeneral };
-    win_tab_list[1]     = (GUI_Tab){ "Long", NULL, WinTabLong };
-    win_tab_list[2]     = (GUI_Tab){ "Input", NULL, WinTabInput };
-    win_tab_list[3]     = (GUI_Tab){ "Menu", NULL, WinTabMenu };
-    win_tab_list[4]     = (GUI_Tab){ NULL, &icons->Dog, WinTabGeneral };
-    win_tab_list[5]     = (GUI_Tab){ NULL, &icons->Layouts, WinTabGeneral };
-    win_tab_list[6]     = (GUI_Tab){ "Icon and label", &icons->Save, WinTabGeneral };
+    win_tab_list[1]     = (GUI_Tab){ "Themes", NULL, WinTabThemes };
+    win_tab_list[2]     = (GUI_Tab){ "Long", NULL, WinTabLong };
+    win_tab_list[3]     = (GUI_Tab){ "Input", NULL, WinTabInput };
+    win_tab_list[4]     = (GUI_Tab){ "Menu", NULL, WinTabMenu };
+    win_tab_list[5]     = (GUI_Tab){ NULL, &icons->Dog, WinTabGeneral };
+    win_tab_list[6]     = (GUI_Tab){ NULL, &icons->Layouts, WinTabGeneral };
+    win_tab_list[7]     = (GUI_Tab){ "Icon and label", &icons->Save, WinTabGeneral };
     GUI_OpenWindowOpt(TabsWindowOpt());
     GUI_OpenWindowOpt(InputsWindowOpt());
     GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_Gray, NULL, false, InputWindowContents);
