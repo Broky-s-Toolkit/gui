@@ -15,10 +15,25 @@ static void SplashContents(GUI_Window *window)
 }
 
 // A window taller inside than outside, with a multiline input that scrolls
-// too: the wheel over the focused input scrolls the input, elsewhere the window
+// too: the wheel over the focused input scrolls the input, elsewhere the window.
+// Its last row is a dropdown: scrolled down, its list follows the button.
 #define INPUT_WINDOW_ID 2
 static char text_window[256] = "Focus me, then use the wheel\nline 2\nline 3\nline 4\n"
                                "line 5\nline 6\nline 7\nline 8\nline 9\nline 10";
+static int  scroll_menu_owner;
+static int  scroll_menu_value = 0;
+static const GUI_MenuItem scroll_menu_elements[] = {
+    { .value = 0, .label = "Bottom of a scrolled window" }, { .value = 1, .label = "One" }, { .value = 2, .label = "Two" },
+};
+static GUI_MenuItems scroll_menu_items = { &scroll_menu_value, 3, scroll_menu_elements };
+
+static void ScrollMenuContents(void)
+{
+    Rectangle final_shape;
+    GUI_BeginOverlay(false, true);
+    GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &scroll_menu_items, &final_shape);
+    GUI_EndOverlay(final_shape);
+}
 
 static void InputWindowContents(GUI_Window *window)
 {
@@ -29,6 +44,11 @@ static void InputWindowContents(GUI_Window *window)
         GUI_GridNextY();
     for (int i = 0; i < 8; i++)
         GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Window content");
+    // GUI_GridAt, not GUI_GridNextY: the list starts on the row after the
+    // button, counted from the grid as GUI_ButtonMenu finds it
+    GUI_ButtonMenu(GUI_MakeBox(GUI_GridAt(0, 0)), &scroll_menu_owner,
+        GUI_MenuItemGetSelected(&scroll_menu_items)->label, NULL, ScrollMenuContents);
+    GUI_GridNextY();
 }
 
 // A second window taller inside than outside, over the first one: the wheel
