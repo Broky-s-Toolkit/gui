@@ -151,6 +151,145 @@ static GUI_WindowOpt ButtonsWindowOpt(void)
     return opt;
 }
 
+// Global tabs: the desktop under the windows, drawn before them, so the
+// windows float over it. Each tab counts the frames its contents run: only
+// the selected tab runs.
+static int desktop_selected = 0;
+static int desktop_runs[3];
+static char desktop_label[64];
+
+static void DesktopCountersLine(void)
+{
+    snprintf(desktop_label, sizeof(desktop_label), "Runs: Home %d, Counters %d, About %d",
+        desktop_runs[0], desktop_runs[1], desktop_runs[2]);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), desktop_label);
+}
+
+static void DesktopHome(void)
+{
+    desktop_runs[0]++;
+    GUI_GridForY(30);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Global tabs: the windows float over them");
+    DesktopCountersLine();
+}
+
+static void DesktopCounters(void)
+{
+    desktop_runs[1]++;
+    GUI_GridForY(30);
+    DesktopCountersLine();
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Reset", NULL))
+        desktop_runs[0] = desktop_runs[1] = desktop_runs[2] = 0;
+}
+
+static void DesktopAbout(void)
+{
+    desktop_runs[2]++;
+    GUI_GridForY(30);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Broky GUI smoke demo");
+    DesktopCountersLine();
+}
+
+static GUI_Tab desktop_tab_list[3];
+static GUI_Tabs desktop_tabs = { &desktop_selected, 3, desktop_tab_list, 0, 0 };
+
+// A window with tabs: more than fit (the wheel scrolls the strip), a long tab
+// (the window scrolls), an input and a dropdown (switching tabs drops their
+// focus and closes the list)
+#define TABS_WINDOW_ID 5
+static int  win_tab_selected = 0;
+static char win_tab_text[64] = "Type, then switch tabs";
+static int  win_menu_owner;
+static int  win_menu_value = 0;
+static const GUI_MenuItem win_menu_elements[] = {
+    { .value = 0, .label = "Zero" }, { .value = 1, .label = "One" }, { .value = 2, .label = "Two" },
+};
+static GUI_MenuItems win_menu_items = { &win_menu_value, 3, win_menu_elements };
+
+static void WinMenuContents(void)
+{
+    Rectangle final_shape;
+    GUI_BeginOverlay(false, true);
+    GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &win_menu_items, &final_shape);
+    GUI_EndOverlay(final_shape);
+}
+
+static void WinTabGeneral(void)
+{
+    GUI_GridForY(30);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Wheel over the tabs to scroll them");
+}
+
+static void WinTabLong(void)
+{
+    GUI_GridForY(30);
+    for (int i = 0; i < 15; i++)
+        GUI_Text(GUI_MakeBox(GUI_GridNextY()), "A long tab: the window scrolls");
+}
+
+static void WinTabInput(void)
+{
+    GUI_GridForY(30);
+    GUI_Input(GUI_MakeBox(GUI_GridNextY()), win_tab_text, win_tab_text, sizeof(win_tab_text), EGUI_Input_Text);
+}
+
+static void WinTabMenu(void)
+{
+    GUI_GridForY(30);
+    // GUI_GridAt, not GUI_GridNextY: the list starts on the row after the
+    // button, counted from the grid as GUI_ButtonMenu finds it
+    GUI_ButtonMenu(GUI_MakeBox(GUI_GridAt(0, 0)), &win_menu_owner,
+        GUI_MenuItemGetSelected(&win_menu_items)->label, NULL, WinMenuContents);
+    GUI_GridNextY();
+}
+
+// A tab view in each built-in theme (box.opt.colors), one under the other
+static int  theme_selected[EGUI_ThemeColor_Count];
+static GUI_Tabs theme_tabs[EGUI_ThemeColor_Count];
+
+static void ThemeTabContents(void)
+{
+    GUI_GridForY(30);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Themed panel");
+    GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Button", NULL);
+}
+
+static const GUI_Tab theme_tab_list[] = {
+    { "One", NULL, ThemeTabContents }, { "Two", NULL, ThemeTabContents }, { "Three", NULL, ThemeTabContents },
+};
+
+static void WinTabThemes(void)
+{
+    GUI_GridForY(130);
+    for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
+        if (theme_tabs[i].tabs == NULL)
+            theme_tabs[i] = (GUI_Tabs){ &theme_selected[i], 3, theme_tab_list, 0, 0 };
+        GUI_TabView(GUI_MakeBoxColor(AddRect(GUI_GridNextY(), 0, 0, 0, -10), (EGUI_ThemeColor)i), &theme_tabs[i]);
+    }
+}
+
+static GUI_Tab win_tab_list[8];
+static GUI_Tabs win_tabs = { &win_tab_selected, 8, win_tab_list, 0, 0 };
+
+static void TabsWindowContents(GUI_Window *window)
+{
+    GUI_GridForY(window->workspace.height);
+    GUI_TabView(GUI_MakeBox(GUI_GridNextY()), &win_tabs);
+}
+
+static GUI_WindowOpt TabsWindowOpt(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(TABS_WINDOW_ID, TabsWindowContents);
+    opt.title           = "Tabs";
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 420, 110, 360, 260 };
+    return opt;
+}
+
+// Pixel probe (see the bottom bar)
+static int   probe_x, probe_y;
+static Color probe_color = BLACK;
+
 int main(void)
 {
     InitArtWorkingDirectory();
@@ -171,6 +310,19 @@ int main(void)
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
     splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
+    GUI_Icons *icons    = GUI_GetIcons();
+    desktop_tab_list[0] = (GUI_Tab){ "Home", &icons->Face, DesktopHome };
+    desktop_tab_list[1] = (GUI_Tab){ "Counters", NULL, DesktopCounters };
+    desktop_tab_list[2] = (GUI_Tab){ "About", &icons->Setup, DesktopAbout };
+    win_tab_list[0]     = (GUI_Tab){ "General", NULL, WinTabGeneral };
+    win_tab_list[1]     = (GUI_Tab){ "Themes", NULL, WinTabThemes };
+    win_tab_list[2]     = (GUI_Tab){ "Long", NULL, WinTabLong };
+    win_tab_list[3]     = (GUI_Tab){ "Input", NULL, WinTabInput };
+    win_tab_list[4]     = (GUI_Tab){ "Menu", NULL, WinTabMenu };
+    win_tab_list[5]     = (GUI_Tab){ NULL, &icons->Dog, WinTabGeneral };
+    win_tab_list[6]     = (GUI_Tab){ NULL, &icons->Layouts, WinTabGeneral };
+    win_tab_list[7]     = (GUI_Tab){ "Icon and label", &icons->Save, WinTabGeneral };
+    GUI_OpenWindowOpt(TabsWindowOpt());
     GUI_OpenWindowOpt(InputsWindowOpt());
     GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_Gray, NULL, false, InputWindowContents);
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
@@ -183,16 +335,22 @@ int main(void)
     while (!WindowShouldClose()) {
         float screen_w = (float)GetScreenWidth();
         float screen_h = (float)GetScreenHeight();
-        // Windows stay between the top and bottom bars, so they never cover
-        // the controls drawn outside them
-        Rectangle window_limits = { 0, BAR_H, screen_w, screen_h - 2 * BAR_H };
+        // The global tabs fill the space between the top and bottom bars;
+        // windows stay under their strip, so they never cover the controls
+        // drawn outside them
+        Rectangle desktop       = { 0, BAR_H, screen_w, screen_h - 2 * BAR_H };
 
         BeginTextureMode(gui_state.buffer);
         ClearBackground(BLANK);     // Closed windows must not stay drawn
         GUI_BeginDraw(EGUI_Cursor_Default);
-            // Frame order: windows first, then the controls outside them
-            // (drawn over the windows), then GUI_EndDraw draws the overlay
-            // they opened over everything
+            // Frame order: the desktop layer (global tabs) under the windows,
+            // then the windows, then the controls outside them (drawn over the
+            // windows), then GUI_EndDraw draws the overlay they opened over
+            // everything
+            GUI_ResetStyleDefaults();
+            GUI_TabView(GUI_MakeBox(desktop), &desktop_tabs);
+            float strip_h           = GUI_TabStripHeight(GUI_GetFont());
+            Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
             GUI_UpdateAndDrawWindows(window_limits);
             // Close the splash when the first click ends, so a move started
             // on its title bar finishes before the window is removed
@@ -210,10 +368,12 @@ int main(void)
             GUI_ButtonMenu(GUI_MakeBox(dropdown_top_shape), &dropdown_top_owner,
                 GUI_MenuItemGetSelected(&dropdown_top_items)->label, NULL, DropdownTopContents);
             // Open the window in front, or raise it if it is open
-            if (GUI_Button(GUI_MakeBox((Rectangle){ 325, 5, 230, 30 }), "Open Buttons window", NULL))
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 325, 5, 150, 30 }), "Open Buttons", NULL))
                 GUI_OpenWindowOpt(ButtonsWindowOpt());
-            if (GUI_Button(GUI_MakeBox((Rectangle){ 560, 5, 230, 30 }), "Open Inputs window", NULL))
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 480, 5, 150, 30 }), "Open Inputs", NULL))
                 GUI_OpenWindowOpt(InputsWindowOpt());
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 635, 5, 150, 30 }), "Open Tabs", NULL))
+                GUI_OpenWindowOpt(TabsWindowOpt());
 
             // Bottom bar
             Rectangle dropdown_shape = { 5, screen_h - BAR_H + 5, 160, 30 };
@@ -221,8 +381,26 @@ int main(void)
             GUI_GridForY(30);
             GUI_ButtonMenu(GUI_MakeBox(dropdown_shape), &dropdown_owner,
                 GUI_MenuItemGetSelected(&dropdown_items)->label, NULL, DropdownContents);
+
+            // Pixel probe: the GUI pixel under the mouse and its color (read
+            // from the last frame), as text on the right and a square on the left
+            static char probe_text[64];
+            snprintf(probe_text, sizeof(probe_text), "GUI %d,%d  rgb %d,%d,%d",
+                probe_x, probe_y, probe_color.r, probe_color.g, probe_color.b);
+            GUI_Text(GUI_MakeBox((Rectangle){ screen_w - 330, screen_h - BAR_H + 5, 325, 30 }), probe_text);
+            DrawRectangleRec((Rectangle){ 170, screen_h - BAR_H + 5, 30, 30 }, WHITE);
+            DrawRectangleRec((Rectangle){ 172, screen_h - BAR_H + 7, 26, 26 }, probe_color);
         GUI_EndDraw();
         EndTextureMode();
+
+        // Read the probed pixel (render textures are stored upside down)
+        Vector2 mouse   = GetMousePosition();
+        probe_x         = (int)mouse.x;
+        probe_y         = (int)mouse.y;
+        Image frame     = LoadImageFromTexture(gui_state.buffer.texture);
+        if (probe_x >= 0 && probe_y >= 0 && probe_x < frame.width && probe_y < frame.height)
+            probe_color = GetImageColor(frame, probe_x, frame.height - 1 - probe_y);
+        UnloadImage(frame);
 
         BeginDrawing();
             ClearBackground(BLACK);

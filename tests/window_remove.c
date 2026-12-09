@@ -119,7 +119,7 @@ int main(void)
     // Closed from its own panel
     a = Open(WIN_A, 40);
     Rectangle panel     = GUI_GetWindowPanel(a->shape);
-    float     border    = GUI_GetFontSetup(EGUI_Font_GUI)->border * gui_state.scale;
+    float     border    = GUI_GetFontSetup(gui_setup.font)->border * gui_state.scale;
     float     icon      = GUI_GetIconSmallWidth();
     TEST_Click((Vector2){ panel.x + border + icon / 2, panel.y + icon / 2 });
     Frame();

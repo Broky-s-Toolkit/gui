@@ -83,7 +83,8 @@ In order of priority (the task number):
 - [04 — Window lifecycle](04-windows.md): window options, minimize, maximize,
   z-order. Can run in parallel with 03.
 - [05 — Focus and input routing](05-focus-routing.md): after 03 and 04.
-- [06 — Immediate-mode tabs](06-tabs.md): after 05.
+- [06 — Immediate-mode tabs](06-tabs.md): 06-A to 06-D done before 05 at the
+  user's request; 06-E (icon animation) is optional.
 - [07 — Docking](07-docking.md): after 04; dock tab groups (07-F) also need
   tabs (06).
 - [08 — Demo, verification and documentation](08-demo-verification-docs.md)
