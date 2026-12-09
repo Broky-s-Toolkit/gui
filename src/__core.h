@@ -373,7 +373,7 @@ const GUI_MenuItem *GUI_MenuItemGetSelected(GUI_MenuItems *items)
 
 typedef struct {
     const void      *id_ptr;            // Control Owner. A unique pointer representing the control owner
-    GUI_GridTemp    grid;               // Grid state when the overlay draw was queued
+    GUI_DrawState   draw_state;         // Style and grid when the overlay draw was queued
     EGUI_ThemeColor colors;             // Colors when the overlay draw was queued
     bool            just_enabled;       // TRUE if the overlay was JUST ENABLED on this frame
     Rectangle       final_shape;        // Final shape of the overlay
