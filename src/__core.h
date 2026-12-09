@@ -324,7 +324,7 @@ typedef struct {
 } GUI_GridTemp;
 // < END SUBMODULE: GRID
 
-// Style and grid the next controls draw with (GUI_GetDrawState)
+// Style (font and colors) and grid the next controls draw with (GUI_GetDrawState)
 typedef struct {
     GUI_Opt         opt;
     GUI_GridTemp    grid;
