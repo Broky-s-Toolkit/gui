@@ -146,8 +146,6 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
 // overlay closes, the focus drops and a window scrolled past the strip backs up.
 bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
 {
-    GUI_GridTemp grid       = GUI_CTX.temp->grid;  // The caller's grid: the contents get the panel's, then it comes back
-    GUI_Opt opt             = GUI_CTX.temp->opt;   // The caller's style: the contents may change it, then it comes back
     float strip_h           = GUI_TabStripHeight(box.opt.font);
     float border            = SnapFloat(GUI_GetFontSetup(box.opt.font)->border * GUI_CTX.state->scale);
     Rectangle panel         = { box.shape.x, box.shape.y + strip_h - border, box.shape.width, FloatMax(box.shape.height, tabs->height) - strip_h + border };
@@ -172,7 +170,9 @@ bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
     }
 
     const GUI_Tab *tab = &tabs->tabs[*tabs->selected];
-    if (tab->contents != NULL) {
+    if (tab->contents != NULL) {   // On the panel's grid and the view's style; the caller's come back after
+        GUI_GridTemp grid = GUI_CTX.temp->grid;
+        GUI_Opt opt = GUI_CTX.temp->opt;
         GUI_GridReset(AddRect(box.shape, border, strip_h, -border * 2, -strip_h - border));   // Not the grown panel
         GUI_CTX.temp->opt = box.opt;                // As a window does: the contents' GUI_MakeBox take the view's style
         tab->contents();
