@@ -103,7 +103,7 @@ Status: pending (low priority: optional)
 
 ## Follow-up — Get and set the style and grid with one helper
 
-Status: done
+Status: done (#58, `tests/draw_state.c`, `tests/overlay_style.c`)
 
 - Depends on: #57 merged.
 - Scope: `GUI_DrawState` (the style `GUI_Temp.opt` and the grid
