@@ -110,9 +110,6 @@ void GUI_OverlaySetFinalShape(Rectangle shape)
         .height = shape.height
     };
 
-    // Not read: GUI_OverlaySetDrawCall takes the draw state again in every
-    // frame the overlay is drawn, before GUI_BeginOverlay sets it
-    GUI_CTX.temp->overlay.draw_state.grid.current_scroll = -GUI_CTX.temp->grid.current_scroll;
     GUI_CTX.temp->overlay.final_shape = final_shape;
 }
 
