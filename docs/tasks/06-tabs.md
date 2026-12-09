@@ -9,7 +9,7 @@ At the user's request, 06-A to 06-D ship in one pull request before 05-A
 
 ## Subtask 06-A — Add the immediate-mode tab API
 
-Status: done (#PR, `tests/tabs_api.c`; global tabs and a Tabs window in
+Status: done (#57, `tests/tabs_api.c`; global tabs and a Tabs window in
 `examples/smoke.c`)
 
 - Done: `src/_tabs.h`. `GUI_Tab` (label, icon, `void (*contents)(void)`, as
@@ -29,7 +29,7 @@ Status: done (#PR, `tests/tabs_api.c`; global tabs and a Tabs window in
 
 ## Subtask 06-B — Draw themed RCT2-style tabs
 
-Status: done (#PR, `tests/tabs_draw.c`)
+Status: done (#57, `tests/tabs_draw.c`)
 
 - Done: `GUI_DrawTab`. Every tab is as tall as the strip (at the user's
   request, the height does not change with the selection). The active tab is
@@ -53,7 +53,7 @@ Status: done (#PR, `tests/tabs_draw.c`)
 
 ## Subtask 06-C — Handle tab layout, clipping and overflow
 
-Status: done (#PR, `tests/tabs_overflow.c`)
+Status: done (#57, `tests/tabs_overflow.c`)
 
 - Done: tabs laid out left to right, clipped to the strip and the window
   workspace. When they do not fit, the wheel over the strip scrolls them
@@ -75,7 +75,7 @@ Status: done (#PR, `tests/tabs_overflow.c`)
 
 ## Subtask 06-D — Integrate tabs with focus and scroll state
 
-Status: done (#PR, `tests/tabs_focus.c`)
+Status: done (#57, `tests/tabs_focus.c`)
 
 - Done: when the selection changes (a click or the caller; `GUI_Tabs.shown`
   keeps the last shown tab), the open overlay closes, the focus drops and the
