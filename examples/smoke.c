@@ -405,6 +405,11 @@ int main(void)
             GUI_ButtonMenu(GUI_MakeBox(dropdown_shape), &dropdown_owner,
                 GUI_MenuItemGetSelected(&dropdown_items)->label, NULL, DropdownContents);
 
+            // Window bar: between the probe's square and its text
+            float bar_strip_h = GUI_TabStripHeight(GUI_GetFont());
+            GUI_WindowBar(GUI_MakeBox((Rectangle){ 205, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
+                screen_w - 540, bar_strip_h }));
+
             // Pixel probe: the GUI pixel under the mouse and its color (read
             // from the last frame), as text on the right and a square on the left
             static char probe_text[64];

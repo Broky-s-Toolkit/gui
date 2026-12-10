@@ -1,0 +1,110 @@
+// The title panel of a window: under close, the arrow opens the window menu
+// under it, with Minimize (hides the window); the arrow again closes it.
+#define IDE_SYNTAX_HL 0
+#define IMPLEMENT_ALL 1
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "3rd/stb_truetype.h"
+#include "global.h"
+#include "gui.h"
+#include "tests/input.h"
+
+#define WIN_ID 1
+
+static GUI_State    gui_state;
+static GUI_Temp     gui_temp;
+static Rectangle    limits          = { 0, 40, 800, 370 };
+
+static void Contents(GUI_Window *window)
+{
+    (void)window;
+}
+
+static void Frame(void)
+{
+    BeginTextureMode(gui_state.buffer);
+    ClearBackground(BLACK);
+    GUI_BeginDraw(EGUI_Cursor_Default);
+    GUI_ResetStyleDefaults();
+        GUI_UpdateAndDrawWindows(limits);
+    GUI_EndDraw();
+    EndTextureMode();
+
+    BeginDrawing();
+        ClearBackground(BLACK);
+    EndDrawing();
+    TEST_EndFrame();
+}
+
+static void Click(Vector2 position)     { TEST_Click(position); Frame(); }
+
+static bool SameRect(Rectangle a, Rectangle b)
+{
+    return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height;
+}
+
+// Center of the panel button in row `row` (0: close, 1: the menu arrow)
+static Vector2 PanelButton(GUI_Window *window, int row)
+{
+    Rectangle panel = GUI_GetWindowPanel(window->shape);
+    float border    = GUI_GetFontSetup(GUI_GetSetup()->font)->border * gui_state.scale;
+    float icon      = GUI_GetIconSmallWidth();
+    return (Vector2){ panel.x + border + icon / 2, panel.y + row * (icon + border) + icon / 2 };
+}
+
+// Opens the window menu with the arrow (its items are drawn from the next
+// frame) and clicks item `row` (0: Minimize)
+static void MenuItem(GUI_Window *window, int row)
+{
+    Click(PanelButton(window, 1));
+    Frame();
+    Rectangle menu  = gui_temp.overlay.final_shape;
+    float row_h     = menu.height;
+    Click((Vector2){ menu.x + menu.width / 2, menu.y + row_h * row + row_h / 2 });
+    Frame();
+}
+
+int main(void)
+{
+    InitArtWorkingDirectory();
+    SetTraceLogLevel(LOG_WARNING);
+    InitWindow(800, 450, "GUI test: window title buttons");
+    SetTargetFPS(60);
+
+    gui_state           = GUI_MakeStateDefault((Vector2){ 800, 450 });
+    GUI_Setup gui_setup = GUI_LoadSetupDefault();
+    gui_temp            = GUI_MakeTempDefault();
+    GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
+
+    Rectangle shape     = { 100, 80, 400, 260 };
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(WIN_ID, Contents);
+    opt.title           = "Window";
+    opt.shape           = shape;
+    GUI_Window *window  = GUI_OpenWindowOpt(opt);
+    Frame();
+    Frame();
+
+    // The arrow opens the menu under it, and closes it
+    Click(PanelButton(window, 1));
+    Frame();
+    Rectangle menu = gui_temp.overlay.final_shape;
+    TEST_Expect("arrow: menu open", GUI_OverlayOpenedBy(window) && menu.height > 0);
+    TEST_Expect("menu under the arrow", menu.y >= PanelButton(window, 1).y);
+    Click(PanelButton(window, 1));
+    TEST_Expect("arrow again: menu closed", !GUI_OverlayOpenedBy(window));
+
+    // Minimize
+    MenuItem(window, 0);
+    TEST_Expect("Minimize", window->minimized && !GUI_OverlayOpenedBy(window));
+    GUI_RestoreWindow(WIN_ID);
+    Frame();
+    TEST_Expect("restored with its shape", !window->minimized && SameRect(window->shape, shape));
+
+    // Close is still on top
+    Click(PanelButton(window, 0));
+    TEST_Expect("close button", GUI_GetWindow(WIN_ID) == NULL);
+
+    GUI_UnloadSetup(&gui_setup);
+    GUI_UnloadState(&gui_state);
+    CloseWindow();
+    return TEST_FAILURES == 0 ? 0 : 1;
+}

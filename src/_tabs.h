@@ -18,6 +18,7 @@ typedef struct {
     const char      *label;             // NULL: icon only
     Texture2D       *icon;              // NULL: label only
     void            (*contents)(void);  // Draws the tab contents; only the selected tab runs
+    bool            dimmed;             // Drawn faded (a minimized window in the window bar)
 } GUI_Tab;
 
 typedef struct {
@@ -27,6 +28,7 @@ typedef struct {
     float           scroll;             // Horizontal scroll of the strip when the tabs do not fit
     int             shown;              // Tab whose contents ran last; set by GUI_TabView
     float           height;             // Height its contents took last frame: the panel grows to it
+    int             clicked;            // Tab clicked this frame (also the selected one), -1 if none; set by GUI_TabStrip
 } GUI_Tabs;
 
 // > INDEX
@@ -69,6 +71,9 @@ void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Recta
     Rectangle shape         = box.shape;
 
     Color fill = active ? colors.bg_color_1 : ColorBrightness(colors.bg_color_2, -theme->color_change);
+    // Dimmed: a darker tab, its text still readable
+    Color tint = tab->dimmed ? ColorAlpha(WHITE, 0.75f) : WHITE;
+    if (tab->dimmed) fill = ColorBrightness(fill, -theme->color_change);
     if (hover && !active) fill = ColorBrightness(fill, theme->color_change * 2);
     BeginScissorModeRect(clip);
         // Inset as the window background: the top corner pixels stay empty
@@ -83,10 +88,10 @@ void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Recta
     Vector2 pos     = { shape.x + border * (icon_w > 0 ? 1 : 2), shape.y + border };   // The icon fills it, as a button's
     BeginScissorModeRect(RectIntersection(AddRect(shape, border, border, -border * 2, -border * 2), clip));
         if (icon_w > 0)     // As GUI_DrawIcon, without its scissor (it would end this one)
-            DrawTextureEx(*tab->icon, Vector2Add(pos, GUI_CTX.setup->icons.icon_delta), 0, icon_w / (float)tab->icon->height, WHITE);
+            DrawTextureEx(*tab->icon, Vector2Add(pos, GUI_CTX.setup->icons.icon_delta), 0, icon_w / (float)tab->icon->height, tint);
         if (tab->label != NULL)
             GUI_DrawAdjustedTextEx(tab->label, (Vector2){ pos.x + icon_w + (icon_w > 0 ? border : 0), GUI_TextCenterY(shape, box.opt.font) },
-                active ? colors.tx_color_0 : ColorBrightness(colors.tx_color_0, -0.2f), scale, box.opt.font);
+                ColorAlpha(active ? colors.tx_color_0 : ColorBrightness(colors.tx_color_0, -0.2f), tint.a / 255.0f), scale, box.opt.font);
     EndScissorMode();
 }
 
@@ -99,6 +104,7 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
     bool inside_window  = GUI_CTX.temp->window_current_id != GUI_NO_WIN && !GUI_CTX.temp->grid.force_overflow;
     Rectangle clip      = GUI_ControlShapeCut(strip, 0, 0, inside_window);
     int selected        = *tabs->selected;
+    tabs->clicked       = -1;
 
     // Overflow: the wheel scrolls the strip (not the window), the selected tab stays visible
     float total = 0, selected_x = 0, selected_w = 0;
@@ -125,6 +131,7 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
         if (visible.width <= 0 || visible.height <= 0) continue;
         GUI_BASE_CONTROL_ACTIVATED(visible);
         if (is_active) *tabs->selected = i;
+        if (is_active) tabs->clicked = i;
         GUI_DrawTab((GUI_Box){ shape, box.opt }, &tabs->tabs[i], i == *tabs->selected, is_cursor_over, clip);
     }
     // Overflow: a horizontal scrollbar over the top of the tabs, as the window's vertical one

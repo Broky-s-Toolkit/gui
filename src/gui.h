@@ -17,6 +17,7 @@
 #include "_controls.h"
 #include "_window.h"
 #include "_tabs.h"
+#include "_window_manager.h"
 
 
 
