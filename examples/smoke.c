@@ -85,7 +85,7 @@ static void ManagerWindowContents(GUI_Window *window)
     GUI_WindowManager(GUI_MakeBox(GUI_GridNextY()));
 }
 
-static GUI_WindowOpt ManagerWindowOpt(void)
+static GUI_WindowOpt GUI_MakeManagerWindow(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(MANAGER_WINDOW_ID, ManagerWindowContents);
     opt.title           = "Window manager";
@@ -118,7 +118,7 @@ static void WindowsMenuContents(void)
                 GUI_RestoreWindow(window->id);
         }
         if (GUI_Button(GUI_MakeBoxEx(GUI_GridNextY(), opt), "Reorder and edit windows...", NULL)) {
-            GUI_OpenWindowOpt(ManagerWindowOpt());
+            GUI_OpenWindowOpt(GUI_MakeManagerWindow());
             GUI_RestoreWindow(MANAGER_WINDOW_ID);
         }
     GUI_EndOverlay(AddRect(list, 0, 30, 0, -30));
