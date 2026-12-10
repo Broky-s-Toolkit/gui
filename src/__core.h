@@ -387,10 +387,12 @@ typedef struct {
     void            (*function)(void);  // Draw function
 }  GUI_Overlay;
 
-// Window bar (GUI_WindowBar) between frames: its tab strip's scroll
+// Window bar (GUI_WindowBar) between frames: its tab strip's scroll and its menu
 typedef struct {
     float           scroll;             // Horizontal scroll of the strip when the tabs do not fit
     int             shown;              // Tab of the front window last frame: the strip scrolls to it when it changes
+    int             menu_window;        // Window of the open menu
+    Rectangle       menu_owner;         // Where the menu opens: the mouse on the right-clicked tab
 } GUI_WindowBarTemp;
 
 // Text editing state of the focused input (GUI_Input)

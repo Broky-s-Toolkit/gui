@@ -1,7 +1,10 @@
 // The window bar (GUI_WindowBar): a tab per open window in opening order, the
 // front one active and the minimized ones dimmed. A click on a tab restores
 // a minimized window or brings a back one to the front, and minimizes the
-// front one. A closed window leaves the bar; one opened again goes last.
+// front one. A closed window leaves the bar; one opened again goes last. A
+// right click opens a menu for that window (above the bar at the bottom of
+// the screen, drawn from its first frame) with Front, Minimize/Restore,
+// Maximize/Unmaximize and Close.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -98,6 +101,23 @@ static bool Active(int index)
     return GUI_GetWindowZ(id) == 0 && !GUI_GetWindow(id)->minimized;
 }
 
+// Right click on tab `index`: the menu opens and is drawn in that frame
+static void RightClick(int index)
+{
+    TEST_RightClick(Tab(index));
+    Frame();
+}
+
+// Clicks item `row` of the open menu (0: Front, 1: Minimize/Restore,
+// 2: Maximize/Unmaximize, 3: Close)
+static void MenuItem(int row)
+{
+    Rectangle menu  = gui_temp.overlay.final_shape;
+    float row_h     = menu.height / 4;
+    Click((Vector2){ menu.x + 10, menu.y + row_h * row + row_h / 2 });
+    Frame();
+}
+
 int main(void)
 {
     InitArtWorkingDirectory();
@@ -156,6 +176,46 @@ int main(void)
     Frame();
     Frame();
     TEST_Expect("B opened again, last", Tabs() == 3 && gui_state.open_list[2] == WIN_B && Active(2));
+
+    // Right click on A (tabs: A, C, B): a menu above the bar
+    RightClick(0);
+    Rectangle menu = gui_temp.overlay.final_shape;
+    TEST_Expect("menu open", GUI_OverlayOpenedBy(&gui_temp.window_bar) && gui_temp.window_bar.menu_window == WIN_A);
+    TEST_Expect("drawn in its first frame, above the bar", menu.height > 0 && menu.y + menu.height <= bar_shape.y);
+    TEST_Expect("the right click changes nothing", Active(2) && !GUI_GetWindow(WIN_A)->minimized);
+
+    // Front
+    MenuItem(0);
+    TEST_Expect("Front: A in front", Active(0));
+    TEST_Expect("the menu closes", !GUI_OverlayOpenedBy(&gui_temp.window_bar));
+
+    // Minimize, then Restore
+    RightClick(1);
+    MenuItem(1);
+    TEST_Expect("Minimize: C minimized", GUI_GetWindow(WIN_C)->minimized);
+    RightClick(1);
+    MenuItem(1);
+    TEST_Expect("Restore: C back in front", Active(1));
+
+    // Maximize, then Unmaximize
+    RightClick(2);
+    MenuItem(2);
+    TEST_Expect("Maximize: B fills the limits, in front", GUI_GetWindow(WIN_B)->maximized && Active(2));
+    RightClick(2);
+    MenuItem(2);
+    TEST_Expect("Unmaximize: B floats again", !GUI_GetWindow(WIN_B)->maximized);
+
+    // Close
+    RightClick(1);
+    MenuItem(3);
+    TEST_Expect("Close: C closed", GUI_GetWindow(WIN_C) == NULL && Tabs() == 2);
+
+    // A menu left open closes with its window
+    RightClick(1);
+    TEST_Expect("menu open on B", GUI_OverlayOpenedBy(&gui_temp.window_bar));
+    GUI_RemoveWindow(WIN_B);
+    Frame();
+    TEST_Expect("B closed: its menu closes", !GUI_OverlayOpenedBy(&gui_temp.window_bar));
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);

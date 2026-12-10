@@ -10,6 +10,7 @@ typedef struct {
     bool    mouse_down;         // Left button held
     bool    mouse_pressed;      // Left button went down this frame
     bool    mouse_held;         // Left button held across frames, until TEST_Release
+    bool    right_pressed;      // Right button went down this frame
     int     chars[32];          // Characters typed this frame
     int     char_count;
     int     char_next;
@@ -34,7 +35,8 @@ bool __wrap_IsMouseButtonDown(int button)
 
 bool __wrap_IsMouseButtonPressed(int button)
 {
-    return button == MOUSE_BUTTON_LEFT && TEST_IN.mouse_pressed;
+    return (button == MOUSE_BUTTON_LEFT && TEST_IN.mouse_pressed) ||
+           (button == MOUSE_BUTTON_RIGHT && TEST_IN.right_pressed);
 }
 
 int __wrap_GetCharPressed(void)
@@ -74,6 +76,7 @@ void __wrap_SetClipboardText(const char *text)
 void TEST_EndFrame(void)
 {
     TEST_IN.mouse_pressed   = false;
+    TEST_IN.right_pressed   = false;
     TEST_IN.mouse_down      = false;
     TEST_IN.char_count      = 0;
     TEST_IN.char_next       = 0;
@@ -86,6 +89,12 @@ void TEST_Click(Vector2 position)
     TEST_IN.mouse           = position;
     TEST_IN.mouse_pressed   = true;
     TEST_IN.mouse_down      = true;
+}
+
+void TEST_RightClick(Vector2 position)
+{
+    TEST_IN.mouse           = position;
+    TEST_IN.right_pressed   = true;
 }
 
 // Moves the mouse wheel this frame (positive is up, as raylib).

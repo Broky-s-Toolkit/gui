@@ -29,6 +29,7 @@ typedef struct {
     int             shown;              // Tab whose contents ran last; set by GUI_TabView
     float           height;             // Height its contents took last frame: the panel grows to it
     int             clicked;            // Tab clicked this frame (also the selected one), -1 if none; set by GUI_TabStrip
+    int             right_clicked;      // Tab right-clicked this frame, -1 if none; set by GUI_TabStrip
 } GUI_Tabs;
 
 // > INDEX
@@ -105,6 +106,7 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
     Rectangle clip      = GUI_ControlShapeCut(strip, 0, 0, inside_window);
     int selected        = *tabs->selected;
     tabs->clicked       = -1;
+    tabs->right_clicked = -1;
 
     // Overflow: the wheel scrolls the strip (not the window), the selected tab stays visible
     float total = 0, selected_x = 0, selected_w = 0;
@@ -132,6 +134,7 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
         GUI_BASE_CONTROL_ACTIVATED(visible);
         if (is_active) *tabs->selected = i;
         if (is_active) tabs->clicked = i;
+        if (is_cursor_over && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) tabs->right_clicked = i;
         GUI_DrawTab((GUI_Box){ shape, box.opt }, &tabs->tabs[i], i == *tabs->selected, is_cursor_over, clip);
     }
     // Overflow: a horizontal scrollbar over the top of the tabs, as the window's vertical one

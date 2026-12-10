@@ -75,25 +75,6 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
-// A dropdown in the bottom bar: its list opens above the button
-static int dropdown_owner;
-static int dropdown_value = 0;
-static const GUI_MenuItem dropdown_elements[] = {
-    { .value = 0, .label = "Opens above" },
-    { .value = 1, .label = "One" },
-    { .value = 2, .label = "Two" },
-    { .value = 3, .label = "Three" },
-};
-static GUI_MenuItems dropdown_items = { &dropdown_value, 4, dropdown_elements };
-
-static void DropdownContents(void)
-{
-    Rectangle final_shape;
-    GUI_BeginOverlay(false, true);
-    GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &dropdown_items, &final_shape);
-    GUI_EndOverlay(final_shape);
-}
-
 // A dropdown in the top bar: its list opens below the button
 static int dropdown_top_owner;
 static int dropdown_top_value = 0;
@@ -398,26 +379,20 @@ int main(void)
             if (GUI_Button(GUI_MakeBox((Rectangle){ 635, 5, 150, 30 }), "Open Tabs", NULL))
                 GUI_OpenWindowOpt(TabsWindowOpt());
 
-            // Bottom bar
-            Rectangle dropdown_shape = { 5, screen_h - BAR_H + 5, 160, 30 };
-            GUI_GridReset(dropdown_shape);
-            GUI_GridForY(30);
-            GUI_ButtonMenu(GUI_MakeBox(dropdown_shape), &dropdown_owner,
-                GUI_MenuItemGetSelected(&dropdown_items)->label, NULL, DropdownContents);
-
-            // Window bar: between the probe's square and its text
+            // Bottom bar: the window bar on the left (a right click on a tab
+            // opens its menu above)
             float bar_strip_h = GUI_TabStripHeight(GUI_GetFont());
-            GUI_WindowBar(GUI_MakeBox((Rectangle){ 205, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
-                screen_w - 540, bar_strip_h }));
+            GUI_WindowBar(GUI_MakeBox((Rectangle){ 5, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
+                screen_w - 375, bar_strip_h }));
 
             // Pixel probe: the GUI pixel under the mouse and its color (read
-            // from the last frame), as text on the right and a square on the left
+            // from the last frame), as a square and text on the right
             static char probe_text[64];
             snprintf(probe_text, sizeof(probe_text), "GUI %d,%d  rgb %d,%d,%d",
                 probe_x, probe_y, probe_color.r, probe_color.g, probe_color.b);
             GUI_Text(GUI_MakeBox((Rectangle){ screen_w - 330, screen_h - BAR_H + 5, 325, 30 }), probe_text);
-            DrawRectangleRec((Rectangle){ 170, screen_h - BAR_H + 5, 30, 30 }, WHITE);
-            DrawRectangleRec((Rectangle){ 172, screen_h - BAR_H + 7, 26, 26 }, probe_color);
+            DrawRectangleRec((Rectangle){ screen_w - 365, screen_h - BAR_H + 5, 30, 30 }, WHITE);
+            DrawRectangleRec((Rectangle){ screen_w - 363, screen_h - BAR_H + 7, 26, 26 }, probe_color);
         GUI_EndDraw();
         EndTextureMode();
 
