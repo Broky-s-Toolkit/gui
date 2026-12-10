@@ -128,6 +128,22 @@ As used by [examples/smoke.c](../examples/smoke.c) and
     ([gui.h:106-128](../src/gui.h#L106-L128)).
   Tests: `window_covers_controls.c`, `window_target_controls.c`,
   `window_workspace_controls.c`, `overlay_covers_controls.c`.
+- Who takes an input event (task 05): the first that applies.
+  - Mouse buttons and hover: an open overlay under the mouse; nothing
+    while a window is moved or resized; the target window (rules above);
+    the controls outside the windows where no window is under the mouse.
+  - Wheel: an open overlay under the mouse, also in the frame when the
+    wheel closes a dropdown (its list still covers what is under it until
+    `GUI_EndDraw`); a child of the target window that scrolls (a multiline
+    input taller than its text area, a tab strip that overflows:
+    `window_wheel_child`); the target window. The application reads the
+    wheel after `GUI_EndDraw`, when `GUI_IsCursorOverGui` is false.
+  - Keyboard: only the focused control (`control_focus_ptr`). A click gives
+    it the focus (the wheel too, to a multiline input that scrolls); a left
+    press elsewhere, changing tabs, and closing, minimizing or sending back
+    the front window drop it.
+  Tests: `window_wheel_target.c`, `window_wheel_under_overlay.c`,
+  `input_multiline_wheel.c`, `tabs_overflow.c`, `input_focus.c`.
 - `GUI_TabView` draws a tab strip and a panel, and runs only the contents
   callback of the selected tab, on a grid reset to the panel; the caller's
   grid and style are restored. The panel grows to contents taller than the box (their height from
@@ -137,7 +153,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   tab view lower in a window keeps the scroll (`tabs_api.c`, `tabs_draw.c`,
   `tabs_overflow.c`, `tabs_focus.c`).
 - One overlay at a time, owned by a pointer; `GUI_ButtonMenu` opens and
-  closes it and closes it on mouse wheel; a click outside closes it and
+  closes it and closes it on mouse wheel (at the end of that frame, without
+  drawing it: `GUI_Overlay.closing`); a click outside closes it and
   also presses the control under the mouse (`dropdown_outside_click.c`)
   ([_controls.h:437-469](../src/_controls.h#L437-L469),
   [_overlay.h:156-170](../src/_overlay.h#L156-L170)).
@@ -187,8 +204,10 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   scroll regions; scrolling exists per window and per text input. Task 14.
 - Dropdowns have no keyboard navigation (task 18) nor scroll for lists
   taller than the screen (task 17).
-- No keyboard focus routing; focus is only gained by clicking. Task 05;
-  moving the focus with the keyboard or a gamepad is task 18.
+- Focus and overlay are not dropped when the control that owns them stops
+  being drawn (05-B), and there is no modal layer that blocks everything
+  under it (05-C). Moving the focus with the keyboard or a gamepad is
+  task 18.
 - The minimize icon is drawn but does nothing
   ([_window.h:86](../src/_window.h#L86)); no docking. Tasks 04 and 07.
 - Themes are a fixed enum of four palettes built in a `switch`; no dark or

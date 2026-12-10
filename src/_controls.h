@@ -509,7 +509,10 @@ bool GUI_ButtonMenu(
     // Update
     if (is_open) {
         if (scrolled) {
-            GUI_OverlayClose();
+            // The wheel closes it, at the end of the frame: until then the
+            // list still covers the controls and windows under it, so the
+            // wheel does not scroll them too. It is not drawn any more.
+            GUI_CTX.temp->overlay.closing = true;
         } else {
             // Set overlay call
             GUI_OverlaySetDrawCall(just_interacted, box.opt.colors, draw_function);

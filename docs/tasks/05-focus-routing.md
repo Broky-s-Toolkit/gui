@@ -1,12 +1,12 @@
 # Task 05 — Focus and input routing
 
-Status: pending
+Status: in progress (0/3 done)
 
 ---
 
-## Subtask 05-A — Centralize focus and input routing
+## Subtask 05-A — Input precedence and the wheel
 
-Status: pending
+Status: in progress
 
 - Note: at the user's request, #49 routes the mouse by window in
   `GUI_CheckCollisionCursorControl`: a control outside the windows does not
@@ -19,7 +19,47 @@ Status: pending
 
 - Depends on: 03-B, 04-F. Does not wait for scrolling (14), multiline
   wrapping (15) nor keyboard and gamepad navigation (18), all low priority.
-- Scope: define precedence among overlay, active drag, focused control, selected
-  tab content and focused window; clear invalid focus when owners disappear.
+- Scope: write down which target takes each kind of event (mouse buttons,
+  wheel, keyboard) among overlay, active drag, focused control, target
+  window and the controls outside the windows
+  ([current-behavior.md](../current-behavior.md#working-behavior)); fix
+  the wheel where two targets take it.
 - Accept: only one eligible target handles a keyboard or pointer event.
-- Verify: overlap windows, dropdowns, inputs and nested scroll regions.
+  The wheel over an open dropdown list does not scroll the window under it
+  (also in the frame when the wheel closes the list).
+- Verify: overlapping windows, dropdowns over windows, inputs, and the
+  scrolling that exists (windows, multiline inputs, tab strips); nested
+  scroll regions are task 14. Test: `window_wheel_under_overlay.c`.
+
+---
+
+## Subtask 05-B — Drop the focus and the overlay of controls no longer drawn
+
+Status: pending
+
+- Depends on: 05-A.
+- Scope: the focused control and the owner of the open overlay mark that
+  they were drawn in the frame; `GUI_EndDraw` drops the focus or closes
+  the overlay of an owner that was not (an overlay opened in this frame
+  stays).
+- Accept: when the application stops drawing a focused input, the focus is
+  dropped; when it stops drawing the button of an open dropdown, the list
+  closes and is no longer drawn.
+- Verify: `input_focus_owner_gone.c`, `dropdown_owner_gone.c`.
+
+---
+
+## Subtask 05-C — Modal layer
+
+Status: pending
+
+- Note: `simpler` (an application on the library) blocks what is under its
+  dialogs by moving the GUI cursor off the screen and emptying `z_index`
+  while it draws them; a modal layer replaces both.
+- Depends on: 05-A.
+- Scope: additive `GUI_BeginModal` / `GUI_EndModal`: while a modal is open,
+  nothing under it (windows, controls outside them) takes the mouse, the
+  wheel or the keyboard; its own controls and dropdowns work.
+- Accept: a click, the wheel or a key under an open modal reach nothing
+  but the modal; windows do not move, focus nor scroll under it.
+- Verify: `modal_blocks_below.c`, `modal_dropdown.c`, and the smoke demo.

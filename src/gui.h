@@ -154,7 +154,8 @@ void GUI_AfterWindowContents(GUI_Window* window)
     // input with scroll). The new offset is drawn next frame.
     bool vertical_scroll    = window->workspace.height < window->content_height;
     bool is_cursor_over     = CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape) &&
-                              GUI_IsCurrentWindowTarget(window->id);   // Not under another window
+                              GUI_IsCurrentWindowTarget(window->id) && // Not under another window
+                              !GUI_IsCursorOverOverlay();              // Nor under an open overlay
     if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->window_wheel_child) {
         float wheel = GetMouseWheelMove();
         if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_SCROLL_SPEED;
@@ -238,6 +239,7 @@ void GUI_ResetStyleDefaults(void)
 void GUI_EndDraw(void)
 {
     GUI_CTX.temp->cursor_last = GUI_CTX.temp->cursor_current;
+    if (GUI_CTX.temp->overlay.closing) GUI_OverlayClose();
     GUI_DrawOverlay();
 
     Assert(GUI_CTX.temp->status == EGUI_Status_Drawing);

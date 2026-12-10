@@ -384,6 +384,7 @@ typedef struct {
     Rectangle       final_shape;        // Final shape of the overlay
     Rectangle       owner_shape;        // Shape of the control that opened it (GUI_ButtonMenu), to place it
     bool            is_drawing;         // True if *function is being executed
+    bool            closing;            // Closes in GUI_EndDraw (the wheel); until then it covers what is under it
     void            (*function)(void);  // Draw function
 }  GUI_Overlay;
 
