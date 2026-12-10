@@ -519,7 +519,6 @@ GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
             window->minimized       = false;
             window->maximized       = false;
             window->restore_shape   = opt.shape;
-            window->open_order      = ++GUI_CTX.state->open_count;
             GUI_ForceZindex(opt.id);
             return window;
         }

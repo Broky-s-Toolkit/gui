@@ -103,9 +103,6 @@ int main(void)
     Frame();
     TEST_Expect("three windows", GUI_CountWindows() == 3);
     TEST_Expect("opened last, in front", GUI_GetWindowZ(WIN_C) == 0);
-    GUI_SetWindowZ(WIN_B, 1);
-    TEST_Expect("opening order", GUI_GetWindow(WIN_A)->open_order < GUI_GetWindow(WIN_B)->open_order &&
-                                 GUI_GetWindow(WIN_B)->open_order < GUI_GetWindow(WIN_C)->open_order);
 
     // Z-order moves
     GUI_SetWindowZ(WIN_A, 0);

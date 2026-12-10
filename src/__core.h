@@ -282,7 +282,6 @@ typedef struct GUI_Window {
     bool            minimized;          // Not drawn, no contents nor input; in the window bar
     bool            maximized;          // Fills the limits of GUI_UpdateAndDrawWindows
     Rectangle       restore_shape;      // Floating shape to return to when unmaximized
-    int             open_order;         // Increases with each window opened (window bar order)
     EGUI_ThemeColor colors;
     const char      *title;
     Texture2D       *icon;
@@ -438,7 +437,6 @@ typedef struct {
 
     // z_index stores windows indexes or zero as empty.
     int             z_index[GUI_MAX_OPEN_WINS];
-    int             open_count;         // Windows opened so far (GUI_Window.open_order)
 } GUI_State;
 
 
