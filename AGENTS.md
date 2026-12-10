@@ -7,7 +7,10 @@
   ```
 - Library code (examples in `docs/conventions.md`):
   - act in the `if` of the control that returned true (immediate mode): no
-    index or enum of the pressed item to act on later;
+    index or enum of the pressed item to act on later. An enum of actions is
+    fine when several places call the same actions (`EGUI_WindowDo`: the
+    window bar's menu and the window manager); they are still called in the
+    `if`;
   - lay out with the grid (`src/_grid.h`), not hand-computed rectangles;
   - an overlay draws all its contents from the frame it opens;
   - indent the code between a Begin and its End.
