@@ -437,6 +437,8 @@ typedef struct {
 
     // z_index stores windows indexes or zero as empty.
     int             z_index[GUI_MAX_OPEN_WINS];
+    // open_list stores the windows ids in opening order, or zero as empty.
+    int             open_list[GUI_MAX_OPEN_WINS];
 } GUI_State;
 
 

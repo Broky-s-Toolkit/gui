@@ -78,6 +78,40 @@ GUI_Window GUI_MakeEmptyWindow(void)
 // < END CONSTRUCTORS
 
 // > WINDOW CONTROLS
+// The window whose menu is open (overlay draw calls take no arguments)
+static int GUI_WINDOW_PANEL_MENU = 0;
+
+// Menu of the title panel's arrow, under the arrow and ending at its right
+// edge: Minimize
+static void GUI_WindowPanelMenu(void)
+{
+    GUI_Window *window      = GUI_GetWindow(GUI_WINDOW_PANEL_MENU);
+    EGUI_Font font          = GUI_GetFont();
+    float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
+    float row_h             = GUI_LineControlHeight(font);
+    const char *labels[]    = { "Minimize" };
+    int count               = sizeof(labels) / sizeof(labels[0]);
+    float width             = 0;
+    for (int i = 0; i < count; i++)
+        width = FloatMax(width, GUI_MeasureAdjustedText(labels[i], font).x + border * 4);
+
+    GUI_BeginOverlay(false, true);
+    Rectangle owner         = GUI_CTX.temp->overlay.owner_shape;
+    Rectangle list          = { owner.x + owner.width - SnapFloat(width), owner.y + owner.height, SnapFloat(width), row_h * count };
+    Vector2 offset          = GUI_OverlayFitOffset(list);
+    list                    = AddRect(list, offset.x, offset.y, 0, 0);
+    int done                = -1;
+    // Drawn from the frame it opens; the click that opened it presses nothing
+    bool just_enabled       = GUI_OverlayWasJustEnabled();
+    for (int i = 0; i < count; i++) {
+        GUI_Box row = GUI_MakeBoxColor((Rectangle){ list.x, list.y + row_h * i, list.width, row_h }, GUI_OverlayColors());
+        if (just_enabled)                       GUI_DrawButton(row, labels[i], NULL, EGUI_ControlStatus_Default);
+        else if (GUI_Button(row, labels[i], NULL)) done = i;
+    }
+    GUI_EndOverlay(list);
+    if (done == 0) GUI_MinimizeWindow(window->id);
+}
+
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
 {
     GUI_Icons *icons            = GUI_GetIcons();
@@ -90,11 +124,23 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     Rectangle shape_panel       = GUI_GetWindowPanel(window->shape);
     Vector2 position_button     = (Vector2) { shape_panel.x + border * scale, shape_panel.y };
 
+    // Close on top; under it the arrow opens the window menu
+    Vector2 position_menu       = AddVector2(position_button, 0, icon_sm_width + border * scale);
+    bool is_open                = GUI_OverlayOpenedBy(window);
     if (GUI_IconButton(&icons->CloseSmall, GUI_MakePin(position_button, icon_sm_width), WHITE)) {
         GUI_RemoveWindow(window->id);
+        return;
     }
-
-    GUI_Icon(&icons->MinimizeSmall, GUI_MakePin(AddVector2(position_button, 0, icon_sm_width + border * scale), icon_sm_width), WHITE);
+    bool just_clicked = GUI_IconButton(&icons->MinimizeSmall, GUI_MakePin(position_menu, icon_sm_width), WHITE);
+    if (just_clicked) {
+        if (is_open)    GUI_OverlayClose();
+        else            GUI_OverlayOpenFor(window);
+    }
+    if (GUI_OverlayOpenedBy(window)) {
+        GUI_WINDOW_PANEL_MENU = window->id;
+        GUI_OverlaySetDrawCall(just_clicked, window->colors, GUI_WindowPanelMenu);
+        GUI_OverlaySetOwnerShape(RectFromVector2(position_menu, icon_sm_width, icon_sm_width));
+    }
 }
 
 void GUI_WindowEndingPanel(GUI_Window* window, EGUI_Font font)
@@ -520,6 +566,10 @@ GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
             window->maximized       = false;
             window->restore_shape   = opt.shape;
             GUI_ForceZindex(opt.id);
+            // Last in the opening order
+            int k = 0;
+            while (k < GUI_MAX_OPEN_WINS - 1 && GUI_CTX.state->open_list[k] != 0) k++;
+            GUI_CTX.state->open_list[k] = opt.id;
             return window;
         }
     }
@@ -543,6 +593,17 @@ static void GUI_ClearForceZIndex(int id)
     if (GUI_CTX.state->force_z_index == id) GUI_CTX.state->force_z_index = 0;
 }
 
+// Removes `id` from `list` (ids or zero as empty); the ones after it move up
+static void GUI_RemoveFromIdList(int *list, int id)
+{
+    int j = 0;
+    while (j < GUI_MAX_OPEN_WINS && list[j] != id) j++;
+    for (; j < GUI_MAX_OPEN_WINS - 1; j++)
+        list[j] = list[j + 1];
+    if (j < GUI_MAX_OPEN_WINS)
+        list[j] = 0;
+}
+
 // Frees the slot of window `id` and clears every reference to it, so a
 // window closed in the middle of a move or resize does not keep the GUI busy.
 void GUI_RemoveWindow(int id)
@@ -559,17 +620,13 @@ void GUI_RemoveWindow(int id)
         GUI_CTX.temp->window_current_action = EGUI_WindowAction_None;
 
     // The windows below move up, so the next one takes the z-priority
-    int j = 0;
-    while (j < GUI_MAX_OPEN_WINS && state->z_index[j] != id) j++;
-    for (; j < GUI_MAX_OPEN_WINS - 1; j++)
-        state->z_index[j] = state->z_index[j + 1];
-    if (j < GUI_MAX_OPEN_WINS)
-        state->z_index[j] = 0;
+    GUI_RemoveFromIdList(state->z_index, id);
 
     // Clean other flags
     if (GUI_CTX.temp->window_target_id == id)
         GUI_CTX.temp->window_target_id = GUI_NO_WIN;
     GUI_ClearForceZIndex(id);
+    GUI_RemoveFromIdList(state->open_list, id);
 }
 // < END WINDOW STATE
 
