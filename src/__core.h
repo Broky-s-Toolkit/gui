@@ -277,6 +277,11 @@ typedef enum {
 typedef struct GUI_Window {
     int             id;
     Rectangle       shape;
+    // Lifecycle (GUI_MinimizeWindow, GUI_MaximizeWindow): a minimized window
+    // keeps `maximized`, so restoring it returns it maximized
+    bool            minimized;          // Not drawn, no contents nor input; in the window bar
+    bool            maximized;          // Fills the limits of GUI_UpdateAndDrawWindows
+    Rectangle       restore_shape;      // Floating shape to return to when unmaximized
     EGUI_ThemeColor colors;
     const char      *title;
     Texture2D       *icon;
