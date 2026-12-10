@@ -38,7 +38,7 @@ bool            GUI_TabView(GUI_Box box, GUI_Tabs *tabs);
 #ifdef IMPLEMENT_ALL
 float GUI_TabStripHeight(EGUI_Font font)
 {
-    return SnapFloat(GUI_CalcDefaultHeightScaled(font) + 2 * GUI_GetFontSetup(font)->border * GUI_CTX.state->scale);
+    return GUI_LineControlHeight(font);
 }
 
 static float GUI_TabWidth(const GUI_Tab *tab, float height, EGUI_Font font)
@@ -85,7 +85,7 @@ void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Recta
         if (icon_w > 0)     // As GUI_DrawIcon, without its scissor (it would end this one)
             DrawTextureEx(*tab->icon, Vector2Add(pos, GUI_CTX.setup->icons.icon_delta), 0, icon_w / (float)tab->icon->height, WHITE);
         if (tab->label != NULL)
-            GUI_DrawAdjustedTextEx(tab->label, (Vector2){ pos.x + icon_w + (icon_w > 0 ? border : 0), pos.y },
+            GUI_DrawAdjustedTextEx(tab->label, (Vector2){ pos.x + icon_w + (icon_w > 0 ? border : 0), GUI_TextCenterY(shape, box.opt.font) },
                 active ? colors.tx_color_0 : ColorBrightness(colors.tx_color_0, -0.2f), scale, box.opt.font);
     EndScissorMode();
 }
