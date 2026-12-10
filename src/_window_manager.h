@@ -19,12 +19,19 @@
 // in it, dimmed. A click restores a window or brings it to the front, or
 // minimizes the front one; a right click brings it to the front and opens a
 // menu for it (Front, Minimize, Maximize/Unmaximize, Close). Its tabs are
-// GUI_Temp.window_bar.
+// GUI_Temp.window_bar_tabs.
 void            GUI_WindowBar(GUI_Box box);
+// Window manager: a tab view with Order (the windows front to back, each with
+// Front, Up, Down and Back; a click on a name selects it) and Properties (the
+// selected window, with the actions of the window bar's menu). The window it
+// is drawn in is not listed: raised by a click, it would move the rows under
+// the mouse. Its tabs and selection are in GUI_Temp (window_manager...).
+void            GUI_WindowManager(GUI_Box box);
 
 // > IMPLEMENTATION
 #ifdef IMPLEMENT_ALL
-// Actions on a window, from the window bar's menu (and the window manager)
+// Actions on a window, from the window bar's menu and the window manager's
+// Properties
 typedef enum {
     EGUI_WindowDo_Front,
     EGUI_WindowDo_Minimize,
@@ -101,7 +108,7 @@ void GUI_WindowBar(GUI_Box box)
 {
     // A tab per open window, in opening order. The tabs keep their scroll
     // between frames; their list and selection are this frame's
-    GUI_Tabs *tabs          = &GUI_CTX.temp->window_bar;
+    GUI_Tabs *tabs          = &GUI_CTX.temp->window_bar_tabs;
     int *ids                = GUI_CTX.state->open_list;
     GUI_Tab list[GUI_MAX_OPEN_WINS];
     int count               = 0;
@@ -147,6 +154,99 @@ void GUI_WindowBar(GUI_Box box)
         GUI_OverlaySetDrawCall(right_clicked, box.opt.colors, GUI_WindowBarMenu);
         GUI_OverlaySetOwnerShape(tab);
     }
+}
+
+// The windows front to back but the one the manager is drawn in; returns their count
+static int GUI_WindowManagerList(int *ids)
+{
+    int listed = 0;
+    for (int z = 0; z < GUI_CountWindows(); z++) {
+        int id = GUI_CTX.state->z_index[z];
+        if (id != GUI_CTX.temp->window_current_id) ids[listed++] = id;
+    }
+    return listed;
+}
+
+// Order tab: the windows front to back, each with Front, Up, Down and Back
+static void GUI_WindowManagerOrder(void)
+{
+    GUI_Temp *temp  = GUI_CTX.temp;
+    float row_h     = GUI_LineControlHeight(GUI_GetFont());
+    int count       = GUI_CountWindows();
+    int ids[GUI_MAX_OPEN_WINS];
+    int listed      = GUI_WindowManagerList(ids);
+
+    GUI_GridForCols(1, row_h);
+    GUI_Text(GUI_MakeBox(GUI_GridNextX()), "Front to back:");
+    for (int k = 0; k < listed; k++) {
+        GUI_Window *window      = GUI_GetWindow(ids[k]);
+        const char *label       = TextFormat("%d  %s%s", k + 1, window->title, window->minimized ? " (minimized)" : "");
+        EGUI_ThemeColor colors  = window->id == temp->window_manager_window ? EGUI_ThemeColor_Green : GUI_GetThemeColor();
+
+        // The name on a third of the row, a move on each sixth
+        GUI_GridForCols(6, row_h);
+        if (GUI_Button(GUI_MakeBoxColor(GUI_GridNextXn(2), colors), label, NULL))
+            temp->window_manager_window = window->id;
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Front", NULL))
+            GUI_RestoreWindow(window->id);
+        // Up and Down swap places with the listed window above or below
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Up", NULL) && k > 0)
+            GUI_SetWindowZ(window->id, GUI_GetWindowZ(ids[k - 1]));
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Down", NULL) && k < listed - 1)
+            GUI_SetWindowZ(window->id, GUI_GetWindowZ(ids[k + 1]));
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Back", NULL))
+            GUI_SetWindowZ(window->id, count - 1);
+    }
+}
+
+// Properties tab: the selected window's state and actions
+static void GUI_WindowManagerProperties(void)
+{
+    GUI_Window *window  = GUI_GetWindow(GUI_CTX.temp->window_manager_window);
+    float row_h         = GUI_LineControlHeight(GUI_GetFont());
+
+    GUI_GridForCols(1, row_h);
+    if (window == NULL) {
+        GUI_Text(GUI_MakeBox(GUI_GridNextY()), "No open windows");
+        return;
+    }
+    const char *state   = window->minimized ? (window->maximized ? "Minimized (maximized)" : "Minimized") :
+                          window->maximized ? "Maximized" : "Normal";
+    Rectangle shape     = window->shape;
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), TextFormat("Window: %s", window->title));
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), TextFormat("State: %s", state));
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), TextFormat("Shape: %d, %d  %d x %d",
+        (int)shape.x, (int)shape.y, (int)shape.width, (int)shape.height));
+
+    GUI_GridForCols(EGUI_WindowDo_Count, row_h);
+    for (int i = 0; i < EGUI_WindowDo_Count; i++) {
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), GUI_WindowDoLabel(window, (EGUI_WindowDo)i), NULL))
+            GUI_WindowDoAction(window, (EGUI_WindowDo)i);
+    }
+}
+
+void GUI_WindowManager(GUI_Box box)
+{
+    GUI_Temp *temp  = GUI_CTX.temp;
+    GUI_Tabs *tabs  = &temp->window_manager_tabs;
+    int ids[GUI_MAX_OPEN_WINS];
+    int listed      = GUI_WindowManagerList(ids);
+
+    // Properties shows the first listed window when its own is gone
+    bool is_listed  = false;
+    for (int k = 0; k < listed; k++)
+        is_listed |= ids[k] == temp->window_manager_window;
+    if (!is_listed)
+        temp->window_manager_window = listed > 0 ? ids[0] : 0;
+
+    GUI_Tab list[]  = {
+        { .label = "Order",         .contents = GUI_WindowManagerOrder },
+        { .label = "Properties",    .contents = GUI_WindowManagerProperties },
+    };
+    tabs->selected  = &temp->window_manager_tab;
+    tabs->count     = 2;
+    tabs->tabs      = list;
+    GUI_TabView(box, tabs);
 }
 #endif // IMPLEMENT_ALL
 // < END WINDOW MANAGER
