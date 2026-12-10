@@ -5,8 +5,12 @@
   sh run/build-linux.sh
   sh run/run-linux.sh
   ```
-- Write library code as in `docs/conventions.md`: act where the control
-  returns (immediate mode), lay out with the grid, indent Begin / End.
+- Library code (examples in `docs/conventions.md`):
+  - act in the `if` of the control that returned true (immediate mode): no
+    index or enum of the pressed item to act on later;
+  - lay out with the grid (`src/_grid.h`), not hand-computed rectangles;
+  - an overlay draws all its contents from the frame it opens;
+  - indent the code between a Begin and its End.
 - Every behavior change comes with a test that runs the real GUI
   (`sh run/test-linux.sh`, see `docs/testing.md`).
 - Never push to `main`. Every change goes through a pull request that the user
