@@ -80,9 +80,8 @@ In order of priority (the task number):
 - [02 — Text editing](done/02-text-editing.md) (done)
 - [03 — Dropdowns](done/03-dropdowns.md) (done): placement and mouse of
   `GUI_ButtonMenu`; keyboard moved to 18, long lists to 17.
-- [04 — Window lifecycle](04-windows.md): window options, minimize, maximize,
-  z-order, a window bar and a window manager (on tabs). Can run in parallel
-  with 03.
+- [04 — Window lifecycle](done/04-windows.md) (done): window options,
+  minimize, maximize, z-order, a window bar and a window manager (on tabs).
 - [05 — Focus and input routing](05-focus-routing.md): after 03 and 04.
 - [06 — Immediate-mode tabs](06-tabs.md): 06-A to 06-D done before 05 at the
   user's request; 06-E (icon animation) is optional.
