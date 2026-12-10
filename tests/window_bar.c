@@ -179,7 +179,7 @@ int main(void)
     TEST_Expect("B opened again, last", Tabs() == 3 && gui_state.open_list[2] == WIN_B && Active(2));
 
     // Right click on A (tabs: A, C, B): A to the front, a menu above its tab
-    const void *bar = &gui_temp.window_bar;
+    const void *bar = &gui_temp.window_bar_tabs;
     RightClick(0);
     Rectangle menu = gui_temp.overlay.final_shape;
     TEST_Expect("menu open", GUI_OverlayOpenedBy(bar));

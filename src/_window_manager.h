@@ -19,7 +19,7 @@
 // in it, dimmed. A click restores a window or brings it to the front, or
 // minimizes the front one; a right click brings it to the front and opens a
 // menu for it (Front, Minimize, Maximize/Unmaximize, Close). Its tabs are
-// GUI_Temp.window_bar.
+// GUI_Temp.window_bar_tabs.
 void            GUI_WindowBar(GUI_Box box);
 // Window manager: a tab view with Order (the windows front to back, each with
 // Front, Up, Down and Back; a click on a name selects it) and Properties (the
@@ -108,7 +108,7 @@ void GUI_WindowBar(GUI_Box box)
 {
     // A tab per open window, in opening order. The tabs keep their scroll
     // between frames; their list and selection are this frame's
-    GUI_Tabs *tabs          = &GUI_CTX.temp->window_bar;
+    GUI_Tabs *tabs          = &GUI_CTX.temp->window_bar_tabs;
     int *ids                = GUI_CTX.state->open_list;
     GUI_Tab list[GUI_MAX_OPEN_WINS];
     int count               = 0;
@@ -228,7 +228,7 @@ static void GUI_WindowManagerProperties(void)
 void GUI_WindowManager(GUI_Box box)
 {
     GUI_Temp *temp  = GUI_CTX.temp;
-    GUI_Tabs *tabs  = &temp->window_manager;
+    GUI_Tabs *tabs  = &temp->window_manager_tabs;
     int ids[GUI_MAX_OPEN_WINS];
     int listed      = GUI_WindowManagerList(ids);
 
