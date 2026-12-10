@@ -387,6 +387,25 @@ typedef struct {
     void            (*function)(void);  // Draw function
 }  GUI_Overlay;
 
+// Tabs (GUI_TabStrip, GUI_TabView in _tabs.h)
+typedef struct {
+    const char      *label;             // NULL: icon only
+    Texture2D       *icon;              // NULL: label only
+    void            (*contents)(void);  // Draws the tab contents; only the selected tab runs
+    bool            dimmed;             // Drawn faded (a minimized window in the window bar)
+} GUI_Tab;
+
+typedef struct {
+    int             *selected;          // Index of the selected tab, owned by the caller
+    int             count;
+    const GUI_Tab   *tabs;
+    float           scroll;             // Horizontal scroll of the strip when the tabs do not fit
+    int             shown;              // Tab whose contents ran last; set by GUI_TabView
+    float           height;             // Height its contents took last frame: the panel grows to it
+    int             clicked;            // Tab clicked this frame (also the selected one), -1 if none; set by GUI_TabStrip
+    int             right_clicked;      // Tab right-clicked this frame, -1 if none; set by GUI_TabStrip
+} GUI_Tabs;
+
 // Text editing state of the focused input (GUI_Input)
 typedef struct {
     void            *last_buffer;                   // Buffer that had the caret last
@@ -426,8 +445,7 @@ typedef struct {
     int                 window_target_id;           // Targeted window. SEE: UPDATE WINDOW TARGET ID inside _window.h
     bool                window_wheel_child;         // A child of the current window under the mouse takes the wheel (a multiline input with scroll): the window skips it
     EGUI_WindowAction   window_current_action;
-    float               window_bar_scroll;          // GUI_WindowBar: horizontal scroll of its tabs
-    int                 window_bar_shown;           // GUI_WindowBar: tab of the front window last frame (it scrolls to it when it changes)
+    GUI_Tabs            window_bar;                 // GUI_WindowBar's tabs, kept between frames as any caller's
 } GUI_Temp;
 
 typedef struct {

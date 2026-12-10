@@ -14,23 +14,6 @@
 // GUI_TabView runs only the contents callback of the selected tab, in the
 // caller's layer (inside a window, or outside the windows), like an overlay
 // draw call. Nothing is retained between frames but GUI_Tabs itself.
-typedef struct {
-    const char      *label;             // NULL: icon only
-    Texture2D       *icon;              // NULL: label only
-    void            (*contents)(void);  // Draws the tab contents; only the selected tab runs
-    bool            dimmed;             // Drawn faded (a minimized window in the window bar)
-} GUI_Tab;
-
-typedef struct {
-    int             *selected;          // Index of the selected tab, owned by the caller
-    int             count;
-    const GUI_Tab   *tabs;
-    float           scroll;             // Horizontal scroll of the strip when the tabs do not fit
-    int             shown;              // Tab whose contents ran last; set by GUI_TabView
-    float           height;             // Height its contents took last frame: the panel grows to it
-    int             clicked;            // Tab clicked this frame (also the selected one), -1 if none; set by GUI_TabStrip
-    int             right_clicked;      // Tab right-clicked this frame, -1 if none; set by GUI_TabStrip
-} GUI_Tabs;
 
 // > INDEX
 float           GUI_TabStripHeight(EGUI_Font font);
