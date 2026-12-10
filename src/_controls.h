@@ -20,6 +20,9 @@ void        GUI_DrawBorders(Rectangle shape, Color dark, Color light, float bord
 Vector2     GUI_MeasureText(const char* text, EGUI_Font font, float scale);
 void        GUI_DrawAdjustedTextEx(const char* text, Vector2 position, Color tint, float scale, EGUI_Font font);
 Vector2     GUI_MeasureAdjustedText(const char* text, EGUI_Font font);
+float       GUI_TextLineHeight(EGUI_Font font);
+float       GUI_TextCenterY(Rectangle shape, EGUI_Font font);
+float       GUI_LineControlHeight(EGUI_Font font);
 // > CURSOR
 void        GUI_DrawCursorFor(EGUI_Cursor cursor);
 void        GUI_DrawCursor(void);
@@ -169,6 +172,57 @@ Vector2 GUI_MeasureText(const char* text, EGUI_Font font, float scale)
     Font font_asset         = GUI_GetFontAsset(font);
     float font_scaled       = (float)font_asset.baseSize * setup->scale * scale;
     return MeasureTextEx(font_asset, text, font_scaled, setup->spacing);
+}
+
+// Height of one line of text of `font`, scaled
+float GUI_TextLineHeight(EGUI_Font font)
+{
+    return GUI_MeasureText("A", font, GUI_CTX.state->scale).y;
+}
+
+// Height of a control holding one line of text: the line, the border and a
+// margin of 5 on each side (tabs)
+float GUI_LineControlHeight(EGUI_Font font)
+{
+    return SnapFloat(GUI_TextLineHeight(font) + 2 * (GUI_GetFontSetup(font)->border + 5) * GUI_CTX.state->scale);
+}
+
+// Top and bottom of the ink of a capital letter, from where a line is drawn
+// (the cell of a line also holds room for descenders under the baseline)
+static Vector2 GUI_TextCapInk(EGUI_Font font)
+{
+    GUI_FontSetup *setup    = GUI_GetFontSetup(font);
+    float scale             = setup->scale * GUI_CTX.state->scale;
+
+    if (setup->atlas.ready) {
+        GUI_FontGlyph glyph = setup->atlas.glyphs['H'];
+        return (Vector2){ (setup->atlas.ascent + glyph.bearing_y) * scale, (setup->atlas.ascent + glyph.bearing_y2) * scale };
+    }
+
+    // The glyph's image can hold empty rows (raylib's font): its inked ones
+    Font font_asset         = GUI_GetFontAsset(font);
+    int index               = GetGlyphIndex(font_asset, 'H');
+    Image image             = font_asset.glyphs[index].image;
+    int first               = -1, last = -1;
+    for (int y = 0; y < image.height; y++) {
+        for (int x = 0; x < image.width; x++) {
+            Color c = GetImageColor(image, x, y);
+            if (c.a > 127 && c.r > 127) { if (first < 0) first = y; last = y; break; }
+        }
+    }
+    if (first < 0) { first = 0; last = image.height - 1; }
+    float top               = (font_asset.glyphs[index].offsetY + first) * scale;
+    return (Vector2){ top, top + (last - first + 1) * scale };
+}
+
+// Y to pass to GUI_DrawAdjustedTextEx so one line is centered in `shape`:
+// the capitals, from their top to the baseline (the font's delta stays as the
+// horizontal margin)
+float GUI_TextCenterY(Rectangle shape, EGUI_Font font)
+{
+    float delta_y   = GUI_GetFontSetup(font)->delta.y * GUI_CTX.state->scale;
+    Vector2 ink     = GUI_TextCapInk(font);
+    return SnapFloat(shape.y + (shape.height - (ink.y - ink.x)) / 2 - ink.x - delta_y);
 }
 
 Vector2 GUI_MeasureAdjustedText(const char* text, EGUI_Font font)
@@ -409,7 +463,7 @@ void GUI_DrawButton(
 
     GUI_BeginInnerControlScissor(shape, border, scale);
         GUI_DrawAdjustedTextEx(text,
-            (Vector2){ shape.x + icon_w + (border) * scale, shape.y + (border) * scale},
+            (Vector2){ shape.x + icon_w + (border) * scale, GUI_TextCenterY(shape, box.opt.font) },
             theme_colors.tx_color_0, scale, box.opt.font);
 
     if (icon_w > 0) {
