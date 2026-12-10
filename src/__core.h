@@ -154,6 +154,7 @@ typedef struct {
     float           border;
 
     float           scale;
+    bool            pixel_font;        // Drawn at whole multiples of its size, so its pixels stay square
     Vector2         delta;             // Delta adjustment
     Font            custom;
     int             texture_filter;
