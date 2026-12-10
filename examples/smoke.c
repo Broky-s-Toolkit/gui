@@ -75,23 +75,53 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
-// A dropdown in the top bar: its list opens below the button
-static int dropdown_top_owner;
-static int dropdown_top_value = 0;
-static const GUI_MenuItem dropdown_top_elements[] = {
-    { .value = 0, .label = "Opens below" },
-    { .value = 1, .label = "One" },
-    { .value = 2, .label = "Two" },
-    { .value = 3, .label = "Three" },
-};
-static GUI_MenuItems dropdown_top_items = { &dropdown_top_value, 4, dropdown_top_elements };
+// Window manager: the windows front to back (Order) and the selected one
+// (Properties), in its own window
+#define MANAGER_WINDOW_ID 6
 
-static void DropdownTopContents(void)
+static void ManagerWindowContents(GUI_Window *window)
 {
-    Rectangle final_shape;
-    GUI_BeginOverlay(false, true);
-    GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &dropdown_top_items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_GridForY(window->workspace.height);
+    GUI_WindowManager(GUI_MakeBox(GUI_GridNextY()));
+}
+
+static GUI_WindowOpt ManagerWindowOpt(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(MANAGER_WINDOW_ID, ManagerWindowContents);
+    opt.title           = "Window manager";
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 235, 90, 560, 320 };
+    return opt;
+}
+
+// The Windows menu of the top bar: the open windows front to back (the front
+// one in green; a click brings one to the front), then the window manager
+static int windows_menu_owner;
+static Rectangle windows_menu_shape = { 160, 5, 160, 30 };
+
+static void WindowsMenuContents(void)
+{
+    GUI_BeginOverlay(false, false);
+        // The button again, as opened, and the list under it, wider
+        Rectangle list  = { windows_menu_shape.x, windows_menu_shape.y, 300, 30 * (GUI_CountWindows() + 2) };
+        GUI_Opt opt     = { .colors = GUI_OverlayColors(), .font = GUI_GetFont() };
+        GUI_GridReset(list);
+        GUI_GridForY(30);
+        GUI_Button(GUI_MakeBoxEx(windows_menu_shape, opt), "Windows", NULL);
+        GUI_GridNextY();
+        for (int z = 0; z < GUI_CountWindows(); z++) {
+            GUI_Window *window  = GUI_GetWindowByZindex(z);
+            GUI_Opt item_opt    = opt;
+            if (z == 0 && !window->minimized) item_opt.colors = EGUI_ThemeColor_Green;
+            const char *label   = TextFormat("%d  %s%s", z + 1, window->title, window->minimized ? " (minimized)" : "");
+            if (GUI_Button(GUI_MakeBoxEx(GUI_GridNextY(), item_opt), label, NULL))
+                GUI_RestoreWindow(window->id);
+        }
+        if (GUI_Button(GUI_MakeBoxEx(GUI_GridNextY(), opt), "Reorder and edit windows...", NULL)) {
+            GUI_OpenWindowOpt(ManagerWindowOpt());
+            GUI_RestoreWindow(MANAGER_WINDOW_ID);
+        }
+    GUI_EndOverlay(AddRect(list, 0, 30, 0, -30));
 }
 
 // Inputs to try by hand: focus, caret, typing, Backspace/Delete, capacity
@@ -278,7 +308,8 @@ static GUI_Tabs win_tabs = { &win_tab_selected, 8, win_tab_list, 0, 0 };
 static void TabsWindowContents(GUI_Window *window)
 {
     GUI_GridForY(window->workspace.height);
-    GUI_TabView(GUI_MakeBox(GUI_GridNextY()), &win_tabs);
+    // The window's first element: its tabs, in another color
+    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Abstractica), &win_tabs);
 }
 
 static GUI_WindowOpt TabsWindowOpt(void)
@@ -366,11 +397,7 @@ int main(void)
             GUI_ResetStyleDefaults();   // Windows leave their font and grid set
             // Top bar
             GUI_Button(GUI_MakeBox((Rectangle){ 5, 5, 150, 30 }), "GUI smoke", NULL);
-            Rectangle dropdown_top_shape = { 160, 5, 160, 30 };
-            GUI_GridReset(dropdown_top_shape);
-            GUI_GridForY(30);
-            GUI_ButtonMenu(GUI_MakeBox(dropdown_top_shape), &dropdown_top_owner,
-                GUI_MenuItemGetSelected(&dropdown_top_items)->label, NULL, DropdownTopContents);
+            GUI_ButtonMenu(GUI_MakeBox(windows_menu_shape), &windows_menu_owner, "Windows", NULL, WindowsMenuContents);
             // Open the window in front, or raise it if it is open
             if (GUI_Button(GUI_MakeBox((Rectangle){ 325, 5, 150, 30 }), "Open Buttons", NULL))
                 GUI_OpenWindowOpt(ButtonsWindowOpt());

@@ -446,6 +446,9 @@ typedef struct {
     bool                window_wheel_child;         // A child of the current window under the mouse takes the wheel (a multiline input with scroll): the window skips it
     EGUI_WindowAction   window_current_action;
     GUI_Tabs            window_bar;                 // GUI_WindowBar's tabs, kept between frames as any caller's
+    GUI_Tabs            window_manager;             // GUI_WindowManager's tabs: Order and Properties
+    int                 window_manager_tab;         // GUI_WindowManager: its selected tab
+    int                 window_manager_window;      // GUI_WindowManager: the window shown in Properties
 } GUI_Temp;
 
 typedef struct {
