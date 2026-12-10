@@ -2,8 +2,9 @@
 // front one active and the minimized ones dimmed. A click on a tab restores
 // a minimized window or brings a back one to the front, and minimizes the
 // front one. A closed window leaves the bar; one opened again goes last. A
-// right click opens a menu for that window (above the bar at the bottom of
-// the screen, drawn from its first frame) with Front, Minimize/Restore,
+// right click brings its window to the front (restored if minimized) and
+// opens a menu for it, under its tab (above the bar at the bottom of the
+// screen, drawn from its first frame), with Front, Minimize,
 // Maximize/Unmaximize and Close.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
@@ -177,25 +178,29 @@ int main(void)
     Frame();
     TEST_Expect("B opened again, last", Tabs() == 3 && gui_state.open_list[2] == WIN_B && Active(2));
 
-    // Right click on A (tabs: A, C, B): a menu above the bar
+    // Right click on A (tabs: A, C, B): A to the front, a menu above its tab
+    const void *bar = &gui_temp.window_bar_scroll;
     RightClick(0);
     Rectangle menu = gui_temp.overlay.final_shape;
-    TEST_Expect("menu open", GUI_OverlayOpenedBy(&gui_temp.window_bar) && gui_temp.window_bar.menu_window == WIN_A);
+    TEST_Expect("menu open", GUI_OverlayOpenedBy(bar));
+    TEST_Expect("the right click brings A to the front", Active(0));
     TEST_Expect("drawn in its first frame, above the bar", menu.height > 0 && menu.y + menu.height <= bar_shape.y);
-    TEST_Expect("the right click changes nothing", Active(2) && !GUI_GetWindow(WIN_A)->minimized);
+    TEST_Expect("over A's tab", menu.x <= Tab(0).x && Tab(0).x < menu.x + menu.width);
 
-    // Front
+    // Front: already there; the menu closes
     MenuItem(0);
     TEST_Expect("Front: A in front", Active(0));
-    TEST_Expect("the menu closes", !GUI_OverlayOpenedBy(&gui_temp.window_bar));
+    TEST_Expect("the menu closes", !GUI_OverlayOpenedBy(bar));
 
-    // Minimize, then Restore
+    // Minimize; a right click on a minimized window restores it
     RightClick(1);
     MenuItem(1);
     TEST_Expect("Minimize: C minimized", GUI_GetWindow(WIN_C)->minimized);
     RightClick(1);
-    MenuItem(1);
-    TEST_Expect("Restore: C back in front", Active(1));
+    TEST_Expect("right click on C: restored in front", Active(1));
+    TEST_IN.mouse = (Vector2){ 790, 10 };   // Off the menu
+    Click(TEST_IN.mouse);
+    TEST_Expect("a click outside closes it", !GUI_OverlayOpenedBy(bar));
 
     // Maximize, then Unmaximize
     RightClick(2);
@@ -210,12 +215,13 @@ int main(void)
     MenuItem(3);
     TEST_Expect("Close: C closed", GUI_GetWindow(WIN_C) == NULL && Tabs() == 2);
 
-    // A menu left open closes with its window
+    // A menu left open closes when no window is left in front
     RightClick(1);
-    TEST_Expect("menu open on B", GUI_OverlayOpenedBy(&gui_temp.window_bar));
+    TEST_Expect("menu open on B", GUI_OverlayOpenedBy(bar));
+    GUI_RemoveWindow(WIN_A);
     GUI_RemoveWindow(WIN_B);
     Frame();
-    TEST_Expect("B closed: its menu closes", !GUI_OverlayOpenedBy(&gui_temp.window_bar));
+    TEST_Expect("no windows: the menu closes", !GUI_OverlayOpenedBy(bar));
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);

@@ -17,9 +17,9 @@
 // > INDEX
 // Window bar: a tab per open window, in opening order; minimized windows stay
 // in it, dimmed. A click restores a window or brings it to the front, or
-// minimizes the front one; a right click opens a menu for that window (Front,
-// Minimize/Restore, Maximize/Unmaximize, Close). Its state between frames is
-// GUI_Temp.window_bar.
+// minimizes the front one; a right click brings it to the front and opens a
+// menu for it (Front, Minimize, Maximize/Unmaximize, Close). Its scroll
+// between frames is in GUI_Temp (window_bar_scroll, window_bar_shown).
 void            GUI_WindowBar(GUI_Box box);
 
 // > IMPLEMENTATION
@@ -66,12 +66,12 @@ static void GUI_WindowDoAction(GUI_Window *window, EGUI_WindowDo action)
     }
 }
 
-// Menu of the window bar: a row per action, under the mouse on the
-// right-clicked tab (above it near the bottom of the screen)
+// Menu of the window bar: a row per action on the front window, which the
+// right click brought there; under its tab (above it near the bottom of the
+// screen)
 static void GUI_WindowBarMenu(void)
 {
-    GUI_WindowBarTemp *bar  = &GUI_CTX.temp->window_bar;
-    GUI_Window *window      = GUI_GetWindow(bar->menu_window);
+    GUI_Window *window      = GUI_GetWindowByZindex(0);
     if (window == NULL) {   // Closed while its menu was open
         GUI_OverlayClose();
         return;
@@ -100,7 +100,8 @@ static void GUI_WindowBarMenu(void)
 void GUI_WindowBar(GUI_Box box)
 {
     // A tab per open window, in opening order
-    GUI_WindowBarTemp *bar  = &GUI_CTX.temp->window_bar;
+    GUI_Temp *temp          = GUI_CTX.temp;
+    const void *owner       = &temp->window_bar_scroll;     // The bar, as the owner of its menu
     int *ids                = GUI_CTX.state->open_list;
     GUI_Tab list[GUI_MAX_OPEN_WINS];
     int count               = 0;
@@ -112,7 +113,7 @@ void GUI_WindowBar(GUI_Box box)
         count++;
     }
     if (count == 0) {
-        if (GUI_OverlayOpenedBy(bar)) GUI_OverlayClose();
+        if (GUI_OverlayOpenedBy(owner)) GUI_OverlayClose();
         return;
     }
 
@@ -120,13 +121,13 @@ void GUI_WindowBar(GUI_Box box)
         .selected   = &selected,
         .count      = count,
         .tabs       = list,
-        .scroll     = bar->scroll,
-        .shown      = bar->shown,
+        .scroll     = temp->window_bar_scroll,
+        .shown      = temp->window_bar_shown,
     };
-    int front           = selected;
+    int front               = selected;
     GUI_TabStrip(box, &tabs);
-    bar->scroll         = tabs.scroll;
-    bar->shown          = front;    // The strip scrolls to the front window when it changes
+    temp->window_bar_scroll = tabs.scroll;
+    temp->window_bar_shown  = front;    // The strip scrolls to the front window when it changes
 
     if (tabs.clicked >= 0) {
         int id = ids[tabs.clicked];
@@ -135,14 +136,21 @@ void GUI_WindowBar(GUI_Box box)
         else                                    GUI_RaiseWindow(id);
     }
 
-    if (tabs.right_clicked >= 0) {
-        bar->menu_window    = ids[tabs.right_clicked];
-        bar->menu_owner     = (Rectangle){ GUI_CTX.temp->cursor_current.x, box.shape.y, 0, box.shape.height };
-        GUI_OverlayOpenFor(bar);
+    bool right_clicked = tabs.right_clicked >= 0;
+    if (right_clicked) {
+        GUI_RestoreWindow(ids[tabs.right_clicked]);     // To the front: the menu acts on it
+        GUI_OverlayOpenFor(owner);
     }
-    if (GUI_OverlayOpenedBy(bar)) {
-        GUI_OverlaySetDrawCall(tabs.right_clicked >= 0, box.opt.colors, GUI_WindowBarMenu);
-        GUI_OverlaySetOwnerShape(bar->menu_owner);
+    if (GUI_OverlayOpenedBy(owner)) {
+        // Under the front window's tab
+        Rectangle tab = { box.shape.x - tabs.scroll, box.shape.y, 0, box.shape.height };
+        for (int k = 0; k < count; k++) {
+            tab.width = GUI_TabWidth(&list[k], box.shape.height, box.opt.font);
+            if (ids[k] == GUI_CTX.state->z_index[0]) break;
+            tab.x += tab.width;
+        }
+        GUI_OverlaySetDrawCall(right_clicked, box.opt.colors, GUI_WindowBarMenu);
+        GUI_OverlaySetOwnerShape(tab);
     }
 }
 #endif // IMPLEMENT_ALL
