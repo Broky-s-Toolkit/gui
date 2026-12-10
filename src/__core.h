@@ -8,7 +8,7 @@
 
 #define GUI_MAX_TRAIL       30
 #define GUI_MIN_WIN_RECT    (Rectangle){ 0, 0, 320.f, 240.f }
-#define GUI_MAX_OPEN_WINS   256
+#define GUI_MAX_OPEN_WINS   16
 #define GUI_MAX_TEXTBOXES   256
 #define GUI_SCROLL_SPEED    16
 #define GUI_NO_WIN          (-1)
@@ -277,6 +277,12 @@ typedef enum {
 typedef struct GUI_Window {
     int             id;
     Rectangle       shape;
+    // Lifecycle (GUI_MinimizeWindow, GUI_MaximizeWindow): a minimized window
+    // keeps `maximized`, so restoring it returns it maximized
+    bool            minimized;          // Not drawn, no contents nor input; in the window bar
+    bool            maximized;          // Fills the limits of GUI_UpdateAndDrawWindows
+    Rectangle       restore_shape;      // Floating shape to return to when unmaximized
+    int             open_order;         // Increases with each window opened (window bar order)
     EGUI_ThemeColor colors;
     const char      *title;
     Texture2D       *icon;
@@ -380,6 +386,7 @@ typedef struct {
     Rectangle       owner_shape;        // Shape of the control that opened it (GUI_ButtonMenu), to place it
     bool            is_drawing;         // True if *function is being executed
     void            (*function)(void);  // Draw function
+    int             window_id;          // Window whose contents queued it (GUI_NO_WIN: outside)
 }  GUI_Overlay;
 
 // Text editing state of the focused input (GUI_Input)
@@ -400,6 +407,7 @@ typedef struct {
     // Globals
     EGUI_Status      status;
     void             *control_focus_ptr;            // Keeps track between frames if there is a focused control
+    int              control_focus_window;          // Window whose contents took the focus (GUI_NO_WIN: outside)
     void             *control_focus_last;           // Focused control at the end of the previous frame
     GUI_FocusStatus  focus_status;                  // Caret and blink of the focused input
     GUI_Opt          opt;
@@ -432,6 +440,7 @@ typedef struct {
 
     // z_index stores windows indexes or zero as empty.
     int             z_index[GUI_MAX_OPEN_WINS];
+    int             open_count;         // Windows opened so far (GUI_Window.open_order)
 } GUI_State;
 
 

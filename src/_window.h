@@ -32,6 +32,15 @@ void            GUI_RemoveWindow(int id);
 GUI_Window*     GUI_GetWindow(int id);
 GUI_Window*     GUI_GetWindowByZindex(int z);
 void            GUI_ForceZindex(int win_id);
+// > WINDOW LIFECYCLE
+int             GUI_CountWindows(void);
+int             GUI_GetWindowZ(int id);
+void            GUI_SetWindowZ(int id, int pos);
+void            GUI_RaiseWindow(int id);
+void            GUI_MinimizeWindow(int id);
+void            GUI_RestoreWindow(int id);
+void            GUI_MaximizeWindow(int id);
+void            GUI_UnmaximizeWindow(int id);
 
 Rectangle       GUI_GetWindowTitle(Rectangle shape);
 Rectangle       GUI_GetWindowPanel(Rectangle shape);
@@ -213,8 +222,14 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     // Update cursor_over_gui
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;
 
+    // Maximized: fills the limits, no move nor resize
+    if (window->maximized) {
+        window->shape           = limits;
+        is_cursor_over_bottom   = false;
+    }
+
     // Focus?
-    if (is_focusable && just_interacted && is_z_priority) {
+    if (is_focusable && just_interacted && is_z_priority && !window->maximized) {
         GUI_CTX.temp->window_current_action =   is_cursor_over_title    ? EGUI_WindowAction_Moving      :
                                                 is_cursor_over_bottom   ? EGUI_WindowAction_Resizing
                                                                         : EGUI_WindowAction_None;
@@ -363,7 +378,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
             if (id == 0) continue;
 
             GUI_Window* window = GUI_GetWindow(id);
-            if (window == NULL) continue;
+            if (window == NULL || (window->minimized && !forcing_z_index)) continue;
 
             bool find_window    = forcing_z_index && interacted_id == window->id;
             bool check_window   = !forcing_z_index && CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape);
@@ -396,7 +411,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
             if (id == 0) continue;
 
             GUI_Window  *window         = GUI_GetWindow(id);
-            bool        is_cursor_over  = CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape);
+            bool        is_cursor_over  = !window->minimized && CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape);
             if (is_cursor_over) {
                 GUI_CTX.temp->window_target_id = window->id;
                 break;
@@ -404,18 +419,21 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
         }
     }
 
-    // Process
+    // Process, back to front. A copy of the z-order: the contents of a window
+    // can reorder the windows (GUI_SetWindowZ) while they are drawn
+    int z_index[GUI_MAX_OPEN_WINS];
+    memcpy(z_index, state->z_index, sizeof(z_index));
     for (int j = GUI_MAX_OPEN_WINS - 1; j >= 0 ; --j) {
-        int id = state->z_index[j];
+        int id = z_index[j];
         if (id == 0) continue;
 
         for (int i = 0; i < GUI_MAX_OPEN_WINS; i++) {
             GUI_Window* window = &state->window_s[i];
-            if (window->id != id) continue;
+            if (window->id != id || window->minimized) continue;
 
             GUI_ProcessWindow(window, limits);
-            // Skip the contents of a window closed from its own panel
-            if (window->id == id)
+            // Skip the contents of a window closed or minimized from its own panel
+            if (window->id == id && !window->minimized)
                 window->contents(window);
             GUI_AfterWindowContents(window);
         }
@@ -500,11 +518,27 @@ GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
             window->icon            = opt.icon;
             window->focused_face    = opt.focused_face;
             window->contents        = opt.contents;
+            window->minimized       = false;
+            window->maximized       = false;
+            window->restore_shape   = opt.shape;
+            window->open_order      = ++GUI_CTX.state->open_count;
             GUI_ForceZindex(opt.id);
             return window;
         }
     }
     return NULL;
+}
+
+// Clears the focus and the overlay that window `id`'s contents took: they
+// would stay on a control that is no longer drawn
+static void GUI_ForgetWindow(int id)
+{
+    if (GUI_CTX.temp->control_focus_window == id) {
+        GUI_CTX.temp->control_focus_ptr     = NULL;
+        GUI_CTX.temp->control_focus_window  = GUI_NO_WIN;
+    }
+    if (GUI_CTX.temp->overlay.window_id == id && GUI_CTX.temp->overlay.id_ptr != NULL)
+        GUI_OverlayClose();
 }
 
 // Frees the slot of window `id` and clears every reference to it, so a
@@ -515,6 +549,7 @@ void GUI_RemoveWindow(int id)
     GUI_Window  *window = GUI_GetWindow(id);
     if (window == NULL) return;
     window->id = 0;
+    GUI_ForgetWindow(id);
 
     // The move/resize action has no owner: only the window with z-priority
     // starts it and ends it on release, so reset it if that window is removed
@@ -536,6 +571,96 @@ void GUI_RemoveWindow(int id)
         state->force_z_index = 0;
 }
 // < END WINDOW STATE
+
+// > WINDOW LIFECYCLE
+// A window is open (GUI_OpenWindowOpt) and then normal, minimized or
+// maximized, until GUI_RemoveWindow closes it. Every transition takes the
+// window id; an id that is not open is ignored. Z-order: position 0 is the
+// front window, which has the focus.
+
+// Open windows in the z-order (a window opened this frame enters it in the
+// next GUI_UpdateAndDrawWindows)
+int GUI_CountWindows(void)
+{
+    int count = 0;
+    while (count < GUI_MAX_OPEN_WINS && GUI_CTX.state->z_index[count] != 0) count++;
+    return count;
+}
+
+// Position of window `id` in the z-order (0: front), -1 if it is not in it
+int GUI_GetWindowZ(int id)
+{
+    for (int z = 0; z < GUI_CountWindows(); z++)
+        if (GUI_CTX.state->z_index[z] == id) return z;
+    return -1;
+}
+
+// Moves window `id` to position `pos` of the z-order (clamped); the windows
+// between move one place. Position 0 also gives it the focus.
+void GUI_SetWindowZ(int id, int pos)
+{
+    GUI_State *state    = GUI_CTX.state;
+    int from            = GUI_GetWindowZ(id);
+    int count           = GUI_CountWindows();
+    if (from < 0) return;
+    pos = Clamp(pos, 0, count - 1);
+    if (pos < from) memmove(&state->z_index[pos + 1], &state->z_index[pos], (size_t)(from - pos) * sizeof(int));
+    if (pos > from) memmove(&state->z_index[from], &state->z_index[from + 1], (size_t)(pos - from) * sizeof(int));
+    state->z_index[pos] = id;
+    // A pending raise of this window would undo a move towards the back
+    if (pos > 0 && state->force_z_index == id) state->force_z_index = 0;
+    if (from == 0 && pos > 0) GUI_CTX.temp->window_current_action = EGUI_WindowAction_None;
+}
+
+// Brings window `id` to the front; it also works on a window opened this
+// frame, which is not in the z-order yet
+void GUI_RaiseWindow(int id)
+{
+    if (GUI_GetWindow(id) == NULL) return;
+    GUI_SetWindowZ(id, 0);
+    GUI_ForceZindex(id);
+}
+
+// Hides window `id` (it stays in the window bar) and sends it to the back,
+// so the next window takes the focus
+void GUI_MinimizeWindow(int id)
+{
+    GUI_Window *window = GUI_GetWindow(id);
+    if (window == NULL || window->minimized) return;
+    window->minimized = true;
+    GUI_ForgetWindow(id);
+    GUI_SetWindowZ(id, GUI_MAX_OPEN_WINS);
+    if (GUI_CTX.state->force_z_index == id) GUI_CTX.state->force_z_index = 0;
+}
+
+// Shows a minimized window `id` again, as it was (maximized or not), in front
+void GUI_RestoreWindow(int id)
+{
+    GUI_Window *window = GUI_GetWindow(id);
+    if (window == NULL) return;
+    window->minimized = false;
+    GUI_RaiseWindow(id);
+}
+
+// Window `id` fills the limits of GUI_UpdateAndDrawWindows, in front; its
+// floating shape comes back with GUI_UnmaximizeWindow
+void GUI_MaximizeWindow(int id)
+{
+    GUI_Window *window = GUI_GetWindow(id);
+    if (window == NULL) return;
+    if (!window->maximized) window->restore_shape = window->shape;
+    window->maximized = true;
+    GUI_RestoreWindow(id);
+}
+
+void GUI_UnmaximizeWindow(int id)
+{
+    GUI_Window *window = GUI_GetWindow(id);
+    if (window == NULL || !window->maximized) return;
+    window->maximized   = false;
+    window->shape       = window->restore_shape;
+}
+// < END WINDOW LIFECYCLE
 
 // > WINDOW GEOMETRY
 Rectangle GUI_GetWindowTitle(Rectangle shape)

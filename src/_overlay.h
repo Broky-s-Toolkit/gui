@@ -35,6 +35,7 @@ GUI_Overlay GUI_MakeOverlay(void)
         .owner_shape        = (Rectangle){0,0,0,0},
         .is_drawing         = false,
         .function           = NULL,
+        .window_id          = GUI_NO_WIN,
     };
     return overlay;
 }
@@ -98,6 +99,7 @@ void GUI_OverlaySetDrawCall(bool just_enabled, EGUI_ThemeColor colors, void (*dr
     GUI_CTX.temp->overlay.colors           = colors;
     GUI_CTX.temp->overlay.function         = draw_function;
     GUI_CTX.temp->overlay.owner_shape      = (Rectangle){0,0,0,0};   // GUI_ButtonMenu sets it after this
+    GUI_CTX.temp->overlay.window_id        = GUI_CTX.temp->window_current_id;
 }
 
 void GUI_OverlaySetFinalShape(Rectangle shape)
