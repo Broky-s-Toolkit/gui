@@ -1,6 +1,65 @@
 # Task 04 — Window lifecycle
 
-Status: in progress (2/6 done)
+Status: in progress (2/8 done)
+
+At the user's request (after #58) the task also gives the windows a place to
+minimize to and a way to reorder them, after the window manager of `simpler`
+(`DrawWindowManager`, the Windows menu and `Win_SetZ` in its `src/gui.c`):
+
+- a window bar (`GUI_WindowBar`), a `GUI_TabStrip` with one tab per open
+  window in opening order, where minimized windows stay (04-D, 04-G);
+- a window manager (`GUI_WindowManager`), a library control that lists the
+  windows front to back to reorder and edit them (04-H);
+- in `examples/smoke.c`, a Windows menu built from the z-order, with a
+  "Reorder and edit windows..." item that opens the manager in a window.
+
+Everything stays immediate-mode: the caller owns the bar and manager state
+(`GUI_WindowBarState`, `GUI_WindowManagerState`), as with `GUI_Tabs`. Both
+are library controls drawn in a box: the bar is not tied to the bottom of
+the screen.
+
+Decisions taken while building it (in `window-manager-all`, split into the
+subtasks below):
+
+- `GUI_Tabs` reports `clicked` and `right_clicked` (the tab index, -1 for
+  none) and a `GUI_Tab` can be `dimmed`.
+- The manager does not list its own window: a click on it would raise its
+  window and move the rows under the mouse.
+- A minimized window's tab is darker, its text still readable.
+- The tab strip is as tall as a line of text plus the border (30 px with
+  the default font), and buttons and tabs center the capitals vertically.
+
+### The smoke demo when the task is done
+
+Each subtask adds its part to `examples/smoke.c` (its "Smoke" line):
+
+```
++--------------------------------------------------------------------------+
+| [GUI smoke] [Windows v] [Open Buttons] [Open Inputs] [Open Tabs]         |  top bar
++--------------------------------------------------------------------------+
+| [Home] [Counters] [About]                       (global tabs: desktop)   |
+|                                                                          |
+|        +-[icon] Tabs -------------[x]+                                   |
+|        | ...                    [v] |   +- Scroll ---------[x]+        |
+|        +--------------------------------+   | ...                    |   |
+|                                             +------------------------+   |
++--------------------------------------------------------------------------+
+| [Tabs][Inputs][Scroll][(Buttons)] <>        [#] GUI 120,300 rgb 1,2,3    |  bottom bar
++--------------------------------------------------------------------------+
+```
+
+- Title panel of each window: close `[x]` and, under it, the arrow `[v]`
+  (the existing "minimize" icon), which opens the window menu: Minimize
+  (04-D) and Maximize/Unmaximize (04-E), for now. No new icon is needed.
+- Bottom bar: the window bar on the left, in opening order; `(Buttons)` is a
+  minimized window, dimmed. A right click opens its menu above (04-G). It
+  replaces the "Opens above" dropdown, which only showed a list opening
+  above; the pixel probe stays on the right.
+- Top bar: the Windows menu replaces the "Opens below" dropdown (04-H): the
+  open windows front to back (`1  Tabs`, `2  Scroll`...; the front one in
+  green, a click brings it to the front), then "Reorder and edit
+  windows...", which opens the Window manager window with its Order and
+  Properties tabs. The Open buttons stay.
 
 ---
 
@@ -50,7 +109,14 @@ Status: pending
 
 - Depends on: 04-B.
 - Scope: represent open, normal, minimized, maximized and closed transitions
-  with small named functions and documented invariants.
+  with small named functions and documented invariants: a window state
+  (normal, minimized, maximized) and its floating shape to restore, plus
+  `GUI_SetWindowZ(id, pos)` (0 is the front, after `Win_SetZ` in `simpler`),
+  `GUI_GetWindowZ(id)` and the count of open windows. At the user's request
+  a minimized window goes to the back, so the next window takes the focus
+  (as in `simpler`); restored, it comes back in front.
+- Smoke: no visible change yet (the transitions are reached by the buttons
+  of 04-D and 04-E); the tests drive them.
 - Accept: close frees the slot and invalid focus/overlay references are cleared.
 - Verify: trace every legal transition and reject invalid ones harmlessly.
 
@@ -59,8 +125,15 @@ Status: pending
 Status: pending
 
 - Depends on: 04-C.
-- Scope: make the existing minimize icon interactive, skip minimized content
-  callbacks and provide a small restore strip/menu.
+- Scope: make the existing arrow icon of the title panel open the window
+  menu (an overlay under it) with Minimize, skip minimized content
+  callbacks and add the window bar (`GUI_WindowBar`): a `GUI_TabStrip` with
+  one tab per open window, in opening order (each window keeps an opening
+  counter: slots in `window_s` are reused). A minimized window's tab is
+  dimmed (a flag in `GUI_Tab`). A click on a tab restores the window or
+  brings it to the front; on the front window it minimizes it.
+- Smoke: Minimize in every window's menu; the window bar fills the
+  left of the bottom bar, after the "Opens above" dropdown until 04-G.
 - Accept: restoring returns the prior geometry and raises the window.
 - Verify: minimize focused/background windows and restore them in another order.
 
@@ -71,8 +144,47 @@ Status: pending
 - Depends on: 04-C.
 - Scope: maximize to the provided GUI limits, preserve floating geometry and
   restore it on unmaximize.
+- Smoke: Maximize/Unmaximize in the window menu, under Minimize, and a
+  double click on the title; a maximized window fills the area between the global tabs' strip and the
+  bottom bar (the limits passed to `GUI_UpdateAndDrawWindows`).
 - Accept: resizing the application while maximized recomputes valid geometry.
 - Verify: maximize, resize the app, unmaximize and compare restored bounds.
+
+## Subtask 04-G — Add the window bar menu
+
+Status: pending
+
+- Depends on: 04-D, 04-E.
+- Scope: a right click on a tab of `GUI_TabStrip` (reported to the caller,
+  as a click is); the window bar opens on it a menu (overlay) with Front,
+  Minimize/Restore, Maximize/Unmaximize and Close for that window.
+- Smoke: the menu opens above the window bar; the "Opens above" dropdown
+  goes away and the window bar takes its place.
+- Accept: each item acts on the window of the clicked tab only; a left click
+  keeps its 04-D behavior.
+- Verify: right click the tabs of a front, a back and a minimized window and
+  use every item.
+
+## Subtask 04-H — Add the window manager
+
+Status: pending
+
+- Depends on: 04-G.
+- Scope: `GUI_WindowManager(box, &manager)`, a library control drawn where
+  the caller wants (in the smoke, inside its own window). A `GUI_TabView`
+  with two tabs: Order lists the windows front to back, each row with Front,
+  Up, Down and Back (`GUI_SetWindowZ`) and a click on the name selects it;
+  Properties shows the selected window with Minimize/Restore,
+  Maximize/Unmaximize and Close. Docking and monitor properties come with
+  tasks 07 and 12. In `examples/smoke.c`, a Windows menu lists the windows
+  by z-order (a click brings one to the front) and ends with "Reorder and
+  edit windows...", which opens the manager window or raises it.
+- Smoke: the Windows menu replaces the "Opens below" dropdown of the top
+  bar; the Window manager window opens on the right of the desktop.
+- Accept: the order shown is the z-order after every move; minimized
+  windows are listed and can be restored from Properties.
+- Verify: move the back window to the front and back again, and move a
+  middle window up and down, checking the z-order each time.
 
 ## Subtask 04-F — Harden window z-order and input handling
 
@@ -82,7 +194,7 @@ Status: pending
   or wheel input (#49, see the note under
   [05](05-focus-routing.md)). Pending: minimized windows.
 
-- Depends on: 04-D, 04-E.
+- Depends on: 04-D, 04-E, 04-G, 04-H (done last, after them).
 - Scope: ensure raise, close, minimize, overlays and active drags update target
   and z-order consistently during the same frame.
 - Accept: covered or minimized windows cannot consume pointer/control input.

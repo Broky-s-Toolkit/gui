@@ -45,6 +45,10 @@ directory: `art/broky/fnt` and `art/broky/ico` (`src/global.h`). Put an `art/`
 directory (a copy or a link to `$GUI/art`) next to or above your executable;
 `InitArtWorkingDirectory()` changes to the directory that contains it.
 
+Art made by an agent goes in `art/broky/ai` (icons in `art/broky/ai/ico`),
+never in `art/broky/ico`: it is a placeholder, to be replaced by hand-made
+art later.
+
 To use your own icon, cursor or font, assign it into the setup after loading
 (see [current-behavior.md](current-behavior.md#state-ownership)): the setup
 then owns it and unloads it; the asset it replaced is yours to unload.
