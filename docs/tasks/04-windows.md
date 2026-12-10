@@ -25,6 +25,7 @@ subtasks below):
   none) and a `GUI_Tab` can be `dimmed`.
 - The manager does not list its own window: a click on it would raise its
   window and move the rows under the mouse.
+- A minimized window's tab is darker, its text still readable.
 - The tab strip is as tall as a line of text plus the border (30 px with
   the default font), and buttons and tabs center the capitals vertically.
 
@@ -38,8 +39,8 @@ Each subtask adds its part to `examples/smoke.c` (its "Smoke" line):
 +--------------------------------------------------------------------------+
 | [Home] [Counters] [About]                       (global tabs: desktop)   |
 |                                                                          |
-|        +-[icon] Tabs ----------[x][_][#]+                                |
-|        | ...                            |   +- Scroll ------[x][_][#]+   |
+|        +-[icon] Tabs -------------[x]+                                   |
+|        | ...                    [v] |   +- Scroll ---------[x]+        |
 |        +--------------------------------+   | ...                    |   |
 |                                             +------------------------+   |
 +--------------------------------------------------------------------------+
@@ -47,8 +48,9 @@ Each subtask adds its part to `examples/smoke.c` (its "Smoke" line):
 +--------------------------------------------------------------------------+
 ```
 
-- Title panel of each window: close `[x]`, minimize `[_]` (04-D) and
-  maximize `[#]` (04-E).
+- Title panel of each window: close `[x]` and, under it, the arrow `[v]`
+  (the existing "minimize" icon), which opens the window menu: Minimize
+  (04-D) and Maximize/Unmaximize (04-E), for now. No new icon is needed.
 - Bottom bar: the window bar on the left, in opening order; `(Buttons)` is a
   minimized window, dimmed. A right click opens its menu above (04-G). It
   replaces the "Opens above" dropdown, which only showed a list opening
@@ -123,13 +125,14 @@ Status: pending
 Status: pending
 
 - Depends on: 04-C.
-- Scope: make the existing minimize icon interactive, skip minimized content
+- Scope: make the existing arrow icon of the title panel open the window
+  menu (an overlay under it) with Minimize, skip minimized content
   callbacks and add the window bar (`GUI_WindowBar`): a `GUI_TabStrip` with
   one tab per open window, in opening order (each window keeps an opening
   counter: slots in `window_s` are reused). A minimized window's tab is
   dimmed (a flag in `GUI_Tab`). A click on a tab restores the window or
   brings it to the front; on the front window it minimizes it.
-- Smoke: the minimize button works in every window; the window bar fills the
+- Smoke: Minimize in every window's menu; the window bar fills the
   left of the bottom bar, after the "Opens above" dropdown until 04-G.
 - Accept: restoring returns the prior geometry and raises the window.
 - Verify: minimize focused/background windows and restore them in another order.
@@ -141,8 +144,8 @@ Status: pending
 - Depends on: 04-C.
 - Scope: maximize to the provided GUI limits, preserve floating geometry and
   restore it on unmaximize.
-- Smoke: a maximize button in each window's title panel, next to minimize;
-  a maximized window fills the area between the global tabs' strip and the
+- Smoke: Maximize/Unmaximize in the window menu, under Minimize, and a
+  double click on the title; a maximized window fills the area between the global tabs' strip and the
   bottom bar (the limits passed to `GUI_UpdateAndDrawWindows`).
 - Accept: resizing the application while maximized recomputes valid geometry.
 - Verify: maximize, resize the app, unmaximize and compare restored bounds.
