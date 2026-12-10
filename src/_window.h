@@ -78,14 +78,12 @@ GUI_Window GUI_MakeEmptyWindow(void)
 // < END CONSTRUCTORS
 
 // > WINDOW CONTROLS
-// The window whose menu is open (overlay draw calls take no arguments)
-static int GUI_WINDOW_PANEL_MENU = 0;
-
 // Menu of the title panel's arrow, under the arrow and ending at its right
-// edge: Minimize and Maximize (Unmaximize when maximized)
+// edge: Minimize and Maximize (Unmaximize when maximized). The arrow's click
+// brought its window to the front: the menu acts on the front window.
 static void GUI_WindowPanelMenu(void)
 {
-    GUI_Window *window      = GUI_GetWindow(GUI_WINDOW_PANEL_MENU);
+    GUI_Window *window      = GUI_GetWindowByZindex(0);
     EGUI_Font font          = GUI_GetFont();
     float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
     float row_h             = GUI_LineControlHeight(font);
@@ -135,7 +133,6 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
         else            GUI_OverlayOpenFor(window);
     }
     if (GUI_OverlayOpenedBy(window)) {
-        GUI_WINDOW_PANEL_MENU = window->id;
         GUI_OverlaySetDrawCall(just_clicked, window->colors, GUI_WindowPanelMenu);
         GUI_OverlaySetOwnerShape(RectFromVector2(position_menu, icon_sm_width, icon_sm_width));
     }

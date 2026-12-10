@@ -14,22 +14,6 @@
 // GUI_TabView runs only the contents callback of the selected tab, in the
 // caller's layer (inside a window, or outside the windows), like an overlay
 // draw call. Nothing is retained between frames but GUI_Tabs itself.
-typedef struct {
-    const char      *label;             // NULL: icon only
-    Texture2D       *icon;              // NULL: label only
-    void            (*contents)(void);  // Draws the tab contents; only the selected tab runs
-    bool            dimmed;             // Drawn faded (a minimized window in the window bar)
-} GUI_Tab;
-
-typedef struct {
-    int             *selected;          // Index of the selected tab, owned by the caller
-    int             count;
-    const GUI_Tab   *tabs;
-    float           scroll;             // Horizontal scroll of the strip when the tabs do not fit
-    int             shown;              // Tab whose contents ran last; set by GUI_TabView
-    float           height;             // Height its contents took last frame: the panel grows to it
-    int             clicked;            // Tab clicked this frame (also the selected one), -1 if none; set by GUI_TabStrip
-} GUI_Tabs;
 
 // > INDEX
 float           GUI_TabStripHeight(EGUI_Font font);
@@ -105,6 +89,7 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
     Rectangle clip      = GUI_ControlShapeCut(strip, 0, 0, inside_window);
     int selected        = *tabs->selected;
     tabs->clicked       = -1;
+    tabs->right_clicked = -1;
 
     // Overflow: the wheel scrolls the strip (not the window), the selected tab stays visible
     float total = 0, selected_x = 0, selected_w = 0;
@@ -132,6 +117,7 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
         GUI_BASE_CONTROL_ACTIVATED(visible);
         if (is_active) *tabs->selected = i;
         if (is_active) tabs->clicked = i;
+        if (is_cursor_over && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) tabs->right_clicked = i;
         GUI_DrawTab((GUI_Box){ shape, box.opt }, &tabs->tabs[i], i == *tabs->selected, is_cursor_over, clip);
     }
     // Overflow: a horizontal scrollbar over the top of the tabs, as the window's vertical one
