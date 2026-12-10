@@ -252,7 +252,7 @@ Rectangle GUI_GridNextXn(int n)
     Rectangle result = {
         .x      = first.x,
         .y      = first.y,
-        .width  = first.width + last.width,
+        .width  = last.x + last.width - first.x,      // Every cell, from the first to the last
         .height = first.height
     };
     return result;
@@ -273,7 +273,7 @@ Rectangle GUI_GridNextYn(int n)
         .x      = first.x,
         .y      = first.y,
         .width  = first.width,
-        .height = first.height + last.height
+        .height = last.y + last.height - first.y     // Every cell, from the first to the last
     };
     return result;
 }
