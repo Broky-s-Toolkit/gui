@@ -1,6 +1,6 @@
 # Task 04 — Window lifecycle
 
-Status: in progress (2/8 done)
+Status: in progress (7/8 done; 04-F left)
 
 At the user's request (after #58) the task also gives the windows a place to
 minimize to and a way to reorder them, after the window manager of `simpler`
@@ -13,21 +13,34 @@ minimize to and a way to reorder them, after the window manager of `simpler`
 - in `examples/smoke.c`, a Windows menu built from the z-order, with a
   "Reorder and edit windows..." item that opens the manager in a window.
 
-Everything stays immediate-mode: the caller owns the bar and manager state
-(`GUI_WindowBarState`, `GUI_WindowManagerState`), as with `GUI_Tabs`. Both
-are library controls drawn in a box: the bar is not tied to the bottom of
-the screen.
+Everything stays immediate-mode. Both controls are drawn in a box the caller
+gives (`GUI_WindowBar(box)`, `GUI_WindowManager(box)`): the bar is not tied
+to the bottom of the screen. What they keep between frames is in `GUI_Temp`
+(`window_bar_tabs`; `window_manager_tabs`, `window_manager_tab`,
+`window_manager_window`), not in a struct of the app.
 
-Decisions taken while building it (in `window-manager-all`, split into the
-subtasks below):
+Decisions taken at the user's request while building it:
 
+- A minimized window goes to the back, so the next window takes the focus;
+  restored, it comes back in front.
+- The opening order is a list of ids in `GUI_State.open_list` (zero as
+  empty, as `z_index`), not a counter that keeps growing.
+- The title panel keeps close and its arrow; the arrow opens the window
+  menu (Minimize, Maximize/Unmaximize). There is no maximize button and no
+  new icon.
+- The menus act on the front window (`GUI_GetWindowByZindex(0)`): a click
+  on the arrow, or a right click on the bar, brings the window to the front
+  first, so no window id is stored for them.
 - `GUI_Tabs` reports `clicked` and `right_clicked` (the tab index, -1 for
-  none) and a `GUI_Tab` can be `dimmed`.
+  none) and a `GUI_Tab` can be `dimmed`: darker, its text still readable.
+- The actions shared by the bar's menu and the manager are an enum
+  (`EGUI_WindowDo`, with a label and an action each), called in the `if` of
+  their button (see [conventions](../conventions.md)).
 - The manager does not list its own window: a click on it would raise its
   window and move the rows under the mouse.
-- A minimized window's tab is darker, its text still readable.
-- The tab strip is as tall as a line of text plus the border (30 px with
-  the default font), and buttons and tabs center the capitals vertically.
+- Separate PRs on the way: buttons and tabs center one line of text and the
+  tab strip is as tall as a line (#62); up to 256 open windows (#60);
+  `GUI_GridNextXn`/`GUI_GridNextYn` take every cell (#68).
 
 ### The smoke demo when the task is done
 
@@ -52,14 +65,17 @@ Each subtask adds its part to `examples/smoke.c` (its "Smoke" line):
   (the existing "minimize" icon), which opens the window menu: Minimize
   (04-D) and Maximize/Unmaximize (04-E), for now. No new icon is needed.
 - Bottom bar: the window bar on the left, in opening order; `(Buttons)` is a
-  minimized window, dimmed. A right click opens its menu above (04-G). It
-  replaces the "Opens above" dropdown, which only showed a list opening
-  above; the pixel probe stays on the right.
+  minimized window, dimmed. A right click brings its window to the front
+  and opens its menu above (04-G). It replaces the "Opens above" dropdown,
+  which only showed a list opening above; the pixel probe stays on the
+  right.
 - Top bar: the Windows menu replaces the "Opens below" dropdown (04-H): the
   open windows front to back (`1  Tabs`, `2  Scroll`...; the front one in
   green, a click brings it to the front), then "Reorder and edit
   windows...", which opens the Window manager window with its Order and
   Properties tabs. The Open buttons stay.
+- The Tabs window draws its tabs in another theme (Abstractica), as its
+  first element.
 
 ---
 
@@ -101,7 +117,16 @@ Status: done (#56, `tests/window_open_raise.c`; "Open Buttons window" in
 
 ## Subtask 04-C — Make window lifecycle transitions explicit
 
-Status: pending
+Status: done (#61, `tests/window_lifecycle.c`)
+
+- Done: `GUI_Window.minimized`, `maximized` and `restore_shape`;
+  `GUI_MinimizeWindow`, `GUI_RestoreWindow`, `GUI_MaximizeWindow`,
+  `GUI_UnmaximizeWindow`, `GUI_SetWindowZ`, `GUI_GetWindowZ`,
+  `GUI_RaiseWindow` and `GUI_CountWindows` (`_window.h`). A minimized window
+  is not drawn, runs no contents, takes no input and goes to the back; a
+  maximized one fills the limits and does not move nor resize. Closing or
+  minimizing the front window clears the focus and the overlay (only the
+  front window's controls hold them). Ids that are not open are ignored.
 
 - Note: at the user's request, `GUI_RemoveWindow` already clears the window
   action, z-order slot, target and forced z-index, and a window closed from
@@ -122,7 +147,12 @@ Status: pending
 
 ## Subtask 04-D — Implement minimize and restore
 
-Status: pending
+Status: done (#63, `tests/window_buttons.c`, `tests/window_bar.c`)
+
+- Done: the arrow of the title panel opens the window menu with Minimize.
+  `GUI_WindowBar(box)` (`_window_manager.h`) draws a tab per window in
+  opening order (`GUI_State.open_list`, not a counter); a click restores a
+  minimized window, raises a back one or minimizes the front one.
 
 - Depends on: 04-C.
 - Scope: make the existing arrow icon of the title panel open the window
@@ -139,7 +169,11 @@ Status: pending
 
 ## Subtask 04-E — Implement maximize and unmaximize
 
-Status: pending
+Status: done (#64, `tests/window_buttons.c`)
+
+- Done: Maximize/Unmaximize in the window menu and a double click on the
+  title. The menu acts in the `if` of each button and is laid out with the
+  grid ([conventions](../conventions.md), written in this PR).
 
 - Depends on: 04-C.
 - Scope: maximize to the provided GUI limits, preserve floating geometry and
@@ -152,7 +186,16 @@ Status: pending
 
 ## Subtask 04-G — Add the window bar menu
 
-Status: pending
+Status: done (#66, `tests/window_bar.c`)
+
+- Done: `GUI_Tabs.right_clicked`. A right click on a tab brings its window
+  to the front (restored if minimized) and opens the menu under that tab
+  (above the bar at the bottom of the screen): Front, Minimize,
+  Maximize/Unmaximize and Close, from `EGUI_WindowDo`. The menu acts on the
+  front window, as the title panel's does (no `GUI_WINDOW_PANEL_MENU`). The
+  bar keeps a `GUI_Tabs` in `GUI_Temp` (`GUI_Tab` and `GUI_Tabs` moved to
+  `__core.h`). Different from the plan below: the right click does change
+  the z-order, so the menu has no Restore.
 
 - Depends on: 04-D, 04-E.
 - Scope: a right click on a tab of `GUI_TabStrip` (reported to the caller,
@@ -167,7 +210,14 @@ Status: pending
 
 ## Subtask 04-H — Add the window manager
 
-Status: pending
+Status: done (#67, `tests/window_manager.c`)
+
+- Done: `GUI_WindowManager(box)`, its state in `GUI_Temp`; each Order row is
+  laid out with the grid (the name on `GUI_GridNextXn(2)` of six columns).
+  Each window runs its contents once in the frame the manager reorders them
+  (the click raises the manager's window, so it is processed last: no copy
+  of the z-order is needed). In the smoke demo, `GUI_MakeManagerWindow()`
+  builds the manager window's options and the Windows menu opens it.
 
 - Depends on: 04-G.
 - Scope: `GUI_WindowManager(box, &manager)`, a library control drawn where
@@ -192,7 +242,7 @@ Status: pending
 
 - Note: a window covered by another one already takes no pointer, control
   or wheel input (#49, see the note under
-  [05](05-focus-routing.md)). Pending: minimized windows.
+  [05](05-focus-routing.md)); a minimized one takes none either (#61).
 
 - Depends on: 04-D, 04-E, 04-G, 04-H (done last, after them).
 - Scope: ensure raise, close, minimize, overlays and active drags update target
