@@ -35,7 +35,7 @@ Decisions taken at the user's request while building it:
   none) and a `GUI_Tab` can be `dimmed`: darker, its text still readable.
 - The actions shared by the bar's menu and the manager are an enum
   (`EGUI_WindowDo`, with a label and an action each), called in the `if` of
-  their button (see [conventions](../conventions.md)).
+  their button (see [conventions](../../conventions.md)).
 - The manager does not list its own window: a click on it would raise its
   window and move the rows under the mouse.
 - Separate PRs on the way: buttons and tabs center one line of text and the
@@ -173,7 +173,7 @@ Status: done (#64, `tests/window_buttons.c`)
 
 - Done: Maximize/Unmaximize in the window menu and a double click on the
   title. The menu acts in the `if` of each button and is laid out with the
-  grid ([conventions](../conventions.md), written in this PR).
+  grid ([conventions](../../conventions.md), written in this PR).
 
 - Depends on: 04-C.
 - Scope: maximize to the provided GUI limits, preserve floating geometry and
@@ -250,7 +250,7 @@ Status: done (`tests/window_input_frame.c`, no library change needed)
 
 - Note: a window covered by another one already takes no pointer, control
   or wheel input (#49, see the note under
-  [05](05-focus-routing.md)); a minimized one takes none either (#61).
+  [05](../05-focus-routing.md)); a minimized one takes none either (#61).
 
 - Depends on: 04-D, 04-E, 04-G, 04-H (done last, after them).
 - Scope: ensure raise, close, minimize, overlays and active drags update target
