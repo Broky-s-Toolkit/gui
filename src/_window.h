@@ -82,14 +82,14 @@ GUI_Window GUI_MakeEmptyWindow(void)
 static int GUI_WINDOW_PANEL_MENU = 0;
 
 // Menu of the title panel's arrow, under the arrow and ending at its right
-// edge: Minimize
+// edge: Minimize and Maximize (Unmaximize when maximized)
 static void GUI_WindowPanelMenu(void)
 {
     GUI_Window *window      = GUI_GetWindow(GUI_WINDOW_PANEL_MENU);
     EGUI_Font font          = GUI_GetFont();
     float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
     float row_h             = GUI_LineControlHeight(font);
-    const char *labels[]    = { "Minimize" };
+    const char *labels[]    = { "Minimize", window->maximized ? "Unmaximize" : "Maximize" };
     int count               = sizeof(labels) / sizeof(labels[0]);
     float width             = 0;
     for (int i = 0; i < count; i++)
@@ -109,7 +109,9 @@ static void GUI_WindowPanelMenu(void)
         else if (GUI_Button(row, labels[i], NULL)) done = i;
     }
     GUI_EndOverlay(list);
-    if (done == 0) GUI_MinimizeWindow(window->id);
+    if (done == 0)                              GUI_MinimizeWindow(window->id);
+    else if (done == 1 && window->maximized)    GUI_UnmaximizeWindow(window->id);
+    else if (done == 1)                         GUI_MaximizeWindow(window->id);
 }
 
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
@@ -269,10 +271,16 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     // Update cursor_over_gui
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;
 
-    // Maximized: fills the limits, no move nor resize
+    // Maximized: fills the limits, no move nor resize; a double click on the
+    // title maximizes or unmaximizes
     if (is_maximized) {
         window->shape           = limits;
         is_cursor_over_bottom   = false;
+    }
+    if (is_cursor_over_title && just_interacted && GUI_IsDoubleClick()) {
+        if (is_maximized)   GUI_UnmaximizeWindow(window->id);
+        else                GUI_MaximizeWindow(window->id);
+        just_interacted = false;
     }
 
     // Focus?
