@@ -57,7 +57,6 @@ GUI_Temp GUI_MakeTempDefault(void)
         .status                     = EGUI_Status_Off,
         .control_focus_ptr          = NULL,
         .control_focus_last         = NULL,
-        .control_focus_window       = GUI_NO_WIN,
         .focus_status               = { 0 },
         .opt                        = {
             .font                   = EGUI_Font_Default,

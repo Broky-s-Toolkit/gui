@@ -123,7 +123,7 @@ int main(void)
     Rectangle input_a = { shape_a.x + 20, 0, 100, ROW_H };
     input_a.y = GUI_GetWindow(WIN_A)->workspace.y + 5;
     Click(Center(input_a));
-    TEST_Expect("A's input focused", gui_temp.control_focus_ptr == text_a && gui_temp.control_focus_window == WIN_A);
+    TEST_Expect("A's input focused", gui_temp.control_focus_ptr == text_a);
 
     // Minimize A: not drawn, no contents, sent to the back, focus cleared
     GUI_MinimizeWindow(WIN_A);

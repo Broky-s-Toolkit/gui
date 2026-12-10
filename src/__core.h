@@ -386,7 +386,6 @@ typedef struct {
     Rectangle       owner_shape;        // Shape of the control that opened it (GUI_ButtonMenu), to place it
     bool            is_drawing;         // True if *function is being executed
     void            (*function)(void);  // Draw function
-    int             window_id;          // Window whose contents queued it (GUI_NO_WIN: outside)
 }  GUI_Overlay;
 
 // Text editing state of the focused input (GUI_Input)
@@ -407,7 +406,6 @@ typedef struct {
     // Globals
     EGUI_Status      status;
     void             *control_focus_ptr;            // Keeps track between frames if there is a focused control
-    int              control_focus_window;          // Window whose contents took the focus (GUI_NO_WIN: outside)
     void             *control_focus_last;           // Focused control at the end of the previous frame
     GUI_FocusStatus  focus_status;                  // Caret and blink of the focused input
     GUI_Opt          opt;
