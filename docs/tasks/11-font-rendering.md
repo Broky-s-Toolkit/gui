@@ -82,7 +82,7 @@ Status: pending
 
 ## Subtask 11-D — Pixel fonts at whole multiples
 
-Status: in progress (#PR)
+Status: in progress (#71)
 
 - Depends on: none (done first, at the user's request).
 - Scope: Unifont and raylib's built-in font are pixel fonts: they draw with
