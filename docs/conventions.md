@@ -26,6 +26,18 @@ Do not collect the answer to act later:
 
 Each of them adds a state that the immediate-mode call already gives you.
 
+An enum of actions is fine when several places call the same actions: the
+window bar's menu and the window manager both offer Front, Minimize,
+Maximize and Close (`EGUI_WindowDo` in `src/_window_manager.h`, with a label
+and an action for each). Even then, call the action in the `if`:
+
+```c
+for (int i = 0; i < EGUI_WindowDo_Count; i++) {
+    if (GUI_Button(GUI_MakeBoxColor(GUI_GridNextY(), colors), GUI_WindowDoLabel(window, i), NULL))
+        GUI_WindowDoAction(window, i);
+}
+```
+
 ## Lay out with the grid
 
 Place controls with the grid (`src/_grid.h`), not with rectangles computed
