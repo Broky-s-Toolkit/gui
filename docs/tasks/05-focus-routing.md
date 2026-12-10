@@ -6,7 +6,7 @@ Status: in progress (0/3 done)
 
 ## Subtask 05-A — Input precedence and the wheel
 
-Status: in progress
+Status: in progress (#72)
 
 - Note: at the user's request, #49 routes the mouse by window in
   `GUI_CheckCollisionCursorControl`: a control outside the windows does not
