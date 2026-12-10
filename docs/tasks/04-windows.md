@@ -1,6 +1,6 @@
 # Task 04 — Window lifecycle
 
-Status: in progress (7/8 done; 04-F left)
+Status: done
 
 At the user's request (after #58) the task also gives the windows a place to
 minimize to and a way to reorder them, after the window manager of `simpler`
@@ -238,7 +238,15 @@ Status: done (#67, `tests/window_manager.c`)
 
 ## Subtask 04-F — Harden window z-order and input handling
 
-Status: pending
+Status: done (`tests/window_input_frame.c`, no library change needed)
+
+- Done: three overlapping windows and an overlay, with the z-order changing
+  in the same frame as the input. Each click presses only the front window
+  under the mouse, also in quick succession; a window minimized or closed
+  just before a click does not take it, the window under it does;
+  minimizing or maximizing a window while it is moved ends the move; a
+  click on another window closes an open dropdown without selecting an item
+  and raises that window.
 
 - Note: a window covered by another one already takes no pointer, control
   or wheel input (#49, see the note under
