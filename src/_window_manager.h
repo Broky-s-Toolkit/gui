@@ -72,6 +72,10 @@ static void GUI_WindowBarMenu(void)
 {
     GUI_WindowBarTemp *bar  = &GUI_CTX.temp->window_bar;
     GUI_Window *window      = GUI_GetWindow(bar->menu_window);
+    if (window == NULL) {   // Closed while its menu was open
+        GUI_OverlayClose();
+        return;
+    }
     EGUI_Font font          = GUI_GetFont();
     float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
     float row_h             = GUI_LineControlHeight(font);
@@ -112,7 +116,13 @@ void GUI_WindowBar(GUI_Box box)
         return;
     }
 
-    GUI_Tabs tabs       = { &selected, count, list, bar->scroll, bar->shown, 0, -1, -1 };
+    GUI_Tabs tabs = {
+        .selected   = &selected,
+        .count      = count,
+        .tabs       = list,
+        .scroll     = bar->scroll,
+        .shown      = bar->shown,
+    };
     int front           = selected;
     GUI_TabStrip(box, &tabs);
     bar->scroll         = tabs.scroll;
@@ -125,20 +135,14 @@ void GUI_WindowBar(GUI_Box box)
         else                                    GUI_RaiseWindow(id);
     }
 
-    // A right click opens the menu at the mouse, on its tab
-    bool just_enabled = tabs.right_clicked >= 0;
-    if (just_enabled) {
+    if (tabs.right_clicked >= 0) {
         bar->menu_window    = ids[tabs.right_clicked];
-        bar->menu_owner     = (Rectangle){ GUI_CTX.temp->cursor_current.x, box.shape.y, 1, box.shape.height };
+        bar->menu_owner     = (Rectangle){ GUI_CTX.temp->cursor_current.x, box.shape.y, 0, box.shape.height };
         GUI_OverlayOpenFor(bar);
     }
     if (GUI_OverlayOpenedBy(bar)) {
-        if (GUI_GetWindow(bar->menu_window) == NULL) {
-            GUI_OverlayClose();     // Its window was closed
-        } else {
-            GUI_OverlaySetDrawCall(just_enabled, box.opt.colors, GUI_WindowBarMenu);
-            GUI_OverlaySetOwnerShape(bar->menu_owner);
-        }
+        GUI_OverlaySetDrawCall(tabs.right_clicked >= 0, box.opt.colors, GUI_WindowBarMenu);
+        GUI_OverlaySetOwnerShape(bar->menu_owner);
     }
 }
 #endif // IMPLEMENT_ALL
