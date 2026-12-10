@@ -387,6 +387,12 @@ typedef struct {
     void            (*function)(void);  // Draw function
 }  GUI_Overlay;
 
+// Window bar (GUI_WindowBar) between frames: its tab strip's scroll
+typedef struct {
+    float           scroll;             // Horizontal scroll of the strip when the tabs do not fit
+    int             shown;              // Tab of the front window last frame: the strip scrolls to it when it changes
+} GUI_WindowBarTemp;
+
 // Text editing state of the focused input (GUI_Input)
 typedef struct {
     void            *last_buffer;                   // Buffer that had the caret last
@@ -426,6 +432,7 @@ typedef struct {
     int                 window_target_id;           // Targeted window. SEE: UPDATE WINDOW TARGET ID inside _window.h
     bool                window_wheel_child;         // A child of the current window under the mouse takes the wheel (a multiline input with scroll): the window skips it
     EGUI_WindowAction   window_current_action;
+    GUI_WindowBarTemp   window_bar;                 // GUI_WindowBar between frames
 } GUI_Temp;
 
 typedef struct {

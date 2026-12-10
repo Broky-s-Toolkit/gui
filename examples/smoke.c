@@ -309,9 +309,6 @@ static GUI_WindowOpt TabsWindowOpt(void)
     return opt;
 }
 
-// Window bar (see the bottom bar): a tab per open window
-static GUI_WindowBarState window_bar;
-
 // Pixel probe (see the bottom bar)
 static int   probe_x, probe_y;
 static Color probe_color = BLACK;
@@ -411,7 +408,7 @@ int main(void)
             // Window bar: between the probe's square and its text
             float bar_strip_h = GUI_TabStripHeight(GUI_GetFont());
             GUI_WindowBar(GUI_MakeBox((Rectangle){ 205, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
-                screen_w - 540, bar_strip_h }), &window_bar);
+                screen_w - 540, bar_strip_h }));
 
             // Pixel probe: the GUI pixel under the mouse and its color (read
             // from the last frame), as text on the right and a square on the left
