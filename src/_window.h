@@ -82,34 +82,32 @@ GUI_Window GUI_MakeEmptyWindow(void)
 static int GUI_WINDOW_PANEL_MENU = 0;
 
 // Menu of the title panel's arrow, under the arrow and ending at its right
-// edge: Minimize
+// edge: Minimize and Maximize (Unmaximize when maximized)
 static void GUI_WindowPanelMenu(void)
 {
     GUI_Window *window      = GUI_GetWindow(GUI_WINDOW_PANEL_MENU);
     EGUI_Font font          = GUI_GetFont();
     float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
     float row_h             = GUI_LineControlHeight(font);
-    const char *labels[]    = { "Minimize" };
-    int count               = sizeof(labels) / sizeof(labels[0]);
-    float width             = 0;
-    for (int i = 0; i < count; i++)
-        width = FloatMax(width, GUI_MeasureAdjustedText(labels[i], font).x + border * 4);
+    const char *maximize    = window->maximized ? "Unmaximize" : "Maximize";
+    float width             = SnapFloat(GUI_MeasureAdjustedText("Unmaximize", font).x + border * 4);
 
-    GUI_BeginOverlay(false, true);
-    Rectangle owner         = GUI_CTX.temp->overlay.owner_shape;
-    Rectangle list          = { owner.x + owner.width - SnapFloat(width), owner.y + owner.height, SnapFloat(width), row_h * count };
-    Vector2 offset          = GUI_OverlayFitOffset(list);
-    list                    = AddRect(list, offset.x, offset.y, 0, 0);
-    int done                = -1;
-    // Drawn from the frame it opens; the click that opened it presses nothing
-    bool just_enabled       = GUI_OverlayWasJustEnabled();
-    for (int i = 0; i < count; i++) {
-        GUI_Box row = GUI_MakeBoxColor((Rectangle){ list.x, list.y + row_h * i, list.width, row_h }, GUI_OverlayColors());
-        if (just_enabled)                       GUI_DrawButton(row, labels[i], NULL, EGUI_ControlStatus_Default);
-        else if (GUI_Button(row, labels[i], NULL)) done = i;
-    }
+    GUI_BeginOverlay(false, false);
+        Rectangle owner         = GUI_CTX.temp->overlay.owner_shape;
+        Rectangle list          = { owner.x + owner.width - width, owner.y + owner.height, width, row_h * 2 };
+        Vector2 offset          = GUI_OverlayFitOffset(list);
+        list                    = AddRect(list, offset.x, offset.y, 0, 0);
+        EGUI_ThemeColor colors  = GUI_OverlayColors();
+
+        GUI_GridReset(list);
+        GUI_GridForY(row_h);
+        if (GUI_Button(GUI_MakeBoxColor(GUI_GridNextY(), colors), "Minimize", NULL))
+            GUI_MinimizeWindow(window->id);
+        if (GUI_Button(GUI_MakeBoxColor(GUI_GridNextY(), colors), maximize, NULL)) {
+            if (window->maximized)  GUI_UnmaximizeWindow(window->id);
+            else                    GUI_MaximizeWindow(window->id);
+        }
     GUI_EndOverlay(list);
-    if (done == 0) GUI_MinimizeWindow(window->id);
 }
 
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
@@ -269,10 +267,16 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     // Update cursor_over_gui
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;
 
-    // Maximized: fills the limits, no move nor resize
+    // Maximized: fills the limits, no move nor resize; a double click on the
+    // title maximizes or unmaximizes
     if (is_maximized) {
         window->shape           = limits;
         is_cursor_over_bottom   = false;
+    }
+    if (is_cursor_over_title && just_interacted && GUI_IsDoubleClick()) {
+        if (is_maximized)   GUI_UnmaximizeWindow(window->id);
+        else                GUI_MaximizeWindow(window->id);
+        just_interacted = false;
     }
 
     // Focus?

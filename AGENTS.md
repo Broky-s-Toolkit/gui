@@ -5,6 +5,8 @@
   sh run/build-linux.sh
   sh run/run-linux.sh
   ```
+- Write library code as in `docs/conventions.md`: act where the control
+  returns (immediate mode), lay out with the grid, indent Begin / End.
 - Every behavior change comes with a test that runs the real GUI
   (`sh run/test-linux.sh`, see `docs/testing.md`).
 - Never push to `main`. Every change goes through a pull request that the user
