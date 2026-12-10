@@ -114,3 +114,79 @@ int main(void)
 
 What each step does, and the controls and windows available, is in
 [current-behavior.md](current-behavior.md).
+
+## Pitfalls
+
+Mistakes seen in a real program that uses the library, and what to do
+instead.
+
+### Use the repository, not a copy of its files
+
+- Add it as a git submodule, pinned to a commit, and move the pin to update
+  (`git -C <path> checkout <commit>`). A hand-made copy of `src/` falls
+  behind without anyone noticing: fixes such as the centered text of buttons
+  and tabs never arrive.
+- Fetch the art too; `3rd/raylib` is only needed if you build raylib from it:
+
+  ```sh
+  git submodule add https://github.com/equilaterus/imKairos.git lib/gui
+  git -C lib/gui submodule update --init art/broky
+  ```
+
+- Do not change files inside the submodule: fix the library here, then move
+  the pin.
+
+### One font, few sizes
+
+- The library draws window titles, menus and its own controls with
+  `gui_setup.font`. If you pick another font for your own text, assign the
+  same one to `gui_setup.font` after `GUI_LoadSetupDefault()`; otherwise the
+  program shows two fonts.
+- Do not drop a font from the art to save space and fall back to
+  `EGUI_Font_GUI`: that is raylib's small bitmap font, the odd one out.
+- `EGUI_Font_Default` (Unifont) is a 16 px bitmap font: it is sharp only at
+  whole scales (1, 2) and small on large screens. `EGUI_Font_ShareTech` is a
+  smooth atlas that reads well at any scale.
+- Give your own text one or two sizes (as constants), not a size per call:
+  many sizes look like many fonts.
+
+### Windows: use the lifecycle API
+
+- Do not edit `GUI_CTX.state->z_index` or `force_z_index`. Use
+  `GUI_CountWindows`, `GUI_GetWindowZ`, `GUI_SetWindowZ`, `GUI_RaiseWindow`,
+  `GUI_MinimizeWindow`, `GUI_RestoreWindow`, `GUI_MaximizeWindow` and
+  `GUI_UnmaximizeWindow` (`src/_window.h`): they keep the focus, the overlay
+  and the opening order right.
+- Every window has the window menu on its title's arrow (Minimize,
+  Maximize) and maximizes with a double click on its title. A minimized
+  window is not drawn: give the user a way back, `GUI_WindowBar` or your own
+  list that calls `GUI_RestoreWindow` (`GUI_RaiseWindow` does not show a
+  minimized window).
+- If your program keeps its own maximized state (for example per monitor),
+  read `window->maximized` after `GUI_UpdateAndDrawWindows`, apply your own
+  maximize and clear it: otherwise the window fills the limits passed to
+  `GUI_UpdateAndDrawWindows`.
+
+### Lay out with the grid
+
+- Place controls with the grid (`src/_grid.h`), not with rectangles cut by
+  hand (`TakeTop`, `TakeLeft`... helpers): see
+  [conventions.md](conventions.md#lay-out-with-the-grid).
+- Rows of different heights stack: `GUI_GridForXY(0, h, 0)` then
+  `GUI_GridNextY()` for each one; `GUI_GridForXY(0, -min, keep)` takes the
+  room left, keeping `keep` at the bottom.
+- A row split in columns: `GUI_GridForCols(n, h)`, then `GUI_GridNextX()`
+  per cell; for unequal parts, take several cells with `GUI_GridNextXn(k)`
+  (a label and a field: 1 and 2 of 3 columns).
+- There is one grid. A helper that lays out a part of a row on its own grid
+  saves the caller's first and puts it back after:
+  `GUI_DrawState saved = GUI_GetDrawState(); GUI_GridReset(part); ...
+  GUI_SetDrawState(saved);` (`GUI_TabView` resets the grid to its panel).
+- Draw by hand only what is not a control: a video frame, a timeline, a
+  waveform.
+
+### Colors from the theme
+
+- Take colors from the theme (`GUI_GetThemeColors`, `EGUI_ThemeColor_*` for
+  controls), not raylib's constants (`GOLD`, `SKYBLUE`, `RED`...): those do
+  not change with the theme and clash with it.
