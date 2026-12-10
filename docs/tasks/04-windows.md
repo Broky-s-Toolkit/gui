@@ -13,8 +13,20 @@ minimize to and a way to reorder them, after the window manager of `simpler`
 - in `examples/smoke.c`, a Windows menu built from the z-order, with a
   "Reorder and edit windows..." item that opens the manager in a window.
 
-Everything stays immediate-mode: the caller owns the bar and manager structs,
-as with `GUI_Tabs`.
+Everything stays immediate-mode: the caller owns the bar and manager state
+(`GUI_WindowBarState`, `GUI_WindowManagerState`), as with `GUI_Tabs`. Both
+are library controls drawn in a box: the bar is not tied to the bottom of
+the screen.
+
+Decisions taken while building it (in `window-manager-all`, split into the
+subtasks below):
+
+- `GUI_Tabs` reports `clicked` and `right_clicked` (the tab index, -1 for
+  none) and a `GUI_Tab` can be `dimmed`.
+- The manager does not list its own window: a click on it would raise its
+  window and move the rows under the mouse.
+- The tab strip is as tall as a line of text plus the border (30 px with
+  the default font), and buttons and tabs center the capitals vertically.
 
 ### The smoke demo when the task is done
 
@@ -98,8 +110,9 @@ Status: pending
   with small named functions and documented invariants: a window state
   (normal, minimized, maximized) and its floating shape to restore, plus
   `GUI_SetWindowZ(id, pos)` (0 is the front, after `Win_SetZ` in `simpler`),
-  `GUI_GetWindowZ(id)` and the count of open windows. Minimized windows keep
-  their place in the z-order.
+  `GUI_GetWindowZ(id)` and the count of open windows. At the user's request
+  a minimized window goes to the back, so the next window takes the focus
+  (as in `simpler`); restored, it comes back in front.
 - Smoke: no visible change yet (the transitions are reached by the buttons
   of 04-D and 04-E); the tests drive them.
 - Accept: close frees the slot and invalid focus/overlay references are cleared.
