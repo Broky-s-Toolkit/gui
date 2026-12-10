@@ -551,20 +551,21 @@ bool GUI_ButtonMenuContents(int x, int x_end, int start_row, EGUI_ThemeColor col
     final_shape->x     += offset.x;
     final_shape->y     += offset.y;
     GUI_DrawShadow(*final_shape);
-    // Drawn from the frame it opens: the click that opened it is on its owner
-    int draw_row = start_row;
-    for (int item_index = 0; item_index < items->count; item_index++) {
-        if (item_index == selected_index) continue;
+    if (GUI_OverlayWasJustEnabled() == false) {
+        int draw_row = start_row;
+        for (int item_index = 0; item_index < items->count; item_index++) {
+            if (item_index == selected_index) continue;
 
-        const GUI_MenuItem *item = &items->elements[item_index];
-        Rectangle item_shape = GUI_GridBetween(x, draw_row, x_end, draw_row);
-        item_shape.x += offset.x;
-        item_shape.y += offset.y;
-        if (GUI_Button(GUI_MakeBoxColor(item_shape, colors), item->label, GUI_GetIconTexture(item->icon))) {
-            changed = *items->selected_value != item->value;
-            *items->selected_value = item->value;
+            const GUI_MenuItem *item = &items->elements[item_index];
+            Rectangle item_shape = GUI_GridBetween(x, draw_row, x_end, draw_row);
+            item_shape.x += offset.x;
+            item_shape.y += offset.y;
+            if (GUI_Button(GUI_MakeBoxColor(item_shape, colors), item->label, GUI_GetIconTexture(item->icon))) {
+                changed = *items->selected_value != item->value;
+                *items->selected_value = item->value;
+            }
+            draw_row++;
         }
-        draw_row++;
     }
     return changed;
 }
