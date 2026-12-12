@@ -212,6 +212,9 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->cursor_over_gui   = false;
     GUI_CTX.temp->cursor_current    = LimitVector2Rect(GetMousePosition(), GetScreenRect());
 
+    // Update last focused ptr
+    GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
+
     // The focus does not stay on a control the last frame did not draw
     // Note that scrolled-out input does not lose its focus, as intendeed.
     bool focus_drawn = GUI_CTX.temp->control_focus_drawn;
@@ -219,15 +222,14 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
         GUI_CTX.temp->control_focus_ptr = NULL;
 
     GUI_CTX.temp->control_focus_drawn = false;
-    GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
     GUI_CTX.temp->overlay.owner_drawn = false;
-
 
     // Double click (GUI_IsDoubleClick)
     GUI_Temp *temp              = GUI_CTX.temp;
     Vector2 cursor              = temp->cursor_current;
     temp->cursor_double_click   = false;
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        // TODO@dc: move fixed values to params
         temp->cursor_double_click   = GetTime() - temp->click_time < 0.4 &&
                                       fabsf(cursor.x - temp->click_position.x) < 4 &&
                                       fabsf(cursor.y - temp->click_position.y) < 4;
