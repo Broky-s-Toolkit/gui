@@ -428,7 +428,7 @@ typedef struct {
     EGUI_Status      status;
     void             *control_focus_ptr;            // Keeps track between frames if there is a focused control
     void             *control_focus_last;           // Focused control at the end of the previous frame
-    bool             control_focus_drawn;           // The focused control was drawn this frame; GUI_EndDraw drops the focus if not
+    bool             control_focus_drawn;           // The focused control was drawn this frame; the next GUI_BeginDraw drops the focus if not
     GUI_FocusStatus  focus_status;                  // Caret and blink of the focused input
     GUI_Opt          opt;
 

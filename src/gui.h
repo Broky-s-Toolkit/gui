@@ -212,8 +212,10 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->cursor_over_gui   = false;
     GUI_CTX.temp->cursor_current    = LimitVector2Rect(GetMousePosition(), GetScreenRect());
 
-    GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
+    // The focus does not stay on a control the last frame did not draw
+    if (!GUI_CTX.temp->control_focus_drawn) GUI_CTX.temp->control_focus_ptr = NULL;
     GUI_CTX.temp->control_focus_drawn = false;
+    GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
     GUI_CTX.temp->overlay.owner_drawn = false;
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         GUI_CTX.temp->control_focus_ptr = NULL;
@@ -244,12 +246,11 @@ void GUI_EndDraw(void)
     GUI_CTX.temp->cursor_last = GUI_CTX.temp->cursor_current;
     // An overlay whose owner was not drawn this frame closes: it would stay
     // as an area that is not drawn but covers what is under it
-    GUI_Overlay *overlay = &GUI_CTX.temp->overlay;
-    if (overlay->closing || (overlay->id_ptr != NULL && !overlay->owner_drawn)) GUI_OverlayClose();
+    bool closing        = GUI_CTX.temp->overlay.closing;
+    bool open           = GUI_CTX.temp->overlay.id_ptr != NULL;
+    bool owner_drawn    = GUI_CTX.temp->overlay.owner_drawn;
+    if (closing || (open && !owner_drawn)) GUI_OverlayClose();
     GUI_DrawOverlay();
-    // Nor does the focus stay on a control that was not drawn (after the
-    // overlay: its contents are drawn in it)
-    if (!GUI_CTX.temp->control_focus_drawn) GUI_CTX.temp->control_focus_ptr = NULL;
 
     Assert(GUI_CTX.temp->status == EGUI_Status_Drawing);
     GUI_CTX.temp->status = EGUI_Status_Ready;

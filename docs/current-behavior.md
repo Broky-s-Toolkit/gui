@@ -64,8 +64,8 @@ The caller owns three structs; the GUI keeps pointers to them in the static
   [_window.h:455-488](../src/_window.h#L455-L488)).
 - Focus is one pointer, `GUI_Temp.control_focus_ptr`, set by
   `GUI_BASE_CONTROL_FOCUSED` and cleared on every left press in
-  `GUI_BeginDraw`, and in `GUI_EndDraw` when the focused control was not
-  drawn that frame (`GUI_Temp.control_focus_drawn`) ([_controls.h:72-89](../src/_controls.h#L72-L89),
+  `GUI_BeginDraw`, and also there when the last frame did not draw the
+  focused control (`GUI_Temp.control_focus_drawn`) ([_controls.h:72-89](../src/_controls.h#L72-L89),
   [gui.h:174-176](../src/gui.h#L174-L176)).
 
 State that lives outside these structs:
@@ -87,6 +87,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 2. `BeginTextureMode(state.buffer)`.
 3. `GUI_BeginDraw(cursor)`: asserts `Ready`, sets `Drawing`, resets
    `cursor_over_gui`, samples the mouse and drops focus on a left press
+   or when the last frame did not draw the focused control
    ([gui.h:165-177](../src/gui.h#L165-L177)).
 4. `GUI_UpdateAndDrawWindows(limits)`, which cleans the z-index, raises the
    clicked or forced window, picks the window under the cursor as target,
@@ -100,8 +101,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
    `limits` off their area, since a window over such a control takes its
    input. Controls drawn before step 4 are covered by the windows.
 6. `GUI_EndDraw`: stores the last cursor position, closes the overlay whose
-   owner was not drawn, draws the pending overlay (over everything), drops
-   the focus of a control that was not drawn and returns to `Ready`
+   owner was not drawn, draws the pending overlay (over everything) and
+   returns to `Ready`
    ([gui.h:186-193](../src/gui.h#L186-L193)). The application can call
    `GUI_DrawOverlay` between its own layers for more of them (see its
    comment in `_overlay.h`).

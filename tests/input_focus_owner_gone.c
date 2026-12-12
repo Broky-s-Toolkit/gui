@@ -50,12 +50,12 @@ int main(void)
     TEST_Type("ab");        Frame();
     TEST_ExpectString("typed while focused", text, "ab");
 
-    // The application stops drawing the input
+    // The application stops drawing the input for one frame; the next
+    // frame starts without the focus, so it comes back without it and the
+    // keys do not reach it
     show_input = false;     Frame();
-    TEST_Expect("focus dropped", gui_temp.control_focus_ptr == NULL);
-
-    // It comes back without the focus: the keys do not reach it
     show_input = true;      Frame();
+    TEST_Expect("focus dropped", gui_temp.control_focus_ptr == NULL);
     TEST_Type("x");         Frame();
     TEST_Expect("no focus when it comes back", gui_temp.control_focus_ptr != text);
     TEST_ExpectString("keys do not reach it", text, "ab");

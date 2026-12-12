@@ -41,8 +41,10 @@ Status: done
   and the window bar menu) all call `GUI_OverlaySetDrawCall` every frame
   while it is open, so that call marks the owner as drawn. The focused
   control marks itself in `GUI_BASE_CONTROL_FOCUSED` (and where the wheel
-  focuses a multiline input). `GUI_EndDraw` drops the focus after drawing
-  the overlay, since its contents are drawn there. The manual clean-ups in
+  focuses a multiline input), and the next `GUI_BeginDraw` drops the focus
+  when it was not: the overlay can be drawn after each window, at the end
+  or between the application's layers, so the check does not depend on
+  where it is drawn. The manual clean-ups in
   `GUI_TabView` and `GUI_ForgetWindow` stay: they act in the frame of the
   change.
 
