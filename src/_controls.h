@@ -142,19 +142,30 @@ void GUI_DrawBorders(Rectangle shape, Color dark, Color light, float border, boo
     }
 }
 
+// Scale a font draws with at the GUI `scale`: a pixel font keeps whole
+// multiples of its size, so the point filter keeps its pixels square
+static float GUI_FontDrawScale(const GUI_FontSetup *setup, float scale)
+{
+    float result = setup->scale * scale;
+    if (setup->pixel_font) {
+        result = fmaxf(1.0f, SnapFloat(result));
+    }
+    return result;
+}
+
 void GUI_DrawAdjustedTextEx(const char* text, Vector2 position, Color tint, float scale, EGUI_Font font)
 {
     GUI_State *state        = GUI_CTX.state;
     GUI_FontSetup *setup    = GUI_GetFontSetup(font);
     Font font_asset         = GUI_GetFontAsset(font);
-    float font_scaled       = (float)font_asset.baseSize * setup->scale * scale;
+    float font_scaled       = (float)font_asset.baseSize * GUI_FontDrawScale(setup, scale);
     Vector2 delta_scaled    = Vector2Scale(setup->delta, state->scale);
     Vector2 position_final  = Vector2Add(position, delta_scaled);
     position_final.x        = SnapFloat(position_final.x);
     position_final.y        = SnapFloat(position_final.y);
 
     if (setup->atlas.ready) {
-        GUI_DrawFontAtlasText(&setup->atlas, text, position_final, tint, setup->scale * scale, setup->spacing);
+        GUI_DrawFontAtlasText(&setup->atlas, text, position_final, tint, GUI_FontDrawScale(setup, scale), setup->spacing);
         return;
     }
 
@@ -166,11 +177,11 @@ Vector2 GUI_MeasureText(const char* text, EGUI_Font font, float scale)
     GUI_FontSetup* setup    = GUI_GetFontSetup(font);
 
     if (setup->atlas.ready) {
-        return GUI_MeasureFontAtlasText(&setup->atlas, text, setup->scale * scale, setup->spacing);
+        return GUI_MeasureFontAtlasText(&setup->atlas, text, GUI_FontDrawScale(setup, scale), setup->spacing);
     }
 
     Font font_asset         = GUI_GetFontAsset(font);
-    float font_scaled       = (float)font_asset.baseSize * setup->scale * scale;
+    float font_scaled       = (float)font_asset.baseSize * GUI_FontDrawScale(setup, scale);
     return MeasureTextEx(font_asset, text, font_scaled, setup->spacing);
 }
 
@@ -192,7 +203,7 @@ float GUI_LineControlHeight(EGUI_Font font)
 static Vector2 GUI_TextCapInk(EGUI_Font font)
 {
     GUI_FontSetup *setup    = GUI_GetFontSetup(font);
-    float scale             = setup->scale * GUI_CTX.state->scale;
+    float scale             = GUI_FontDrawScale(setup, GUI_CTX.state->scale);
 
     if (setup->atlas.ready) {
         GUI_FontGlyph glyph = setup->atlas.glyphs['H'];
