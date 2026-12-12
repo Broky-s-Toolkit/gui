@@ -216,7 +216,7 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
 
     // The focus does not stay on a control the last frame did not draw
-    // Note that scrolled-out input does not lose its focus, as intendeed.
+    // Note that scrolled-out input does not lose its focus, as intended.
     bool focus_drawn = GUI_CTX.temp->control_focus_drawn;
     if (!focus_drawn || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         GUI_CTX.temp->control_focus_ptr = NULL;
