@@ -100,6 +100,7 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     \
     /* Focused control */                                       \
     bool is_focused = GUI_CTX.temp->control_focus_ptr == value; \
+    if (is_focused) GUI_CTX.temp->control_focus_drawn = true;   \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
 
@@ -924,6 +925,7 @@ void GUI_Input(
         GUI_CTX.temp->window_wheel_child = true;
     if (wheel_child && GetMouseWheelMove() != 0.0f && !is_focused) {
         GUI_CTX.temp->control_focus_ptr = owner;
+        GUI_CTX.temp->control_focus_drawn = true;
         is_focused                      = true;
         just_focused                    = true;
     }

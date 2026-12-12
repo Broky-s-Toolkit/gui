@@ -58,6 +58,7 @@ GUI_Temp GUI_MakeTempDefault(void)
         .status                     = EGUI_Status_Off,
         .control_focus_ptr          = NULL,
         .control_focus_last         = NULL,
+        .control_focus_drawn        = false,
         .focus_status               = { 0 },
         .opt                        = {
             .font                   = EGUI_Font_Default,
@@ -211,16 +212,24 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->cursor_over_gui   = false;
     GUI_CTX.temp->cursor_current    = LimitVector2Rect(GetMousePosition(), GetScreenRect());
 
+    // Update last focused ptr
     GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+
+    // The focus does not stay on a control the last frame did not draw
+    // Note that scrolled-out input does not lose its focus, as intended.
+    bool focus_drawn = GUI_CTX.temp->control_focus_drawn;
+    if (!focus_drawn || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         GUI_CTX.temp->control_focus_ptr = NULL;
-    }
+
+    GUI_CTX.temp->control_focus_drawn = false;
+    GUI_CTX.temp->overlay.owner_drawn = false;
 
     // Double click (GUI_IsDoubleClick)
     GUI_Temp *temp              = GUI_CTX.temp;
     Vector2 cursor              = temp->cursor_current;
     temp->cursor_double_click   = false;
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        // TODO@dc: move fixed values to params
         temp->cursor_double_click   = GetTime() - temp->click_time < 0.4 &&
                                       fabsf(cursor.x - temp->click_position.x) < 4 &&
                                       fabsf(cursor.y - temp->click_position.y) < 4;
@@ -239,7 +248,12 @@ void GUI_ResetStyleDefaults(void)
 void GUI_EndDraw(void)
 {
     GUI_CTX.temp->cursor_last = GUI_CTX.temp->cursor_current;
-    if (GUI_CTX.temp->overlay.closing) GUI_OverlayClose();
+    // An overlay whose owner was not drawn this frame closes: it would stay
+    // as an area that is not drawn but covers what is under it
+    bool closing        = GUI_CTX.temp->overlay.closing;
+    bool open           = GUI_CTX.temp->overlay.id_ptr != NULL;
+    bool owner_drawn    = GUI_CTX.temp->overlay.owner_drawn;
+    if (closing || (open && !owner_drawn)) GUI_OverlayClose();
     GUI_DrawOverlay();
 
     Assert(GUI_CTX.temp->status == EGUI_Status_Drawing);
