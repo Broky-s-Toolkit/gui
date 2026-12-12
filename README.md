@@ -1,32 +1,49 @@
-# Broky's Game Toolkit - Overview
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Broky-s-Toolkit/art/d2139d0b26f030b03e8f38779d0324786af39b8a/ai/imkairos.png" alt="imKairos" width="720">
+</p>
 
-EN: [Installation guide](https://thescienceofcode.com/raylib-vscode-c-cpp-debug/).
-ES: [Guía de instalacion](https://thescienceofcode.com/es/raylib-vscode-c-cpp-debug/)
+# Broky's Game Toolkit
 
-Use the GUI in your program: see [docs/integration.md](docs/integration.md).
-Custom mouse cursors: see [docs/cursors.md](docs/cursors.md).
+A toolkit for making games in C99 on top of raylib: readable code that tells a story.
+**It's not an engine. It's not complicated. It's a toolkit.**
 
-## IDE
+## 🚀 Getting Started
 
-* VSCode:
-  * Tasks already created.
-  * dev/dc/settings.json contains some experimental settings for the IDE.
-* CLion:
-  * Build/run uses the scripts in `run/`.
-  * Debugger files.
-  * Tasks.
-  * .idea/settings contain a settings backup ready to set yor env.
-  * .idea/editor.xml (remove?)
-  * .idea/colorScheme contains color schemes that you can import. (**Settings/Editor/Color Schemes**)
+Set up raylib and your IDE first:
+
+* EN: [Installation guide](https://thescienceofcode.com/raylib-vscode-c-cpp-debug/)
+* ES: [Guía de instalación](https://thescienceofcode.com/es/raylib-vscode-c-cpp-debug/)
+* SteamOS: [docs/install/steamos.md](docs/install/steamos.md)
+
+Clone with the submodules (art and raylib), then build, run and test with the scripts in `run/`:
+
+```bash
+git clone --recurse-submodules https://github.com/equilaterus/imKairos.git
+sh run/build-linux.sh
+sh run/run-linux.sh
+sh run/test-linux.sh
+```
+
+## 📚 Documentation
+
+| Topic                     | Document                                             |
+| ------------------------- | ---------------------------------------------------- |
+| Use the GUI in a program  | [docs/integration.md](docs/integration.md)           |
+| Custom mouse cursors      | [docs/cursors.md](docs/cursors.md)                   |
+| Writing library code      | [docs/conventions.md](docs/conventions.md)           |
+| Tests                     | [docs/testing.md](docs/testing.md)                   |
+| Current GUI behavior      | [docs/current-behavior.md](docs/current-behavior.md) |
+| Dependencies outside raylib | [docs/dependencies.md](docs/dependencies.md)     |
+| Backlog                   | [docs/tasks/](docs/tasks/README.md)                  |
 
 ## 🧱 Project Structure
 
 **Folders use 3-letter prefixes:**
 
 ```
-art     assets
+art     assets (art/broky is a submodule)
 bin     dbg-OS / rel-OS builds (linux/win)
-lib     internal libraries (3rd subfolder for externals)
+3rd     external libraries (raylib submodule, stb_truetype)
 src     source code
 run     build / execution scripts (TODO: migrate all build scripts here)
 tmp     temporary build folder
@@ -42,7 +59,22 @@ module/_other.h         other submodule
 module/module.h         module build entrypoint (.h with imports)
 ```
 
+## 🛠️ IDE
+
+* VSCode:
+  * Tasks already created.
+  * dev/dc/settings.json contains some experimental settings for the IDE.
+* CLion:
+  * Build/run uses the scripts in `run/`.
+  * Debugger files.
+  * Tasks.
+  * .idea/settings contain a settings backup ready to set your env.
+  * .idea/editor.xml (remove?)
+  * .idea/colorScheme contains color schemes that you can import. (**Settings/Editor/Color Schemes**)
+
 ---
+
+# Code Style
 
 ## 🌿 Philosophy
 
