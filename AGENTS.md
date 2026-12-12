@@ -36,3 +36,11 @@
 - Follow the backlog in `docs/tasks/` in order; do not implement later tasks
   early.
 - Keep notes for other agents in `docs/`, not in private agent memory.
+- Keep the user in sync with what you see: work in the user's checkout,
+  not in other clones or worktrees (a scratch copy only to read another
+  version, removed after). Commit to the pull request branches. When you
+  finish, check out a local `preview` branch, never pushed nor committed to:
+  `main` with every open pull request branch merged
+  (`git checkout -B preview origin/main && git merge --no-edit <branches>`),
+  so the editor shows all the work; tell the user which branch is checked
+  out and which pull requests it holds.
