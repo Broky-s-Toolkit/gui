@@ -1,10 +1,119 @@
-# Broky's Game Toolkit - Overview
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Broky-s-Toolkit/art/d2139d0b26f030b03e8f38779d0324786af39b8a/ai/imkairos.png" alt="ImKairos" width="720">
+</p>
 
-EN: [Installation guide](https://thescienceofcode.com/raylib-vscode-c-cpp-debug/).
-ES: [Guía de instalacion](https://thescienceofcode.com/es/raylib-vscode-c-cpp-debug/)
+# ImKairos
 
-Use the GUI in your program: see [docs/integration.md](docs/integration.md).
-Custom mouse cursors: see [docs/cursors.md](docs/cursors.md).
+A handmade immediate-mode GUI library written in C, on top of raylib.
+
+ImKairos brings the spirit of old-school desktop and game interfaces to modern development: expressive controls, simple drawing code, and direct access to the implementation.
+
+## Why ImKairos?
+
+**Im** stands for Immediate Mode. **Kairos** comes from the Greek *kairós* (καιρός), the right or opportune moment, personified in Greek mythology.
+
+Unlike *chrónos*, which refers to the passage of time, *kairós* is about the moment in which something happens.
+
+That is the idea behind immediate mode: every frame is its own present. The interface is expressed through ordinary C instructions, evaluated and drawn in that moment.
+
+The name also reflects the timing of its creation. ImKairos was built at a particular moment: late enough that the technology was no longer the obstacle, yet early enough that its core components still had to be written by hand, before AI made that work largely automatable. It was the right moment to understand the problem from the ground up.
+
+## Built by hand
+
+ImKairos reached its simplicity through experimentation and implementation, not by starting with an elaborate framework.
+
+Its core brings together immediate-mode controls, overlapping windows, drawing and hit testing in z-order, and a responsive grid for layouts. The goal is to make opening a window as straightforward as writing a line of C, while leaving the implementation open to exploration and modification.
+
+Programming starts with instructions, memory, sequence, selection and iteration. Abstractions should earn their place. The resulting code should be understandable to both humans and AI, without requiring either to decipher unnecessary layers.
+
+## Design principles
+
+- **Immediate mode:** describe the interface directly in C code as part of your frame loop.
+- **Handmade C99:** explicit state, simple control flow and minimal abstraction.
+- **Customizable:** build your own controls, layouts, themes and cursors.
+- **Reusable:** integrate the GUI into existing raylib projects without adopting an entire engine.
+
+## Direction
+
+The library is evolving toward a complete, lightweight GUI for interactive tools:
+
+- Windows, layouts and docking.
+- Scrollable panels and tabbed interfaces.
+- Text editing, selection, clipboard and multiline input.
+- Menus, dropdowns and reusable custom controls.
+- Configurable retro-inspired visual styles.
+
+See the [current behavior](docs/current-behavior.md) and [backlog](docs/tasks/README.md) for implementation status.
+
+## Contributing
+
+AI-assisted contributions are welcome. The code must still be understood, reviewed and owned by people.
+
+- Each pull request must contain fewer than 200 lines of direct source-code changes (additions and deletions combined).
+- Keep changes small, focused and independently reviewable.
+- Every code change must receive manual review for simplicity, clarity and elegance.
+- Follow the existing formatting and conventions; do not introduce abstractions just because they are easy to generate.
+
+## Getting started
+
+Set up raylib and your IDE first:
+
+* EN: [Installation guide](https://thescienceofcode.com/raylib-vscode-c-cpp-debug/)
+* ES: [Guía de instalación](https://thescienceofcode.com/es/raylib-vscode-c-cpp-debug/)
+* SteamOS: [docs/install/steamos.md](docs/install/steamos.md)
+
+Clone with the submodules (art and raylib), then build, run and test with the scripts in `run/`:
+
+```bash
+git clone --recurse-submodules https://github.com/equilaterus/imKairos.git
+cd imKairos
+sh run/build-linux.sh
+sh run/run-linux.sh
+sh run/test-linux.sh
+```
+
+## Documentation
+
+| Topic                     | Document                                             |
+| ------------------------- | ---------------------------------------------------- |
+| Use the GUI in a program  | [docs/integration.md](docs/integration.md)           |
+| Custom mouse cursors      | [docs/cursors.md](docs/cursors.md)                   |
+| Writing library code      | [docs/conventions.md](docs/conventions.md)           |
+| Tests                     | [docs/testing.md](docs/testing.md)                   |
+| Current GUI behavior      | [docs/current-behavior.md](docs/current-behavior.md) |
+| Dependencies outside raylib | [docs/dependencies.md](docs/dependencies.md)     |
+| Backlog                   | [docs/tasks/](docs/tasks/README.md)                  |
+
+## Project structure
+
+**Repository layout:**
+
+```
+art     assets (includes the art submodule)
+bin     dbg-OS / rel-OS builds (linux/win)
+3rd     external libraries (raylib submodule, stb_truetype)
+src     source code
+run     build, execution and test scripts
+examples interactive demonstrations
+tests    automated tests
+tmp     temporary build folder
+docs    documentation and conventions
+```
+
+### Source layout
+
+```
+src/global.h           shared includes and asset paths
+src/gui.h              public entry point and unity implementation
+src/__core.h           core types and context
+src/_controls.h        controls
+src/_grid.h            responsive grid
+src/_window.h          window lifecycle and rendering
+src/_overlay.h         overlays
+src/_tabs.h            tabs
+examples/smoke.c       interactive demonstration
+tests/                 automated GUI tests
+```
 
 ## IDE
 
@@ -15,424 +124,146 @@ Custom mouse cursors: see [docs/cursors.md](docs/cursors.md).
   * Build/run uses the scripts in `run/`.
   * Debugger files.
   * Tasks.
-  * .idea/settings contain a settings backup ready to set yor env.
-  * .idea/editor.xml (remove?)
+  * .idea/settings contain a settings backup ready to set your env.
   * .idea/colorScheme contains color schemes that you can import. (**Settings/Editor/Color Schemes**)
 
-## 🧱 Project Structure
+## Development philosophy
 
-**Folders use 3-letter prefixes:**
+Write code that tells a story. Prefer explicit data, small functions, meaningful names and simple control flow.
 
-```
-art     assets
-bin     dbg-OS / rel-OS builds (linux/win)
-lib     internal libraries (3rd subfolder for externals)
-src     source code
-run     build / execution scripts (TODO: migrate all build scripts here)
-tmp     temporary build folder
-```
+The library follows a C99-style procedural approach. The current build and test scripts compile with GCC using `-std=c17 -pedantic`.
 
-### src
+### Coding conventions
 
-```
-main.c                  entrypoint
-module/__core.h         module core
-module/_submodule.h     submodule
-module/_other.h         other submodule
-module/module.h         module build entrypoint (.h with imports)
-```
+| Kind | Example |
+| --- | --- |
+| Module | `GUI_` |
+| Type | `GUI_Window` |
+| Function | `GUI_DrawWindow()` |
+| Variable | `window_shape` |
+| Constant | `GUI_MAX_OPEN_WINS` |
 
----
+Use four-space indentation. Align consecutive declarations, assignments, member initializers and related fields as in the existing source. Function braces open on a new line; control-flow braces open on the same line. Indent code nested between Begin / End calls one level.
 
-## 🌿 Philosophy
+### Immediate-mode controls
 
-We are a group of old-school programmers writing a toolkit for making games.\
-The code must be very clear and simple, prioritizing **readability** above everything else.
-
-We are creating a toolkit that’s easy to use, like finding a 1989 floppy disk with a tool that lets you make games without being a professional.\
-**It’s not an engine. It’s not complicated. It’s a toolkit.**
-
----
-
-## 🎮 General Style
-
-- **Language:** C99 (no C++ stuff)
-- **Goal:** Readable code that tells a story.
-
----
-
-## ✏️ Naming Rules (Simple & Friendly)
-
-| Kind      | Example                                | Notes                      |
-| --------- | -------------------------------------- | -------------------------- |
-| Modules   | `Game_`, `GUI_`                        | Prefix with module name    |
-| Structs   | `Game_Character`                       | PascalCase + module prefix |
-| Functions | `Game_LoadLevel()`, `GUI_DrawWindow()` | Verb + clear noun          |
-| Variables | `player_speed`, `window_shape`         | lower\_snake\_case         |
-| Constants | `PLAYER_MAX_SPEED`, `GUI_MAX_WINDOWS`  | All caps                   |
-
-Readable beats fancy. If someone can guess what it does from the name — perfect.
-
----
-
-## 🧠 Example — Clear, Story-like Code
-
-Your code must look like an script.
+Controls draw and return their result in the same call. Act on it immediately instead of collecting events to process later.
 
 ```c
-// Abstract example
-bool Module_Function()
-{   // <- NEW LINE openning the function
-    // Human-readable instructions  = system mappings (computer-level operations)
-    // readable_camel_case            Module_PascalCaseFunction or PascalCaseFunction
-    MY_State *state                 = ComponentSystem_GetState();
-    bool is_active                  = ComponentSystem_IsActive();
-    Vector mouse                    = GetMousePosition();
+static int buttons_pressed = 0;
 
-    // Same here with a few values
-    float border                    = font_setup->border;
-    float scale                     = state->scale;
-    float color_change              = theme->color_change;
-    float bg_alpha                  = theme->bg_alpha;
-    // Transform and do your things
-    if (is_active) { // NO NEW LINE inside the function
-        ++border;
-        ++scale;
+static void ButtonsWindowContents(GUI_Window *window)
+{
+    (void)window;
+    static char label[32];
+    GUI_GridForY(30);
+    snprintf(label, sizeof(label), "Pressed: %d", buttons_pressed);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), label);
+    for (int i = 0; i < 10; i++)
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
+            buttons_pressed++;
+}
+```
+
+Source: [examples/smoke.c](examples/smoke.c).
+
+### Window options
+
+Use callback-based window contents and explicit configuration. The following constructor demonstrates the library's alignment style.
+
+```c
+static GUI_WindowOpt GUI_MakeManagerWindow(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(MANAGER_WINDOW_ID, ManagerWindowContents);
+    opt.title           = "Window manager";
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 235, 90, 560, 320 };
+    return opt;
+}
+```
+
+Source: [examples/smoke.c](examples/smoke.c).
+
+### State initialization
+
+Use designated initializers and explicit state ownership.
+
+```c
+GUI_State GUI_MakeStateDefault(Vector2 screen_max)
+{
+    GUI_State state = {
+        .buffer         = LoadRenderTexture((int)screen_max.x, (int)screen_max.y),
+        .scale          = 1.0f,
+        .force_z_index  = 0
+    };
+
+    // IMPORTANT: keep GUI buffer pixel-perfect
+    SetTextureFilter(state.buffer.texture, TEXTURE_FILTER_POINT);
+
+    for (int i = 0; i < GUI_MAX_OPEN_WINS; i++) {
+        state.window_s[i] = GUI_MakeEmptyWindow();
     }
-}
-
-// An actual example
-bool Game_CheckRingCollision(Game_Character* character_1, Game_Character* character_2, float radius)
-{
-    // Extract data
-    Vector2 center_1   = RectCenter(character_1->shape);
-    Vector2 center_2   = RectCenter(character_2->shape);
-    // Process
-    float distance     = Vector2Distance(center_1, center_2);
-    bool within_radius = distance < (radius * 2);
-    return within_radius;
-}
-```
-
-💡 **Why this works:**
-
-- Each step has meaning: you can “read” what’s happening.
-- Variable names express the logic — no need for extra comments.
-- Easy to tweak or reuse later.
-
-That’s the whole idea of the Abstractica style.
-
-**Another example:**
-
-```c
-// Let's start with this
-Vector2 GUI_MeasureAdjustedText_WORST(const char* text, EGUI_Font font)
-{
-    return Vector2Add(
-        (Vector2){
-            MeasureTextEx(GUI_GetFont(font), text,
-                GUI_GetFont(font).baseSize *
-                GUI_GetSetup()->font_setups[font].font_scale *
-                GUI_GetState()->scale,
-                GUI_GetSetup()->font_setups[font].font_spacing).x +
-            GUI_GetSetup()->font_setups[font].blink_delta.x *
-                GUI_GetState()->scale *
-                GUI_GetSetup()->font_setups[font].font_scale,
-
-            MeasureTextEx(GUI_GetFont(font), text,
-                GUI_GetFont(font).baseSize *
-                GUI_GetSetup()->font_setups[font].font_scale *
-                GUI_GetState()->scale,
-                GUI_GetSetup()->font_setups[font].font_spacing).y +
-            GUI_GetSetup()->font_setups[font].blink_delta.y *
-                GUI_GetState()->scale *
-                GUI_GetSetup()->font_setups[font].font_scale
-        },
-        Vector2Scale(
-            GUI_GetSetup()->font_setups[font].font_delta,
-            GUI_GetState()->scale
-        )
-    );
-}
-
-// Then make it more readable
-Vector2 GUI_MeasureAdjustedText_READABLE(const char* text, EGUI_Font font)
-{
-    // We are extracting data
-    GUI_FontSetup* setup    = &GUI_GetSetup()->font_setups[font];
-    GUI_State* state        = GUI_GetState();
-    Font font               = GUI_GetFont(font);
-
-    // But here looks clunky and hard to read
-    Vector2 result = {
-        MeasureTextEx(font, text, font.baseSize * setup->font_scale * state->scale, setup->font_spacing).x + setup->blink_delta.x * state->scale * setup->font_scale,
-        MeasureTextEx(font, text, font.baseSize * setup->font_scale * state->scale, setup->font_spacing).y + setup->blink_delta.y * state->scale * setup->font_scale
-    };
-
-    return Vector2Add(result, Vector2Scale(setup->font_delta, state->scale));
-}
-
-// And polish it!
-Vector2 GUI_MeasureAdjustedText(const char* text, EGUI_Font font)
-{
-    // Extract data
-    GUI_State *state        = GUI_CTX.state;
-    GUI_FontSetup* setup    = &GUI_GetSetup()->font_setups[font];
-    Font font               = GUI_GetFont(font);
-
-    // Process it
-    float font_scaled       = font.baseSize * setup->font_scale * state->scale;
-    Vector2 text_measure    = MeasureTextEx(font, text, font_scaled, setup->font_spacing);
-
-    // Results (or statements)
-    Vector2 result = {
-        text_measure.x + setup->blink_delta.x * state->scale * setup->font_scale,
-        text_measure.y + setup->blink_delta.y * state->scale * setup->font_scale
-    };
-
-    // Adjust
-    Vector2 delta_scaled = Vector2Scale(setup->font_delta, state->scale);
-    return Vector2Add(result, delta_scaled);
-}
-```
-
----
-
-## 🪄 Example — Creating a Custom Button
-
-Use macros to make reusable control logic while keeping the code readable.
-
-```c
-bool GUI_IconButton(Texture2D* texture2d, Vector2 position, float height, Color tint)
-{
-    Rectangle shape = RectFromVector2(position, height, height);
-
-    // Apply layout
-    GUI_MACRO_CONTROL_LAYOUT(shape);
-
-    // Control activated logic
-    GUI_BASE_CONTROL_ACTIVATED(shape);
-
-    // Draw icon
-    GUI_Icon(texture2d, position, height, tint);
-
-    return is_active;
-}
-```
-
-These macros automatically handle input, focus, and cursor logic, exposing a few useful statements (as shown in the next example: bool is_active = is_cursor_over && is_cursor_active).
-This allows us to simply return that value, clearly indicating that the button was activated.
-
----
-
-## 🧩 Reusable Macros — Extendable GUI Controls
-
-### GUI\_MACRO\_CONTROL\_ACTIVATED
-
-```c
-#define GUI_BASE_CONTROL_ACTIVATED(shape) \
-    bool is_activable       = GUI_CTX.temp.current_action == EGUI_ActionNone;           \
-    bool is_cursor_over    = GUI_CheckCollisionCursorControlCurrentWin(shape);        \
-    bool is_cursor_active  = is_activable && IsMouseButtonReleased(MOUSE_BUTTON_LEFT); \
-    bool is_active = is_cursor_over && is_cursor_active;     \
-    if (is_cursor_over) GUI_CTX.temp.cursor_over_gui = true; \
-```
-
-### GUI\_MACRO\_CONTROL\_FOCUSED
-
-```c
-#define GUI_BASE_CONTROL_FOCUSED(value, shape) \
-    bool is_activable       = GUI_CTX.temp.current_action == EGUI_ActionNone;    \
-    bool is_cursor_over    = GUI_CheckCollisionCursorControlCurrentWin(shape);  \
-    bool is_cursor_active  = is_activable && (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyEnterPressed()); \
-    bool just_focused = is_cursor_over && is_cursor_active;  \
-    if (just_focused) GUI_CTX.temp.control_focus_ptr = value;  \
-    bool is_focused = GUI_CTX.temp.control_focus_ptr == value; \
-    if (is_cursor_over) GUI_CTX.temp.cursor_over_gui = true; \
-```
-
-These macros make it easy to create new GUI elements that share consistent input logic. You can build on them without rewriting boilerplate every time.
-
-**We use macros** because they provide the same base code for your own controls **without requiring inheritance or complex abstractions** — you just use them directly. We designed them to be simple, readable, and extendable in a script-like fashion.
-
-We chose macros because:
-
-- They give you direct access to useful statements like **is_active** or **is_cursor_over**, which you can treat as events in your scripts.
-
-- You’re encouraged to **read and understand them** — we show you the actual code. If you’re building something inside our framework, **you should know how it works**.
-
-*Hide nothing. Customize **everything**.*
-
----
-
-## 🔢 Example — Enums and Meaningful Order
-
-```c
-typedef enum {
-    EGUI_Status_Default,
-    EGUI_Status_Collide,
-    EGUI_Status_Focused
-} GUI_ElementStatus;
-
-// EXAMPLE: Enum order matters
-typedef enum {
-    EGUI_Focus_Available,
-    EGUI_Focus_CanOverride,
-    EGUI_Focus_Granted
-} EGUI_Focus;
-
-// NOTE: define a function near the type instead of using it everywhere.
-//       Now, we know that the order matters for this Enum.
-bool FocusOverridable(EGUI_Focus focus)
-{
-    return focus <= EGUI_Focus_CanOverride;
-}
-```
-
-Keep related enums and helper functions close to each other.
-It tells the next developer how the logic flows and keeps meaning explicit.
-
----
-
-## 🏗️ Make Initialization Style
-
-```c
-typedef struct {
-    int             current_character;
-    int             alive_characters;
-    Camera2D        camera2D;
-    Game_Character  characters[CHARACTERS];
-} Game_State;
-
-Game_State Game_MakeState(void)
-{
-    Game_State state = {
-        .current_character = 0,
-        .alive_characters  = 2,
-        .camera2D = {
-            .offset   = (Vector2){ 0, 0 },
-            .target   = (Vector2){ 0, 0 },
-            .rotation = 0.0f,
-            .zoom     = 1.0f
-        },
-        .characters = {
-            (Game_Character){  0,  0, 10, 20, RED,    Vector2Zero(), 0 },
-            (Game_Character){ 10, 30, 10, 20, BLUE,   Vector2Zero(), 0 },
-            (Game_Character){ 50, 60, 10, 20, GREEN,  Vector2Zero(), 0 },
-            (Game_Character){ 80, 60, 10, 20, ORANGE, Vector2Zero(), 0 },
-        }
-    };
-
+    memset(state.z_index, 0, sizeof(state.z_index));
     return state;
 }
 ```
 
-This style shows everything clearly — easy to read, extend, and reason about.
+Source: [src/gui.h](src/gui.h).
 
----
+### Overlays and layout
 
-## 🌍 Global Context Setup
+Use the grid to place controls, and indent the contents of each Begin / End scope.
 
 ```c
-static struct {
-    Game_State          *state;
-    Game_WindowState    *win_state;
-} GAME_CTX = { 0 };
-
-void Game_SetContext(Game_State *state, Game_WindowState *win_state)
+static void GUI_WindowPanelMenu(void)
 {
-    GAME_CTX.state      = state;
-    GAME_CTX.win_state  = win_state;
+    GUI_Window *window      = GUI_GetWindowByZindex(0);
+    EGUI_Font font          = GUI_GetFont();
+    float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
+    float row_h             = GUI_LineControlHeight(font);
+    const char *maximize    = window->maximized ? "Unmaximize" : "Maximize";
+    float width             = SnapFloat(GUI_MeasureAdjustedText("Unmaximize", font).x + border * 4);
+
+    GUI_BeginOverlay(false, false);
+        Rectangle owner         = GUI_CTX.temp->overlay.owner_shape;
+        Rectangle list          = { owner.x + owner.width - width, owner.y + owner.height, width, row_h * 2 };
+        Vector2 offset          = GUI_OverlayFitOffset(list);
+        list                    = AddRect(list, offset.x, offset.y, 0, 0);
+        EGUI_ThemeColor colors  = GUI_OverlayColors();
+
+        GUI_GridReset(list);
+        GUI_GridForY(row_h);
+        if (GUI_Button(GUI_MakeBoxColor(GUI_GridNextY(), colors), "Minimize", NULL))
+            GUI_MinimizeWindow(window->id);
+        if (GUI_Button(GUI_MakeBoxColor(GUI_GridNextY(), colors), maximize, NULL)) {
+            if (window->maximized)  GUI_UnmaximizeWindow(window->id);
+            else                    GUI_MaximizeWindow(window->id);
+        }
+    GUI_EndOverlay(list);
 }
 ```
 
-Having a `SetContext()` function allows each arena or system to manage its own game state independently.\
-By combining **Make + SetContext**, components don’t need to know object lifetimes — an external manager handles that.
-Perfect for save/load systems or isolated simulations.
+Source: [src/_window.h](src/_window.h).
+
+Read [docs/conventions.md](docs/conventions.md) before adding controls or changing library code.
+
+## Unity build integration
+
+Include the implementation in exactly one translation unit, as in [examples/smoke.c](examples/smoke.c):
+
+```c
+#define IDE_SYNTAX_HL 0
+#define IMPLEMENT_ALL 1
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "3rd/stb_truetype.h"
+#include "global.h"
+#include "gui.h"
+```
+
+The public entry point is `src/gui.h`; it includes the core and the GUI submodules. `IMPLEMENT_ALL` enables the implementation sections. `IDE_SYNTAX_HL` disables the editor-only include path when explicitly defined as above.
+
+Add the repository root and `src/` to your include paths, link raylib, libm and pthread. See [docs/integration.md](docs/integration.md) for the complete initialization, frame loop, asset setup and cleanup.
 
 ---
 
-## 🧩 Raylib Extensions (Rayext)
-
-General-purpose helpers for Raylib integration: math, geometry, vector, and rect functions.
-
-Example:
-
-```c
-Rectangle RectFromVector2(Vector2 position, float w, float h)
-{
-    Rectangle result = { position.x, position.y, w, h };
-    return result;
-}
-```
-
-These don’t follow the `Module_Function()` naming style because they’re global utilities.
-Only subsystem-specific code (like GUI, Game, etc.) uses that prefix.
-
----
-
-## 🧪 Experimental Code (lab / lab\_\*)
-
-`lab.c` and `lab_{experiment}.c` are reserved for testing and prototyping new features.
-They don’t follow full standards — they’re playgrounds for ideas.
-
----
-
-## 🧱 Unity Build Integration
-
-In `common.h`, add new components with include guards by module:
-
-```c
-#ifndef INCLUDES_BASE_H
- #define INCLUDES_BASE_H
- #include <stdio.h>
- #include <string.h>
- #include <stdlib.h>
- #include <raylib.h>
- #include <rlgl.h>
- #include <raymath.h>
- #include "env.h"
- #include "rayext.h"
-
- #if defined(INCLUDE_GUI)
-  #include "gui_setup.h"
-  #include "gui_structs.h"
-  #include "gui.h"
- #endif
-
- #if defined(INCLUDE_GAME)
-  #include "game_structs.h"
-  #include "game_gui.h"
-  #include "game.h"
- #endif
-#endif
-```
-
-This makes it easy to reuse and import full modules when needed.
-
-**Example:** `game.h`
-
-```c
-#ifndef NON_EDITOR_BUILD
- #define NON_EDITOR_BUILD 0
- #define INCLUDE_GUI
- #include "common.h"
- #include "game_structs.h"
- #include "game_gui.h"
-#endif
-```
-
-This imports GUI but not `GAME` itself (since it’s the current module). The main file can bring all:
-
-```c
-#define NON_EDITOR_BUILD 1
-#define INCLUDE_GUI
-#define INCLUDE_GAME
-#include "common.h"
-#include "lab.h" // Experimental modules added separately
-```
-
----
-
-**Broky's Game Toolkit**
-*Keep it simple, keep it kind.*
+**ImKairos** — *Every frame is its own moment.*
