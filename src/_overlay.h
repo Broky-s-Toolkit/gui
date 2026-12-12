@@ -34,6 +34,7 @@ GUI_Overlay GUI_MakeOverlay(void)
         .final_shape        = (Rectangle){0,0,0,0},
         .owner_shape        = (Rectangle){0,0,0,0},
         .is_drawing         = false,
+        .closing            = false,
         .function           = NULL,
     };
     return overlay;
