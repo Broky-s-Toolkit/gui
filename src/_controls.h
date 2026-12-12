@@ -81,6 +81,7 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     bool is_active = is_cursor_over && is_cursor_active;        \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
+    if (is_cursor_over) GUI_InspectHover(shape, "Control", NULL, GUI_CTX.temp->opt); \
 
 #define GUI_BASE_CONTROL_FOCUSED(value, shape) \
     /* > GUI_BASE_CONTROL_ACTIVATED                                         */\
@@ -103,6 +104,7 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     if (is_focused) GUI_CTX.temp->control_focus_drawn = true;   \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
+    if (is_cursor_over) GUI_InspectHover(shape, "Control", NULL, GUI_CTX.temp->opt); \
 
 // < END BASE MACROS
 
@@ -495,6 +497,7 @@ bool GUI_Button(
 
     if (is_cursor_over)  status = EGUI_ControlStatus_Collide;
     if (cursor_active)   status = EGUI_ControlStatus_Focused;
+    if (is_cursor_over)  GUI_InspectHover(shape, "Button", text, box.opt);
     GUI_DrawButton(box, text, icon, status);
     // TODO@dc: improve colors DrawDebugRect(shape, ColorAlpha(is_cursor_over? RED : BLUE, 0.2));
     return is_active;
@@ -608,6 +611,8 @@ void GUI_DrawText(
 
 void GUI_Text(GUI_Box box, const char* text)
 {
+    if (GUI_CheckCollisionCursorControlWin(box.shape))
+        GUI_InspectHover(box.shape, "Text", text, box.opt);
     GUI_DrawText(box, text);
 }
 // < END TEXT
@@ -895,6 +900,7 @@ void GUI_Input(
     // Cursor
     if (is_cursor_over) {
         GUI_CTX.temp->cursor = EGUI_Cursor_Text;
+        GUI_InspectHover(shape, "Input", buffer, box.opt);
     }
 
     // Focus status
@@ -1276,6 +1282,7 @@ void GUI_Check(
     Rectangle shape = box.shape;
 
     GUI_BASE_CONTROL_FOCUSED(value, shape)
+    if (is_cursor_over) GUI_InspectHover(shape, "Check", *value ? on_txt : off_txt, box.opt);
 
     // Focused
     if (is_focused) {
