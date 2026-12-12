@@ -1,12 +1,12 @@
 # Task 05 — Focus and input routing
 
-Status: in progress (0/3 done)
+Status: in progress (2/3 done)
 
 ---
 
 ## Subtask 05-A — Input precedence and the wheel
 
-Status: in progress (#72)
+Status: done (#72)
 
 - Note: at the user's request, #49 routes the mouse by window in
   `GUI_CheckCollisionCursorControl`: a control outside the windows does not
@@ -35,7 +35,16 @@ Status: in progress (#72)
 
 ## Subtask 05-B — Drop the focus and the overlay of controls no longer drawn
 
-Status: pending
+Status: done
+
+- Note: the owners of an overlay (`GUI_ButtonMenu`, the window panel menu
+  and the window bar menu) all call `GUI_OverlaySetDrawCall` every frame
+  while it is open, so that call marks the owner as drawn. The focused
+  control marks itself in `GUI_BASE_CONTROL_FOCUSED` (and where the wheel
+  focuses a multiline input). `GUI_EndDraw` drops the focus after drawing
+  the overlay, since its contents are drawn there. The manual clean-ups in
+  `GUI_TabView` and `GUI_ForgetWindow` stay: they act in the frame of the
+  change.
 
 - Depends on: 05-A.
 - Scope: the focused control and the owner of the open overlay mark that

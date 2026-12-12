@@ -386,6 +386,7 @@ typedef struct {
     Rectangle       owner_shape;        // Shape of the control that opened it (GUI_ButtonMenu), to place it
     bool            is_drawing;         // True if *function is being executed
     bool            closing;            // Closes in GUI_EndDraw (the wheel); until then it covers what is under it
+    bool            owner_drawn;        // Its owner queued the draw call this frame; GUI_EndDraw closes it if not
     void            (*function)(void);  // Draw function
 }  GUI_Overlay;
 
@@ -427,6 +428,7 @@ typedef struct {
     EGUI_Status      status;
     void             *control_focus_ptr;            // Keeps track between frames if there is a focused control
     void             *control_focus_last;           // Focused control at the end of the previous frame
+    bool             control_focus_drawn;           // The focused control was drawn this frame; GUI_EndDraw drops the focus if not
     GUI_FocusStatus  focus_status;                  // Caret and blink of the focused input
     GUI_Opt          opt;
 
